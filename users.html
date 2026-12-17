@@ -21,7 +21,12 @@
    ник и «was last seen …», справа Remove (красный) / Accept + Ignore.
    Голубой #2196F3 = rgb(33,150,243) оригинала, красный #ff4848 — Remove,
    зелёный #008000 — Add friend. Наши функции (репутация, уровни, клан,
-   папки, рекорды, комментарии) живут в тех же строках и плашках. */
+   папки, рекорды, комментарии) живут в тех же строках и плашках.
+   Отступление от 1:1 по просьбе владельца: середина профиля была «сплющена» —
+   все цифры сидели мелким текстом в узкой колонке рядом с аватаром. Статистика
+   (монеты, очки, ранги, уровень) вынесена в широкую панель .ussStrip под шапкой
+   профиля: та же палитра оригинала (#f7f7f7, #ccc, #2196F3), но с воздухом
+   и крупными цифрами. */
 
 /* ---------- поиск игроков (оригинальный .search-users-container) ---------- */
 .search-users-container{background:#f7f7f7;border:1px solid #ccc;margin-top:13px}
@@ -49,12 +54,7 @@
   align-items:center;gap:8px;flex-wrap:wrap}
 .profile-join-date{color:#828282;font-size:14px;margin-top:5px}
 .upMeta{color:#828282;font-size:14px;margin-top:3px}
-.profile-credits{margin-top:6px;display:flex;align-items:center}
-.credits-link{display:inline-flex;align-items:center;background:#f3f3f3;border-radius:27px;
-  color:#828282;text-decoration:none;padding:0 8px 0 0;font-size:15px}
-.credits-ico{width:29px;height:29px;margin-top:-5px;display:inline-flex;align-items:center;justify-content:center}
-.credits-ico svg{width:29px;height:29px;display:block}
-.credits-value{width:60px;text-align:center;padding:2px 0}
+/* голубой «+» (был у пилюли монет под именем, теперь в панели статистики) */
 .credits-add{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
   border-radius:30px;background:#2196F3;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 .credits-add:hover{background:#1e88e5}
@@ -94,17 +94,40 @@
 .status-rep button:hover{border-color:#2196F3;color:#2196F3}
 .status-rep button.on{background:#2196F3;border-color:#2196F3;color:#fff}
 
-/* ---------- наши данные под статусом (серые, как второстепенные) ---------- */
-.profile-extra{margin-top:12px;display:flex;flex-direction:column;gap:9px;font-size:13px;color:#595959}
-.profile-stats{display:flex;flex-direction:column;gap:6px}
-.upStatTabs{display:flex;gap:6px}
-.upStatTab{padding:3px 10px;font-size:12px;border:1px solid #e0e0e0;border-radius:3px;background:#fff;
+/* ---------- статистика: широкая панель под шапкой профиля ----------
+   Было: табы периода, монеты, очки, ранги и уровень — всё в столбик мелким
+   13px-текстом в узкой колонке рядом с аватаром (владельцу выглядело
+   «сплющено»). Стало: панель во всю ширину страницы в стиле оригинала —
+   фон #f7f7f7 и рамка #ccc, как у строки поиска игроков выше; шапка панели
+   с заголовком и табами Today/This Week/All Time; под ней 4 ячейки с
+   вертикальными разделителями: монеты, очки, ранги, уровень. Крупные цифры,
+   серые прописные подписи, голубой акцент #2196F3. */
+.ussStrip{margin-top:18px;background:#f7f7f7;border:1px solid #ccc}
+.ussHead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:9px 14px;
+  border-bottom:1px solid #ddd}
+.ussTitle{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
+.ussHead .upStatTabs{margin-left:auto}
+.upStatTabs{display:flex;gap:6px;flex-wrap:wrap}
+.upStatTab{padding:4px 12px;font-size:12px;border:1px solid #e0e0e0;border-radius:3px;background:#fff;
   color:#595959;cursor:pointer;user-select:none;font-family:inherit}
-.upStatTab.on{border-color:#2196F3;color:#2196F3}
-.upStatRow{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px;color:#595959}
-.upStatRow b{color:#000;font-weight:700}
-.upStatRow .upCoinIco{width:18px;height:18px;display:inline-flex;vertical-align:-3px}
-.upStatRow .upCoinIco svg{width:18px;height:18px;display:block}
+.upStatTab.on{border-color:#2196F3;color:#2196F3;font-weight:700}
+.ussCells{display:flex;align-items:stretch;flex-wrap:wrap}
+.ussCell{flex:1 1 210px;min-width:0;padding:14px 18px 16px;transition:background .15s}
+.ussCell:hover{background:rgba(255,255,255,.5)}
+.ussCell+.ussCell{border-left:1px solid #ddd}
+.ussLbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;margin-bottom:9px}
+.ussVal{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;color:#000;line-height:1.05}
+.ussVal svg{display:block;flex:0 0 auto}
+.ussCell .credits-add{width:22px;height:22px;font-size:15px}
+.ussCell .upRankRow{flex-direction:column;align-items:flex-start;gap:7px}
+.ussCell .upRank{padding:4px 11px;font-size:12.5px}
+.ussCell .upLvl b{font-size:19px}
+.ussCell .upXp{white-space:nowrap}
+.ussCell .upBar{height:8px;margin-top:8px}
+.ussCell .upBar i{transition:width .6s ease}
+/* достижения — ряд плашек сразу под панелью статистики */
+.upAchRow{margin-top:12px}
+.upAchRow .upAchHead{margin-bottom:7px}
 .upRankRow{display:flex;gap:7px;flex-wrap:wrap}
 .upRank{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid #e0e0e0;
   border-radius:3px;font-size:12px;color:#595959;background:#fff}
@@ -242,6 +265,13 @@
   .map-name{max-width:44%}
   .status-message,.status-link,.status-rep{padding-right:12px}
   .status-link{margin-right:12px}
+  /* панель статистики на телефоне: ячейки 2x2, разделители сохраняются */
+  .ussCell{flex:1 1 46%}
+  .ussCell+.ussCell{border-left:none}
+  .ussCell:nth-child(2n){border-left:1px solid #ddd}
+  .ussCell:nth-child(n+3){border-top:1px solid #ddd}
+  .ussHead .upStatTabs{margin-left:0;width:100%}
+  .ussVal{font-size:22px}
 }
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
@@ -260,7 +290,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:image" content="https://aibrofist.online/preview.png">
         <link rel="stylesheet" href="mobile.css?v=243">
-        <script src="i18n.js?v=261"></script>
+        <script src="i18n.js?v=262"></script>
         <script src="fontSwitch.js?v=241"></script>
         <script src="coin.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
@@ -377,7 +407,7 @@
       var REP_UP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
       var REP_DN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>';
       box.innerHTML = (x.link ? '<a class="status-link" href="' + esc(x.link) + '" target="_blank" rel="noopener nofollow ugc">' + esc(x.link.replace(/^https?:\/\//, '').slice(0, 40)) + '</a>' : '')
-        + '<span>' + esc(T('repLbl', 'Репутация')) + ': <b>' + (x.rep > 0 ? '+' : '') + x.rep + '</b></span>'
+        + '<span>' + esc(T('repLbl', 'Репутация')) + ': <b>' + (x.rep > 0 ? '+' : '') + (x.rep || 0) + '</b></span>'
         + (canVote ? '<button data-rep="1" class="' + (x.myVote > 0 ? 'on' : '') + '" title="+1" aria-label="+1">' + REP_UP + '</button><button data-rep="-1" class="' + (x.myVote < 0 ? 'on' : '') + '" title="-1" aria-label="-1">' + REP_DN + '</button>' : '');
       Array.prototype.forEach.call(box.querySelectorAll('[data-rep]'), function (b) {
         b.onclick = function () { var v = +b.dataset.rep; post('/rep', { name: who, v: x.myVote === v ? 0 : v }).then(drawExtra); };
@@ -391,11 +421,20 @@
     get('/getProgress?name=' + encodeURIComponent(who)).then(function (p) {
       var box = $('upProg');
       if (!box || !p) return;
-      var pct = Math.max(0, Math.min(100, Math.round((p.xp - p.from) / Math.max(1, p.to - p.from) * 100)));
+      /* подстраховка: если сервер/офлайн-режим отдал не все поля — показываем
+         нули, а не «undefined» в ячейке LEVEL */
+      var lv = isFinite(p.level) ? p.level : 1;
+      var xp = isFinite(p.xp) ? p.xp : 0;
+      var from = isFinite(p.from) ? p.from : 0;
+      var to = isFinite(p.to) && p.to > from ? p.to : (isFinite(p.to) ? p.to : from + 100);
+      var pct = Math.max(0, Math.min(100, Math.round((xp - from) / Math.max(1, to - from) * 100)));
+      if (!isFinite(pct)) pct = 0;
       var STAR = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/></svg>';
       var stars = p.stars ? ' <span class="upStars" title="' + esc(T('starsTip', 'Звезда за каждые 50 пройденных карт')) + '">' + new Array(Math.min(p.stars, 10) + 1).join(STAR) + (p.stars > 10 ? ' ×' + p.stars : '') + '</span>' : '';
-      box.innerHTML = '<div class="upLvl"><b>' + T('levelLbl', 'Уровень') + ' ' + p.level + '</b>' + stars
-        + '<span class="upXp">' + p.xp + ' / ' + p.to + ' XP</span></div>'
+      /* цифра уровня стоит под подписью LEVEL в панели статистики — слово
+         «Уровень» рядом с числом больше не нужно */
+      box.innerHTML = '<div class="upLvl"><b>' + lv + '</b>' + stars
+        + '<span class="upXp">' + xp + ' / ' + to + ' XP</span></div>'
         + '<div class="upBar"><i style="width:' + pct + '%"></i></div>';
     }).catch(function () {});
   }
@@ -424,7 +463,7 @@
   function drawHead(d) {
     isMe = me && !me.guest && String(me.name).toLowerCase() === who.toLowerCase();
     var s = d.stats || {};
-    var coinIco = window.BFCoin ? BFCoin.svg(29) : '';
+    var coinIco = window.BFCoin ? BFCoin.svg(26) : '';
     var acts = '';
     if (!isMe && me && !me.guest) {
       /* /getRelation: строка '0' — гость, '1' — игрока нет, '2' — это я
@@ -473,11 +512,6 @@
       +       '<div class="profile-name">' + esc(who) + '<span id="upUltra"></span></div>'
       +       '<div class="profile-join-date">' + T('joinDate', 'Join Date') + ': ' + when(d.joined) + '</div>'
       +       (s.played > 0 ? '<div class="upMeta">' + T('playedLbl', 'В игре') + ': ' + playedTxt(s.played) + '</div>' : '')
-      +       '<div class="profile-credits"><span class="credits-link">'
-      +         '<span class="credits-ico">' + coinIco + '</span>'
-      +         '<span class="credits-value" id="upCoinsV">' + (s.coins || 0) + '</span>'
-      +         (isMe ? '<a class="credits-add" href="daily" title="+" aria-label="+">+</a>' : '')
-      +       '</span></div>'
       +       '<div class="upClan" id="upClan"></div>'
       +     '</div>'
       +     '<div class="profile-actions">' + acts + '</div>'
@@ -487,25 +521,46 @@
       +     (isMe ? '<button class="edit-status" id="upEditAbout">' + T('editTxt', 'Изменить') + '</button>' : '')
       +     '<div class="status-rep" id="upRep"></div>'
       +   '</div>'
-      +   '<div class="profile-extra">'
-      +     '<div class="profile-stats" id="upStats" data-coins-day="' + (s.coinsDay || 0) + '" data-coins-week="' + (s.coinsWeek || 0) + '" data-coins-all="' + (s.coins || 0) + '"'
-      +       ' data-score-day="' + (s.scoreDay || 0) + '" data-score-week="' + (s.scoreWeek || 0) + '" data-score-all="' + (s.score || 0) + '">'
-      +       '<div class="upStatTabs" id="upStatTabs">'
-      +         '<span class="upStatTab" data-period="day">' + T('lbPeriodDay', 'Today') + '</span>'
-      +         '<span class="upStatTab" data-period="week">' + T('lbPeriodWeek', 'This Week') + '</span>'
-      +         '<span class="upStatTab on" data-period="all">' + T('lbPeriodAll', 'All Time') + '</span>'
-      +       '</div>'
-      +       '<div class="upStatRow">'
-      +         '<span>' + (window.BFCoin ? BFCoin.svg(18) : '') + ' <b id="upCoinsV2">' + (s.coins || 0) + '</b></span>'
-      +         '<span>' + esc(T('raceScoresTitle', 'Scores')) + ': <b id="upScoreV">' + (s.score || 0) + '</b></span>'
-      +       '</div>'
-      +       rankRow(d.rank)
-      +     '</div>'
-      +     '<div class="upProg" id="upProg"></div>'
-      +     '<div class="upAchHead" id="upAchHead" style="display:none">' + T('achTitle', 'Достижения') + '</div>'
-      +     '<div class="upAch" id="upAch"></div>'
-      +   '</div>'
       + '</div></div>'
+      /* Статистика — широкая панель на всю ширину под шапкой (просьба владельца:
+         середина профиля была сплющена в узкой колонке рядом с аватаром).
+         Табы периода переключают монеты и очки; обработчик ниже читает
+         data-атрибуты с этой панели (#upStats). Достижения — отдельным рядом
+         сразу под панелью. */
+      + '<div class="ussStrip" id="upStats" data-coins-day="' + (s.coinsDay || 0) + '" data-coins-week="' + (s.coinsWeek || 0) + '" data-coins-all="' + (s.coins || 0) + '"'
+      +   ' data-score-day="' + (s.scoreDay || 0) + '" data-score-week="' + (s.scoreWeek || 0) + '" data-score-all="' + (s.score || 0) + '">'
+      +   '<div class="ussHead">'
+      +     '<span class="ussTitle">' + esc(T('statsTitle', 'Statistics')) + '</span>'
+      +     '<div class="upStatTabs" id="upStatTabs">'
+      +       '<span class="upStatTab" data-period="day">' + T('lbPeriodDay', 'Today') + '</span>'
+      +       '<span class="upStatTab" data-period="week">' + T('lbPeriodWeek', 'This Week') + '</span>'
+      +       '<span class="upStatTab on" data-period="all">' + T('lbPeriodAll', 'All Time') + '</span>'
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="ussCells">'
+      +     '<div class="ussCell">'
+      +       '<div class="ussLbl">' + esc(T('coinsLbl', 'Coins')) + '</div>'
+      +       '<div class="ussVal">' + coinIco + '<b id="upCoinsV2">' + (s.coins || 0) + '</b>'
+      +         (isMe ? '<a class="credits-add" href="daily" title="+" aria-label="+">+</a>' : '') + '</div>'
+      +     '</div>'
+      +     '<div class="ussCell">'
+      +       '<div class="ussLbl">' + esc(T('raceScoresTitle', 'Scores')) + '</div>'
+      +       '<div class="ussVal"><b id="upScoreV">' + (s.score || 0) + '</b></div>'
+      +     '</div>'
+      +     '<div class="ussCell">'
+      +       '<div class="ussLbl">' + esc(T('rankTitle', 'Ranks')) + '</div>'
+      +       (rankRow(d.rank) || '<div class="upRankRow"><span class="upRank none">' + esc(T('rankNone', 'нет ранга')) + '</span></div>')
+      +     '</div>'
+      +     '<div class="ussCell">'
+      +       '<div class="ussLbl">' + esc(T('levelLbl', 'Level')) + '</div>'
+      +       '<div class="upProg" id="upProg"></div>'
+      +     '</div>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="upAchRow">'
+      +   '<div class="upAchHead" id="upAchHead" style="display:none">' + T('achTitle', 'Достижения') + '</div>'
+      +   '<div class="upAch" id="upAch"></div>'
+      + '</div>'
       + '<div class="user-content-container">'
       +   '<div class="user-content-header">'
       +     '<button class="header-tab on" data-tab="friends" id="tabFr">' + T('friendsTxt', 'Друзья') + '</button>'

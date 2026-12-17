@@ -552,6 +552,10 @@
     {
       "title": "Profile redesigned like the classic one",
       "text": "The profile page now follows the classic layout: a search bar on top, a round avatar next to the join date and coins, a status box with an Edit link, and tabbed lists (Friends, Requests, Pending, Maps, Records, Comments) with round page buttons. Friend rows show a green dot for players who are online right now, with red Remove and green Accept buttons. A blue Chat button on every profile opens messages with that player. The site colors follow the classic style again: blue accents, red Remove and Report, green Add friend."
+    },
+    {
+      "title": "Profile statistics panel",
+      "text": "The middle of the profile page is no longer a narrow squished column - coins, scores, ranks and level now sit in a wide Statistics panel with big numbers, period tabs (Today / This Week / All Time) in its header and neat dividers between cells. The coins pill moved out of the name area into the panel, the blue + still takes you to daily rewards, and the level bar shows your XP progress."
     }
   ]
 }
