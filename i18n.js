@@ -573,7 +573,7 @@
     send: "Send",
     signInToComment: "Sign in to leave a comment",
     noComments: "No comments yet",
-    refresh: "Refresh",
+    refresh: "Refresh", moreFilters: "More filters",
     noMaps: "No maps found",
     /* «Мои карты»: папки и турнир (вкладки Maps из фото-идей) */
     myMapsTab: "My maps",
@@ -2479,7 +2479,7 @@
     send: "Отправить",
     signInToComment: "Войдите, чтобы оставить комментарий",
     noComments: "Пока нет комментариев",
-    refresh: "Обновить",
+    refresh: "Обновить", moreFilters: "Ещё фильтры",
     noMaps: "Карты не найдены",
     /* «Мои карты»: папки и турнир (вкладки Maps из фото-идей) */
     myMapsTab: "Мои карты",

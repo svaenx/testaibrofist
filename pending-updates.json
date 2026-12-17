@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Maps Browser redesigned like the classic one",
+   "text": "The maps list now looks like the classic Maps Browser: a blue-bordered table with rounded corners, blue column titles Name / Rating / Author / Date, round page arrows in the header and a centered filter row - Mode, Author, Sort, Refresh. Every row is a clean line with a blue PLAY button; ratings, practice, comments and medals moved into a small gray line under it so the list stays easy to read. On phones the table folds into cards. Extra filters (map name, category, favorites) hide behind a More filters link."
+  },
+  {
    "title": "Map previews removed",
    "text": "The little map drawings in Maps Browser are gone - the list is now a clean table with names, ratings, authors and buttons, exactly like the classic map list. It also loads noticeably faster since every card no longer carried map geometry."
   },
