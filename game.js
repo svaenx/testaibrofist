@@ -238,10 +238,10 @@
        середине правого края или в противоположный угол не нужно.
        Отступ снизу 150px — высота пэда с запасом (см. #gMsgsBtn ниже). */
     + '#gTalk{display:none;position:fixed;right:14px;bottom:150px;z-index:61;'
-    + 'width:52px;height:52px;border-radius:50%;border:1px solid #000000;background:#fff;'
-    + 'color:#000000;cursor:pointer;padding:0;align-items:center;justify-content:center;'
+    + 'width:52px;height:52px;border-radius:50%;border:1px solid #2196f3;background:#2196f3;'
+    + 'color:#ffffff;cursor:pointer;padding:0;align-items:center;justify-content:center;'
     + 'box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}'
-    + '#gTalk:active{background:#f0f0f0}'
+    + '#gTalk:active{background:#1b82da}'
     + '#gTalk svg{width:24px;height:24px;display:block;pointer-events:none}'
     + 'html.is-mobile #gTalk,html.is-tablet #gTalk{display:flex}'
     + 'html.is-mobile #gTalk,html.is-tablet #gTalk{width:58px;height:58px;touch-action:manipulation}'

@@ -786,7 +786,10 @@ function register(app) {
       avatar: u.avatar || '0',
       chatColor: u.chatColor || '#000000',
       nickColor: u.nickColor || '#ffffff',
-      whatBro: u.whatBro || 'none',
+      /* whatBro — тир доната из Shop (lil/big/mega/ultra), источник правды
+         u.supporter.tier (см. supporters.js). Поле оставлено для совместимости:
+         его читают offline.js и прежние вкладки. */
+      whatBro: (u.supporter && u.supporter.tier) || 'none',
       chatColorUnlocked: !!u.chatColorUnlocked,
       chatColorPrice: CHAT_COLOR_PRICE,
       nickPrice: NICK_CHANGE_PRICE,

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIBROFIST — Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="ui.css?v=253">
+<script src="offline.js?v=17"></script>
+<script src="offlineServer.js?v=18"></script>
+<script src="theme.js?v=245"></script>
+<script src="device.js?v=241"></script>
+<script src="sound.js?v=240"></script>
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="apple-touch-icon.png">
+        <link rel="manifest" href="site.webmanifest">
+        <meta name="theme-color" content="#000000">
+        <link rel="canonical" href="https://aibrofist.online/shop">
+        <meta name="description" content="Shop — LIL, BIG, MEGA and ULTRA BRO memberships: badge on your profile, supporters page listing and more.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="AIBROFIST">
+        <meta property="og:title" content="AIBROFIST — Shop">
+        <meta property="og:description" content="LIL, BIG, MEGA and ULTRA BRO memberships with a badge on your profile.">
+        <meta property="og:url" content="https://aibrofist.online/shop">
+        <meta property="og:image" content="https://aibrofist.online/preview.png">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="https://aibrofist.online/preview.png">
+<style>
+/* ---------- Shop: карточки членств ----------
+   Дизайн взят со страницы-эталона оригинального brofist.io/shop (zip с
+   исходниками + видео): карточка 417px по центру, скруглённые углы 10px,
+   серая рамка 2.5px, жёсткая серая тень вправо-вниз, большой значок тира,
+   название в цвете тира, перки строками, цена и цветная кнопка JOIN.
+   Цвета и размеры — один в один с оригинала. */
+.shopWrap{max-width:1024px;margin:0 auto}
+.shopIntro{padding:26px 56px 0 56px;font-size:15.5px;line-height:1.5}
+.shopIntro a{color:inherit}
+.shopNote{font-size:14px;padding-top:10px;text-align:center;color:#5d5d5d;font-style:italic;line-height:1.5}
+.shopCol{width:417px;max-width:100%;margin:0 auto}
+.shopCard{text-align:center;border-radius:10px;border:2.5px solid #8e8e8e;background:#fefefe;
+  font-family:inherit;padding:12px;font-size:20px;color:#3a3a3a;box-shadow:#e6e6e6 7px 7px 1.5px 0px;
+  margin:48px auto;box-sizing:border-box}
+.shopCard img.shopIcon{width:58%;max-width:236px;display:block;margin:0 auto}
+.shopTier{margin-top:15px;font-weight:600;font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+.shopPerk{margin-top:9px;font-size:14px;line-height:1.4}
+.shopPerk a{color:#0645ad;text-decoration:underline}
+.shopPrice{margin-top:13px;font-weight:600;font-size:17px}
+.shopJoin{display:block;width:100%;margin-top:13px;font-weight:600;font-size:17px;
+  border:none;border-radius:19px;padding:9px 0;color:#ffffff;cursor:pointer;
+  font-family:inherit;letter-spacing:.3px;transition:filter .12s ease,transform .1s ease}
+.shopJoin:hover{filter:brightness(.94)}
+.shopJoin:active{transform:translate(1px,1px)}
+.shopJoin[disabled]{cursor:default;filter:none;opacity:.92}
+/* кнопки тиров — цвета из оригинала */
+.shopJoin.j-lil{background:#786a60}
+.shopJoin.j-big{background:#f3ce3c}
+.shopJoin.j-mega{background:#1d33b6}
+.shopJoin.j-ultra{background:#db3a30}
+/* ---------- диалог результата — как в оригинале ----------
+   Белая коробка с серой рамкой 3px, скруглением 8px и кнопкой OK
+   с синей рамкой и мягкой тенью снизу. */
+.shopOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;opacity:.5;z-index:30;display:none}
+.shopDialog{position:fixed;z-index:31;top:0;left:0;right:0;bottom:0;margin:auto;background:#ffffff;
+  height:120px;width:216px;overflow:auto;border:3px solid #c5c5c5;padding:4px 24px;border-radius:8px;
+  color:#2d2d2d;display:none;box-sizing:content-box}
+.shopDialog p{text-align:center;margin:0;font-size:16px;width:100%;padding:12px 0}
+.shopDialog .shopOk{border:1px solid #2196f3;border-radius:3px;text-align:center;font-size:17px;
+  padding:6px 0;margin:10px 0;box-shadow:#cccccc 0px 6px 1px -5px;display:block;color:#000;
+  background:#fff;cursor:pointer;width:100%;font-family:inherit}
+.shopDialog .shopOk:hover{background:#f5faff}
+@media (max-width:640px){
+  .shopIntro{padding:16px 8px 0 8px}
+  .shopCard{margin:34px auto}
+}
+</style>
+</head>
+<body>
+<div class="bfWrap">
+  <div class="shopWrap">
+    <div class="bfTitle" data-i18n="shop">Shop</div>
+    <div class="bfSub" data-i18n="shopSub">Bro memberships — a badge on your profile and perks.</div>
+
+    <!-- Вводный текст и примечание — как на оригинале (текст адаптирован:
+         оплаты нет, JOIN активирует членство прямо на аккаунте) -->
+    <div class="shopIntro">
+      <span data-i18n="shopIntro">Buy one of the following subscriptions to get a badge and other benefits. JOIN activates the membership on your account instantly — payments are not wired up yet.</span>
+      <div class="shopNote" data-i18n="shopNote">Note: the badge appears next to your name on your profile and you are listed on the supporters page. JOIN another plan at any time to switch your membership.</div>
+    </div>
+
+    <!-- Четыре карточки — как в оригинале: по одной в ряд, по центру -->
+    <div class="shopCol">
+      <div class="shopCard" data-tier="lil">
+        <img class="shopIcon" src="lilBro.png" alt="LIL BRO">
+        <div class="shopTier" style="color:#75675d" data-i18n="tierLil">LIL BRO</div>
+        <div class="shopPerk" data-i18n="shopBadgeLil">LIL BRO badge on profile</div>
+        <div class="shopPerk"><span data-i18n="shopListedOn">Listed on</span> <a href="supporters" target="_blank" rel="noopener" data-i18n="supPage">supporters page</a></div>
+        <div class="shopPrice">$1 / month</div>
+        <button class="shopJoin j-lil" data-tier="lil">JOIN</button>
+      </div>
+
+      <div class="shopCard" data-tier="big">
+        <img class="shopIcon" src="bigBro.png" alt="BIG BRO">
+        <div class="shopTier" style="color:#e1bb2d" data-i18n="tierBig">BIG BRO</div>
+        <div class="shopPerk" data-i18n="shopBadgeBig">BIG BRO badge on profile</div>
+        <div class="shopPerk"><span data-i18n="shopListedOn">Listed on</span> <a href="supporters" target="_blank" rel="noopener" data-i18n="supPage">supporters page</a></div>
+        <div class="shopPerk" data-i18n="supB3">Early access of AIBROFIST 2</div>
+        <div class="shopPrice">$3 / month</div>
+        <button class="shopJoin j-big" data-tier="big">JOIN</button>
+      </div>
+
+      <div class="shopCard" data-tier="mega">
+        <img class="shopIcon" src="megaBro.png" alt="MEGA BRO">
+        <div class="shopTier" style="color:#1d33b6" data-i18n="tierMega">MEGA BRO</div>
+        <div class="shopPerk" data-i18n="shopBadgeMega">MEGA BRO badge on profile</div>
+        <div class="shopPerk"><span data-i18n="shopListedOn">Listed on</span> <a href="supporters" target="_blank" rel="noopener" data-i18n="supPage">supporters page</a></div>
+        <div class="shopPerk" data-i18n="supB3">Early access of AIBROFIST 2</div>
+        <div class="shopPrice">$5 / month</div>
+        <button class="shopJoin j-mega" data-tier="mega">JOIN</button>
+      </div>
+
+      <div class="shopCard" data-tier="ultra">
+        <img class="shopIcon" src="ultraBro.png" alt="ULTRA BRO">
+        <div class="shopTier" style="color:#d83a2f" data-i18n="tierUltra">ULTRA BRO</div>
+        <div class="shopPerk" data-i18n="shopBadgeUltra">ULTRA BRO badge on profile</div>
+        <div class="shopPerk"><span data-i18n="shopListedOn">Listed on</span> <a href="supporters" target="_blank" rel="noopener" data-i18n="supPage">supporters page</a></div>
+        <div class="shopPerk" data-i18n="supB3">Early access of AIBROFIST 2</div>
+        <div class="shopPerk" data-i18n="supB4">Custom chat color</div>
+        <div class="shopPrice">$10 / month</div>
+        <button class="shopJoin j-ultra" data-tier="ultra">JOIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Диалог результата — разметка как в оригинале, показывается скриптом -->
+<div class="shopOverlay" id="shopOverlay"></div>
+<div class="shopDialog" id="shopDialog" role="dialog" aria-modal="true">
+  <p id="shopDialogText">OK</p>
+  <div class="shopOk" id="shopOk">OK</div>
+</div>
+
+<link rel="stylesheet" href="mobile.css?v=243">
+<script src="i18n.js?v=263"></script>
+<script src="fontSwitch.js?v=241"></script>
+<script src="coin.js?v=240"></script>
+<script src="skinRender.js?v=240"></script>
+<script src="skinAvatar.js?v=240" defer></script>
+<script src="shell.js?v=254"></script>
+<script src="abuseShow.js?v=240" defer></script>
+<script src="account.js?v=249" defer></script>
+<script src="owner.js?v=248" defer></script>
+<script>
+/* Логика Shop: один GET /supporters/list даёт моё членство (d.my.tier) —
+   у активного тира кнопка становится ACTIVE и блокируется, остальные
+   планы остаются JOIN (переключение членства). JOIN -> POST /shop/join
+   { tier } -> диалог в стиле оригинала. В песочнице те же маршруты
+   обслуживает offlineServer.js (тот же supporters.js). */
+(function () {
+  'use strict';
+  function T(k, fb) { try { if (window.I18N && I18N.t) return I18N.t(k, fb); } catch (e) {} return fb; }
+  var LABELS = { lil: 'LIL BRO', big: 'BIG BRO', mega: 'MEGA BRO', ultra: 'ULTRA BRO' };
+  var my = { active: false, tier: null, since: 0 };
+
+  var overlay = document.getElementById('shopOverlay');
+  var dialog = document.getElementById('shopDialog');
+  var dialogText = document.getElementById('shopDialogText');
+  var okBtn = document.getElementById('shopOk');
+
+  function say(text) {
+    dialogText.textContent = text;
+    overlay.style.display = 'block';
+    dialog.style.display = 'block';
+  }
+  function close() {
+    overlay.style.display = 'none';
+    dialog.style.display = 'none';
+    load(); // после закрытия — перерисовать кнопки под новое членство
+  }
+  okBtn.addEventListener('click', close);
+  overlay.addEventListener('click', close);
+
+  function when(t) {
+    if (!t) return '';
+    var d = new Date(t);
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+  }
+
+  function draw(d) {
+    if (!d) return;
+    my = d.my || { active: false, tier: null, since: 0 };
+    var buttons = document.querySelectorAll('.shopJoin');
+    Array.prototype.forEach.call(buttons, function (b) {
+      var tier = b.dataset.tier;
+      if (my.active && my.tier === tier) {
+        b.disabled = true;
+        b.textContent = T('shopActive', 'ACTIVE');
+        b.title = T('shopSwitchNote', 'Your status is active since {d}. JOIN another plan to switch.')
+          .replace('{d}', when(my.since));
+      } else {
+        b.disabled = false;
+        b.textContent = 'JOIN';
+        b.removeAttribute('title');
+      }
+    });
+  }
+
+  function load() {
+    fetch('/supporters/list', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(draw)
+      .catch(function () {});
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.shopJoin'), function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      var tier = b.dataset.tier;
+      b.disabled = true;
+      fetch('/shop/join', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier: tier })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r.status === 'success') {
+            say(T('shopJoined', '{t} has been activated on your account.').replace('{t}', LABELS[tier] || tier));
+          } else {
+            say(r.message || T('supErr', 'Sign in first to join.'));
+            b.disabled = false;
+          }
+        })
+        .catch(function () { b.disabled = false; });
+    });
+  });
+
+  load();
+  window.addEventListener('bf-lang', load);
+})();
+</script>
+</body>
+</html>

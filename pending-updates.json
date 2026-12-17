@@ -556,6 +556,10 @@
     {
       "title": "Profile statistics panel",
       "text": "The middle of the profile page is no longer a narrow squished column - coins, scores, ranks and level now sit in a wide Statistics panel with big numbers, period tabs (Today / This Week / All Time) in its header and neat dividers between cells. The coins pill moved out of the name area into the panel, the blue + still takes you to daily rewards, and the level bar shows your XP progress."
+    },
+    {
+      "title": "Shop with Bro memberships",
+      "text": "The Shop page is rebuilt like the classic one: four memberships - LIL, BIG, MEGA and ULTRA BRO - each with its own colored fist badge, perk list, price and JOIN button. JOIN activates the membership on your account (payments are not wired up yet), the badge appears next to your name on your profile, and you are listed on the Supporters page."
     }
   ]
 }

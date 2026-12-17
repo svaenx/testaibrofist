@@ -504,7 +504,22 @@
         signed: true, found: eg.n, limit: 5, coinsPerEgg: 2 }));
     }
     if (path === '/supporters/list') {
-      return Promise.resolve(response({ supporters: [{ name: 'Sample Boss', since: now() - 864e5 * 21 }], ultra: { active: false, since: 0 } }));
+      /* Простой локальный API (когда модульный offlineServer не поднялся):
+         тот же формат ответа, что у supporters.js — supporters с тиром и
+         моё членство d.my, чтобы Shop и профиль рисовались одинаково. */
+      var mySup = user.supporter || null;
+      return Promise.resolve(response({
+        supporters: [{ name: 'Sample Boss', since: now() - 864e5 * 21, tier: 'ultra' }],
+        my: mySup ? { active: true, tier: mySup.tier, since: mySup.since || 0 } : { active: false, tier: null, since: 0 },
+        ultra: mySup && mySup.tier === 'ultra' ? { active: true, since: mySup.since || 0 } : { active: false, since: 0 }
+      }));
+    }
+    if (path === '/shop/join' && method === 'POST') {
+      var TIERS = ['lil', 'big', 'mega', 'ultra'];
+      var tier = data && TIERS.indexOf(data.tier) !== -1 ? data.tier : null;
+      if (!tier) return Promise.resolve(response({ status: 'error', message: 'Unknown plan' }));
+      user.supporter = { since: now(), tier: tier };
+      return Promise.resolve(response({ status: 'success', tier: tier, since: user.supporter.since }));
     }
     if (path === '/hallOfFame') {
       var byAuthor = {}, racers = [{ name: user.name, v: user.score || 0 }];

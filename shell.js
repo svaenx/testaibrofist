@@ -212,13 +212,14 @@
     /* ---------- текстовые пункты в самой шапке: Editor / Browser /
        Avatar / Shop — как на оригинале. Это НЕ .bfNavItem (те живут
        в выпадающем Menu), чтобы счётчики и скрытие Messages работали
-       только со своим списком. ---------- */
+       только со своим списком. Shop — донат-магазин (shop.html):
+       четыре членства LIL/BIG/MEGA/ULTRA BRO, как в оригинале. ---------- */
     var nav = el('nav', 'bfNav');
     var TOPNAV = [
       { href: 'editor',      key: 'editor' },
       { href: 'mapsBrowser', key: 'browser' },
       { href: 'avatar',      key: 'avatar' },
-      { href: 'avatar',      key: 'shop', noHere: true }
+      { href: 'shop',        key: 'shop' }
     ];
     TOPNAV.forEach(function (l) {
       var a = el('a', 'bfTopItem');
