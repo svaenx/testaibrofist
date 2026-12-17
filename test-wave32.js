@@ -69,7 +69,7 @@ function get(port, p, cb) {
     const mb = read('mapsBrowser.html');
     ok(/function prefillFromUrl/.test(mb), 'Maps Browser: предзаполнение фильтров из ссылки');
     ok(/q\.get\('author'\)/.test(mb) && /q\.get\('mapName'\)/.test(mb), 'понимает ?author=..&mapName=..');
-    ok(/prefillFromUrl\(\); load\(\)/.test(mb), 'предзаполнение выполняется перед первой загрузкой');
+    ok(/prefillFromUrl\(\);[\s\S]{0,120}?if \(ok\) load\(\)/.test(mb), 'предзаполнение выполняется перед первой загрузкой (до load, после checkBan)');
   }
 
   console.log('3. Стрелки у числовых полей редактора (Gamer999 #10):');
