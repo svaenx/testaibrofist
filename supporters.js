@@ -12,9 +12,16 @@
    Подписка ULTRA дополнительно открывает chatColorUnlocked — «Custom chat
    color» из карточки, тот же флаг, что покупается за монеты в Avatar.
 
+   Кроме членств в оригинальном Shop (shop.client.ejs) есть вторая половина —
+   ПАКЕТЫ МОНЕТ (pr.info: 100/$0.99 … 20000/$99.99, «% extra coins», диалог
+   «N gold coins has credited to your account», для гостя «Please sign in to
+   purchase coins»). У нас они выдача монет игроку: клик по паку начисляет
+   монеты сразу (оплата не подключена, как и JOIN).
+
    Маршруты (register(app, acc), регистрация в server.js и offlineServer.js):
    GET  /supporters/list  — список поддержавших с тиром + моё членство
    POST /shop/join        — { tier: 'lil'|'big'|'mega'|'ultra' } -> активация
+   POST /shop/coins       — { pack: 0..5 } -> начисление монет пака
    POST /supporters/join  — совместимость: старый вход для тира ultra
    POST /supporters/leave — снять членство
    Совместимость: раньше был один тир 'ultra', поле ultra в ответе списка
@@ -27,6 +34,17 @@ const TIERS = {
   mega:  { label: 'MEGA BRO',  price: 5,  icon: 'megaBro.png'  },
   ultra: { label: 'ULTRA BRO', price: 10, icon: 'ultraBro.png' }
 };
+
+/* Пакеты монет — один в один с оригинального shop.client.ejs (pr.info и
+   разметка карточек): количество на карточке = сколько начисляем. */
+const PACKS = [
+  { coins: 100,   price: '$0.99',  extra: '0% extra coins'  },
+  { coins: 500,   price: '$3.99',  extra: '10% extra coins' },
+  { coins: 1520,  price: '$9.99',  extra: '16% extra coins' },
+  { coins: 4000,  price: '$19.99', extra: '20% extra coins' },
+  { coins: 12000, price: '$49.99', extra: '25% extra coins' },
+  { coins: 20000, price: '$99.99', extra: '40% extra coins' }
+];
 
 function register(app, acc) {
   const { currentUser, save } = acc;
@@ -75,6 +93,22 @@ function register(app, acc) {
     res.json({ status: 'success', tier, since, label: TIERS[tier].label });
   });
 
+  /* Пакеты монет: начисляем ровно то, что обещает карточка, БЕЗ дневного
+     лимита фарма creditCoins (COIN_MAX) — это покупка, а не игровой доход.
+     В coinLog не пишем: журнал «Today/This Week» в профиле и лидербордах
+     показывает заработанное в игре, а не покупки кошелька (траты там тоже
+     не отображаются). */
+  app.post('/shop/coins', (req, res) => {
+    const u = currentUser(req);
+    if (!u) return res.json({ status: 'error', message: 'Please sign in to purchase coins.' });
+    const pack = PACKS[Math.floor(Number(req.body && req.body.pack))];
+    if (!pack) return res.json({ status: 'error', message: 'Unknown coin pack' });
+    u.coins = (u.coins || 0) + pack.coins;
+    save();
+    res.json({ status: 'success', coins: pack.coins, total: u.coins,
+               message: pack.coins + ' gold coins has credited to your account' });
+  });
+
   /* старый вход (supporters.html прошлого релиза): JOIN = ULTRA BRO */
   app.post('/supporters/join', (req, res) => {
     const u = currentUser(req);
@@ -99,4 +133,4 @@ function register(app, acc) {
   });
 }
 
-module.exports = { register, TIERS, reload: () => {} };
+module.exports = { register, TIERS, PACKS, reload: () => {} };

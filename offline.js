@@ -521,6 +521,17 @@
       user.supporter = { since: now(), tier: tier };
       return Promise.resolve(response({ status: 'success', tier: tier, since: user.supporter.since }));
     }
+    if (path === '/shop/coins' && method === 'POST') {
+      /* Пакеты монет в песочнице: те же шесть паков, что и на сервере
+         (supporters.js PACKS) — начисляем сразу, без дневного лимита. */
+      var PACKS = [100, 500, 1520, 4000, 12000, 20000];
+      var pi = Math.floor(Number(data && data.pack));
+      var pack = PACKS[pi];
+      if (!pack) return Promise.resolve(response({ status: 'error', message: 'Unknown coin pack' }));
+      user.coins = (user.coins || 0) + pack;
+      return Promise.resolve(response({ status: 'success', coins: pack, total: user.coins,
+        message: pack + ' gold coins has credited to your account' }));
+    }
     if (path === '/hallOfFame') {
       var byAuthor = {}, racers = [{ name: user.name, v: user.score || 0 }];
       maps.forEach(function (m) { byAuthor[m.author] = (byAuthor[m.author] || 0) + 1; });

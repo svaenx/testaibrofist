@@ -5,7 +5,7 @@
 <title>AIBROFIST — Shop</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="ui.css?v=253">
-<script src="offline.js?v=17"></script>
+<script src="offline.js?v=18"></script>
 <script src="offlineServer.js?v=18"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
@@ -16,11 +16,11 @@
         <link rel="manifest" href="site.webmanifest">
         <meta name="theme-color" content="#000000">
         <link rel="canonical" href="https://aibrofist.online/shop">
-        <meta name="description" content="Shop — LIL, BIG, MEGA and ULTRA BRO memberships: badge on your profile, supporters page listing and more.">
+        <meta name="description" content="Shop — LIL, BIG, MEGA and ULTRA BRO memberships and coin packs: badge on your profile, coins credited instantly.">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="AIBROFIST">
         <meta property="og:title" content="AIBROFIST — Shop">
-        <meta property="og:description" content="LIL, BIG, MEGA and ULTRA BRO memberships with a badge on your profile.">
+        <meta property="og:description" content="LIL, BIG, MEGA and ULTRA BRO memberships and coin packs.">
         <meta property="og:url" content="https://aibrofist.online/shop">
         <meta property="og:image" content="https://aibrofist.online/preview.png">
         <meta name="twitter:card" content="summary_large_image">
@@ -56,6 +56,31 @@
 .shopJoin.j-big{background:#f3ce3c}
 .shopJoin.j-mega{background:#1d33b6}
 .shopJoin.j-ultra{background:#db3a30}
+/* ---------- пакеты монет — вторая половина оригинального Shop ----------
+   Из shop.client.ejs оригинала: сетка 3 в ряд (ячейки 33.33%), карточка
+   с рамкой 2.5px #8e8e8e, радиусом 10px, тенью 7px 7px 1.5px #e6e6e6,
+   монета coin.png на 83% ширины, количество жирным 20px, серая строка
+   «% extra coins» 13px #aca9a9, цена жирным. Второй ряд поджат вверх
+   (margin-top:-6% — как в оригинале). Клик по карточке начисляет монеты. */
+.coinRow{width:100%;overflow:hidden;margin-top:2px}
+.coinCell{width:33.33%;float:left;text-align:center;box-sizing:border-box}
+.coinCard{position:relative;text-align:center;border-radius:10px;border:2.5px solid #8e8e8e;
+  background:#fefefe;padding:12px;font-size:20px;color:#3a3a3a;box-sizing:border-box;
+  box-shadow:#e6e6e6 7px 7px 1.5px 0px;margin:17%;cursor:pointer;user-select:none}
+.coinCard.row2{margin:-6% 17% 17% 17%}
+.coinCard img{width:83%;display:block;margin:0 auto}
+.coinCount{margin-top:15px;font-weight:600}
+.coinExtra{margin-top:7px;font-size:13px;color:#aca9a9}
+.coinPrice{margin-top:9px;font-weight:600}
+.coinShade{position:absolute;left:0;top:0;width:100%;height:100%;background:#f0f0f0;
+  border-radius:17px;opacity:0;transition:opacity .12s ease}
+.coinCard:hover .coinShade{opacity:.55}
+.coinCard:active{transform:translate(1px,1px)}
+@media (max-width:640px){
+  /* на телефоне 3 колонки слишком мелкие — 2 в ряд, без поджатия ряда */
+  .coinCell{width:50%}
+  .coinCard,.coinCard.row2{margin:12%}
+}
 /* ---------- диалог результата — как в оригинале ----------
    Белая коробка с серой рамкой 3px, скруглением 8px и кнопкой OK
    с синей рамкой и мягкой тенью снизу. */
@@ -81,10 +106,10 @@
     <div class="bfSub" data-i18n="shopSub">Bro memberships — a badge on your profile and perks.</div>
 
     <!-- Вводный текст и примечание — как на оригинале (текст адаптирован:
-         оплаты нет, JOIN активирует членство прямо на аккаунте) -->
+         оплаты нет, JOIN активирует членство, паки монет начисляют сразу) -->
     <div class="shopIntro">
-      <span data-i18n="shopIntro">Buy one of the following subscriptions to get a badge and other benefits. JOIN activates the membership on your account instantly — payments are not wired up yet.</span>
-      <div class="shopNote" data-i18n="shopNote">Note: the badge appears next to your name on your profile and you are listed on the supporters page. JOIN another plan at any time to switch your membership.</div>
+      <span data-i18n="shopIntro">Buy one of the following subscriptions to get coins and other benefits. JOIN activates the membership on your account instantly — payments are not wired up yet.</span>
+      <div class="shopNote" data-i18n="shopNote">Note: the badge appears next to your name on your profile and you are listed on the supporters page. JOIN another plan at any time to switch your membership. Click a coin pack to credit those coins to your account right away.</div>
     </div>
 
     <!-- Четыре карточки — как в оригинале: по одной в ряд, по центру -->
@@ -129,6 +154,53 @@
         <button class="shopJoin j-ultra" data-tier="ultra">JOIN</button>
       </div>
     </div>
+
+    <!-- Пакеты монет — вторая половина оригинального Shop (shop.client.ejs):
+         те же шесть паков с теми же ценами, клик начисляет монеты сразу -->
+    <div class="coinRow" id="coinRow">
+      <div class="coinCell"><div class="coinCard" data-pack="0" role="button" tabindex="0" aria-label="100 coins for $0.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">100</div>
+        <div class="coinExtra" data-i18n="coinExtra0">0% extra coins</div>
+        <div class="coinPrice">$0.99</div>
+      </div></div>
+      <div class="coinCell"><div class="coinCard" data-pack="1" role="button" tabindex="0" aria-label="500 coins for $3.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">500</div>
+        <div class="coinExtra" data-i18n="coinExtra10">10% extra coins</div>
+        <div class="coinPrice">$3.99</div>
+      </div></div>
+      <div class="coinCell"><div class="coinCard" data-pack="2" role="button" tabindex="0" aria-label="1520 coins for $9.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">1520</div>
+        <div class="coinExtra" data-i18n="coinExtra16">16% extra coins</div>
+        <div class="coinPrice">$9.99</div>
+      </div></div>
+      <div class="coinCell"><div class="coinCard row2" data-pack="3" role="button" tabindex="0" aria-label="4000 coins for $19.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">4000</div>
+        <div class="coinExtra" data-i18n="coinExtra20">20% extra coins</div>
+        <div class="coinPrice">$19.99</div>
+      </div></div>
+      <div class="coinCell"><div class="coinCard row2" data-pack="4" role="button" tabindex="0" aria-label="12000 coins for $49.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">12000</div>
+        <div class="coinExtra" data-i18n="coinExtra25">25% extra coins</div>
+        <div class="coinPrice">$49.99</div>
+      </div></div>
+      <div class="coinCell"><div class="coinCard row2" data-pack="5" role="button" tabindex="0" aria-label="20000 coins for $99.99">
+        <div class="coinShade"></div>
+        <img src="coin.png" alt="">
+        <div class="coinCount">20000</div>
+        <div class="coinExtra" data-i18n="coinExtra40">40% extra coins</div>
+        <div class="coinPrice">$99.99</div>
+      </div></div>
+    </div>
   </div>
 </div>
 
@@ -140,7 +212,7 @@
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=243">
-<script src="i18n.js?v=263"></script>
+<script src="i18n.js?v=264"></script>
 <script src="fontSwitch.js?v=241"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
@@ -231,6 +303,34 @@
           }
         })
         .catch(function () { b.disabled = false; });
+    });
+  });
+
+  /* Пакеты монет: клик по карточке — покупка. Гостю — диалог оригинала
+     «Please sign in to purchase coins», после покупки — «N gold coins has
+     credited to your account» и свежий баланс в шапке. Клавиатура: Enter
+     или пробел на сфокусированной карточке тоже покупают. */
+  function buyPack(card) {
+    fetch('/shop/coins', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pack: Number(card.dataset.pack) })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r && r.status === 'success') {
+          say(T('shopCoinsCredited', '{n} gold coins has credited to your account').replace('{n}', r.coins));
+          if (window.BFShell && BFShell.refreshCoins) BFShell.refreshCoins(r.total);
+        } else {
+          say((r && r.message) || T('shopCoinsGuest', 'Please sign in to purchase coins.'));
+        }
+      })
+      .catch(function () {});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.coinCard'), function (c) {
+    c.addEventListener('click', function () { buyPack(c); });
+    c.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buyPack(c); }
     });
   });
 

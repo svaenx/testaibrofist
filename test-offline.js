@@ -36,6 +36,8 @@ ok('local map publish endpoint exists', offline.includes("path === '/uploadMap'"
 ok('local Story create/info endpoints exist', offline.includes("path === '/story/create'") && offline.includes("path === '/story/roomInfo'"));
 ok('local profile and leaderboard endpoints exist', offline.includes("path === '/whoAmI'") && offline.includes("path === '/getLeaderboard'"));
 ok('local quests and daily reward endpoints exist', offline.includes("path === '/quests'") && offline.includes("path === '/dailyReward/claim'"));
+ok('local shop coins endpoint exists (coin packs credit instantly)', offline.includes("path === '/shop/coins'"));
+ok('shop page sells the six original coin packs', (read('shop.html').match(/class="coinCard/g) || []).length === 6 && read('shop.html').includes('shopCoinsCredited'));
 ok('offline Hide and Seek phases exist', offline.includes("fire('hsRoulette'") && offline.includes("fire('hsPhase'"));
 ok('offline teleport uses engine target contract', offline.includes("targetIds: 'exit'") && offline.includes("customId: 'exit'"));
 ok('admin show and owner tools work in the sandbox too', !read('abuseShow.js').includes('if (window.BFOffline) return') && !read('owner.js').includes('if (window.BFOffline) return'));
