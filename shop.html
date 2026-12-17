@@ -76,6 +76,18 @@
   border-radius:17px;opacity:0;transition:opacity .12s ease}
 .coinCard:hover .coinShade{opacity:.55}
 .coinCard:active{transform:translate(1px,1px)}
+/* ---------- iPhone: покупка одним касанием ----------
+   Тап срабатывает сразу — без задержки и без зума по двойному тапу
+   (touch-action:manipulation); долгое нажатие на карточку не открывает
+   системное меню «сохранить картинку» и не выделяет монету; вместо
+   залипающего после тапа hover подсветка видна только в момент касания
+   (hover:none срабатывает на всех современных iPhone). */
+.coinCard, .shopJoin, .shopOk{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.coinCard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (hover: none){
+  .coinCard:hover .coinShade{opacity:0}
+  .coinCard:active .coinShade{opacity:.55}
+}
 @media (max-width:640px){
   /* на телефоне 3 колонки слишком мелкие — 2 в ряд, без поджатия ряда */
   .coinCell{width:50%}
@@ -96,6 +108,9 @@
 @media (max-width:640px){
   .shopIntro{padding:16px 8px 0 8px}
   .shopCard{margin:34px auto}
+  /* узкий айфон: диалог покупки не шире экрана (width считается вместе
+     с padding и рамкой, иначе края коробки обрезаются за экран) */
+  .shopDialog{box-sizing:border-box;width:calc(100vw - 40px)}
 }
 </style>
 </head>
@@ -211,7 +226,7 @@
   <div class="shopOk" id="shopOk">OK</div>
 </div>
 
-<link rel="stylesheet" href="mobile.css?v=243">
+<link rel="stylesheet" href="mobile.css?v=244">
 <script src="i18n.js?v=264"></script>
 <script src="fontSwitch.js?v=241"></script>
 <script src="coin.js?v=240"></script>

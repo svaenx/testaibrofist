@@ -564,6 +564,10 @@
     {
       "title": "Shop with Bro memberships",
       "text": "The Shop page is rebuilt like the classic one: four memberships - LIL, BIG, MEGA and ULTRA BRO - each with its own colored fist badge, perk list, price and JOIN button. JOIN activates the membership on your account (payments are not wired up yet), the badge appears next to your name on your profile, and you are listed on the Supporters page."
+    },
+    {
+      "title": "Shop on iPhone",
+      "text": "Tapping coin packs and JOIN buttons on iPhone now reacts instantly: no double-tap zoom, no image menu on a long press, and the pressed card highlights only while your finger is on it. The purchase dialog fits narrow screens, and in landscape nothing hides under the notch."
     }
   ]
 }
