@@ -53,6 +53,10 @@ const live = require('./liveText.js');
      a.list[0].mode === 'hideAndSeek' && a.list[0].secondsLeft >= 59 && a.modes.race.players === 2);
   ok('в открытой сводке нет имён игроков', !JSON.stringify(pub.body).includes('Ann') && !JSON.stringify(pub.body).includes('"names"'));
   ok('и не кэшируется', pub.headers['Cache-Control'] === 'no-store');
+  const publicStats = await call('/stats/data');
+  ok('публичная Stats отвечает и не раскрывает имена/Discord', publicStats.code === 200 &&
+     !JSON.stringify(publicStats.body).includes('Ann') && !JSON.stringify(publicStats.body).includes('discord') &&
+     publicStats.body.aibrofist.online === 7 && publicStats.body.extra.accounts === 10);
   const link = S.link(), key = link.split('/stats/')[1];
   ok('ссылка — длинный случайный ключ', /^https:\/\/[^/]+\/stats\/[\w-]{24,}$/.test(link), link.replace(key, '<key>'));
   ok('ключ хранится в data/, а не в коде', JSON.parse(fs.readFileSync(path.join(TMP, 'data', 'serverStats.json'), 'utf8')).key === key);
