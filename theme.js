@@ -474,6 +474,7 @@
      в меню темы ставит bfSeason=0 — снег и сезонный акцент убираются. */
   var snowEl = null;
   function snow(on) {
+    var s = seasonActive();
     if (!on || !s || s !== 'winter' || skipPage()) { if (snowEl) { snowEl.remove(); snowEl = null; } return; }
     if (snowEl) return;
     snowEl = document.createElement('div');
