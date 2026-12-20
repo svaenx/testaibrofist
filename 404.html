@@ -32,13 +32,14 @@ a{display:inline-block;padding:12px 26px;border-radius:0;background:#000000;colo
 (function () {
   'use strict';
   var path = location.pathname;
-  if (!/\.html?$/i.test(path) && /^\/[A-Za-z0-9_-]+\/?$/.test(path)) {
-    var name = path.replace(/^\/+/, '').replace(/\/+$/, '');
-    location.replace(name + '.html' + location.search + location.hash);
+  var base = path.indexOf('/testaibrofist/') === 0 ? '/testaibrofist/' : '/';
+  var match = new RegExp('^' + base + '([A-Za-z0-9_-]+)/?$').exec(path);
+  if (match && !/\.html?$/i.test(path)) {
+    location.replace(base + match[1] + '.html' + location.search + location.hash);
     return;
   }
   // вложенный или неизвестный путь — на главную с сохранением query
-  location.replace('index.html' + location.search + location.hash);
+  location.replace(base + 'index.html' + location.search + location.hash);
 })();
 </script>
 </body>

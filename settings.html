@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#000000">
 <style>
 /* Настройки — по фото IMG_3215: шапка «логотип | Settings | аватар+ник+монеты»,
-   под ней ряды настроек (пароль, имя, привязанные аккаунты), ниже — лента
+   под ней ряды настроек (пароль, имя, привязанные аккаунты), далее — лента
    разделов и подвал. Всё выровнено по одной сетке: логотип и профиль на
    одной строке, подписи слева, кнопки справа. */
 .stHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -115,7 +115,7 @@
       <button class="stBtn" id="stNameOpen" data-i18n="setChange">Change</button>
     </div>
     <div class="stFields" id="stNameFields">
-      <input type="text" id="stNewName" maxlength="18" autocomplete="off" placeholder="New name" aria-label="New name">
+      <input type="text" id="stNewName" maxlength="18" autocomplete="off" placeholder="New name">
       <button class="stBtn go" id="stNameSave" data-i18n="setSave2">Save</button>
       <div class="stMsg" id="stNameMsg"></div>
     </div>
@@ -160,6 +160,14 @@
 <script src="account.js?v=249" defer></script>
 <script>
 (function () {
+  var productionHost = /^(?:www\.)?aibrofist\.online$/i.test(location.hostname);
+  var staticSandbox = !productionHost && (location.protocol === 'file:' || (window.BFOffline && BFOffline.enabled));
+  if (staticSandbox) {
+    document.getElementById('stDiscordBtn').style.display = 'none';
+    var discordVal = document.getElementById('stDiscordVal');
+    discordVal.removeAttribute('data-i18n');
+    discordVal.textContent = 'Discord linking is unavailable in the offline sandbox';
+  }
   function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
   function msg(id, text, good) {
     var el = document.getElementById(id);
