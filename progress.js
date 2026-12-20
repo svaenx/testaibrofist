@@ -97,11 +97,11 @@ function register(app, acc) {
   });
   app.post('/promo/redeem', (req, res) => {
     const u = acc.currentUser(req);
-    if (!u) return res.json({ status: 'error', message: 'Sign in first' });
+    if (!u) return res.json({ status: 'error', code: 'promoSignIn', message: 'Sign in first' });
     const code = cleanCode(req.body.code), p = promos[code];
-    if (!p) return res.json({ status: 'error', message: 'No such code' });
-    if ((p.by || []).indexOf(low(u.name)) !== -1) return res.json({ status: 'error', message: 'You already used this code' });
-    if (p.used >= p.uses) return res.json({ status: 'error', message: 'This code has run out' });
+    if (!p) return res.json({ status: 'error', code: 'promoNotFound', message: 'No such code' });
+    if ((p.by || []).indexOf(low(u.name)) !== -1) return res.json({ status: 'error', code: 'promoUsed', message: 'You already used this code' });
+    if (p.used >= p.uses) return res.json({ status: 'error', code: 'promoExhausted', message: 'This code has run out' });
     p.used++; (p.by = p.by || []).push(low(u.name));
     savePromos();
     u.coins = (u.coins || 0) + p.coins;

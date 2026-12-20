@@ -18,11 +18,41 @@
    Файл отдельный, sound.js не трогаем. */
 (function () {
   'use strict';
+  var TEXT = {
+    en: {
+      voice: 'Voice', off: 'Voice: off', on: 'Voice: on',
+      unsupported: 'Voice chat is not supported in this browser',
+      onPTT: 'Voice on — hold V to talk.', onOpen: 'Voice on — open mic.',
+      denied: 'Microphone access denied', offLog: 'Voice off.',
+      hold: 'hold V', open: 'open mic', join: 'in chat — click Voice to join',
+      available: 'Voice chat available — press Voice to join.',
+      talking: 'talking…', muted: 'muted', live: 'live'
+    },
+    ru: {
+      voice: 'Голос', off: 'Голос: выкл.', on: 'Голос: вкл.',
+      unsupported: 'Голосовой чат не поддерживается в этом браузере',
+      onPTT: 'Голос включён — удерживай V, чтобы говорить.',
+      onOpen: 'Голос включён — микрофон открыт.',
+      denied: 'Доступ к микрофону запрещён', offLog: 'Голос выключен.',
+      hold: 'удерживай V', open: 'открытый микрофон',
+      join: 'в чате — нажми «Голос», чтобы присоединиться',
+      available: 'Голосовой чат доступен — нажми «Голос», чтобы присоединиться.',
+      talking: 'говоришь…', muted: 'микрофон выключен', live: 'микрофон включён'
+    }
+  };
+
+  function lang() {
+    var current = (window.I18N && window.I18N.current) || document.documentElement.lang || 'en';
+    return current === 'ru' ? 'ru' : 'en';
+  }
+  function text() { return TEXT[lang()]; }
+
   var PTT_KEY = 'KeyV';
   var OFF = false;              // «Can be disabled» — настройка bfVoice
   var PTT = true;               // bfVoicePTT: рация по V (по умолчанию) или открытый микрофон
   var joined = false, mic = null, talking = false, peers = {}, roomIds = [];
   var socket = null, btn = null, badge = null, toastT = 0;
+  var badgeKind = '', badgeN = 0;
 
   function pref() {
     try {
@@ -32,13 +62,37 @@
   }
   pref();
 
+  function renderButton() {
+    if (btn) btn.textContent = joined ? text().on : (OFF ? text().off : text().voice);
+  }
+
+  function badgeText() {
+    var t = text();
+    return t.voice + ': ' + badgeN + (badgeKind === 'join' ? ' ' : ' · ') + t[badgeKind];
+  }
+
+  function setBadge(kind, n) {
+    badgeKind = kind; badgeN = n;
+    if (badge) { badge.style.display = ''; badge.textContent = badgeText(); }
+  }
+
+  function hideBadge() {
+    badgeKind = '';
+    if (badge) badge.style.display = 'none';
+  }
+
+  function refreshLanguage() {
+    renderButton();
+    if (badge && badgeKind) badge.textContent = badgeText();
+  }
+
   /* UI: кнопка в нижнем баре и счётчик говорящих. Кнопку встраиваем рядом с
      чатом (после #gChatBtn, если он есть, иначе в конец body). */
   function ui() {
     if (btn) return;
     btn = document.createElement('button');
     btn.id = 'gVoiceBtn';
-    btn.textContent = OFF ? 'Voice: off' : 'Voice';
+    renderButton();
     btn.style.cssText = 'background:#fff;color:#000000;font:700 12px sans-serif;padding:7px 12px;'
       + 'border-radius:0;border:1px solid #000000;cursor:pointer;margin-left:6px;';
     btn.onclick = function () { joined ? leave() : join(); };
@@ -63,20 +117,20 @@
   function join() {
     if (joined || OFF || !socket || !socket.connected) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
-      log('Voice chat is not supported in this browser');
+      log(text().unsupported);
       return;
     }
     navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (stream) {
       mic = stream;
       joined = true;
-      btn.textContent = 'Voice: on';
+      renderButton();
       btn.style.background = '#000000'; btn.style.color = '#e2e8f0';
       socket.emit('voiceJoin');
-      log(PTT ? 'Voice on — hold V to talk.' : 'Voice on — open mic.');
+      log(PTT ? text().onPTT : text().onOpen);
       // свой микрофон в рации по умолчанию молчит
       stream.getAudioTracks().forEach(function (t) { t.enabled = !PTT; });
     }).catch(function () {
-      log('Microphone access denied');
+      log(text().denied);
     });
   }
 
@@ -86,9 +140,9 @@
     peers = {};
     if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} mic = null; }
     if (socket) socket.emit('voiceLeave');
-    if (btn) { btn.textContent = OFF ? 'Voice: off' : 'Voice'; btn.style.background = '#fff'; btn.style.color = '#000000'; }
-    if (badge) badge.style.display = 'none';
-    log('Voice off.');
+    if (btn) { renderButton(); btn.style.background = '#fff'; btn.style.color = '#000000'; }
+    hideBadge();
+    log(text().offLog);
   }
 
   /* Соединение с одним участником. Инициатор — тот, кто вступил раньше
@@ -141,14 +195,12 @@
     if (badge) {
       var n = roomIds.length + (joined ? 1 : 0);
       if (n > 1 || (!joined && roomIds.length > 0)) {
-        badge.style.display = '';
-        badge.textContent = joined
-          ? ('Voice: ' + n + (PTT ? ' · hold V' : ' · open mic'))
-          : ('Voice: ' + roomIds.length + ' in chat — click Voice to join');
-      } else badge.style.display = 'none';
+        if (joined) setBadge(PTT ? 'hold' : 'open', n);
+        else setBadge('join', roomIds.length);
+      } else hideBadge();
     }
     /* «You can pick people to join it»: кто-то вступил — соседям подсказка. */
-    if (!joined && roomIds.length === 1 && d.joining) log('Voice chat available — press Voice to join.');
+    if (!joined && roomIds.length === 1 && d.joining) log(text().available);
   }
 
   /* Push-to-talk: держишь V — микрофон включён. В открытом режиме V просто
@@ -161,13 +213,13 @@
       if (!talking) {
         talking = true;
         if (mic) mic.getAudioTracks().forEach(function (t) { t.enabled = true; });
-        if (badge) { badge.style.display = ''; badge.textContent = 'Voice: ' + (roomIds.length + 1) + ' · talking…'; }
+        setBadge('talking', roomIds.length + 1);
       }
       e.preventDefault();
     } else {
       var mute = true;
       if (mic) mic.getAudioTracks().forEach(function (t) { mute = t.enabled; t.enabled = !mute; });
-      if (badge) { badge.style.display = ''; badge.textContent = 'Voice: ' + (roomIds.length + 1) + (mute ? ' · muted' : ' · live'); }
+      setBadge(mute ? 'muted' : 'live', roomIds.length + 1);
       e.preventDefault();
     }
   }
@@ -222,12 +274,13 @@
     leave: leave,
     /* Настройки (Settings): bfVoice=0 выключает голос целиком, bfVoicePTT
        переключает рацию/открытый микрофон. */
-    setEnabled: function (on) { OFF = !on; try { localStorage.setItem('bfVoice', on ? '1' : '0'); } catch (e) {} if (OFF && joined) leave(); if (btn) btn.disabled = OFF; },
+    setEnabled: function (on) { OFF = !on; try { localStorage.setItem('bfVoice', on ? '1' : '0'); } catch (e) {} if (OFF && joined) leave(); if (btn) { btn.disabled = OFF; renderButton(); } },
     setPTT: function (v) { PTT = !!v; try { localStorage.setItem('bfVoicePTT', v ? '1' : '0'); } catch (e) {} },
     enabled: function () { return !OFF; },
     ptt: function () { return PTT; },
     inVoice: function () { return joined; }
   };
+  window.addEventListener('bf-lang', refreshLanguage);
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', onKeyUp, true);
 })();

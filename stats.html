@@ -69,38 +69,49 @@
 <body>
 <div class="wrap">
   <header>
-    <h1><svg class="logo" viewBox="0 0 46 108" aria-hidden="true"><circle cx="23" cy="21" r="21" fill="currentColor"/><rect x="2" y="48" width="42" height="60" rx="7" fill="currentColor"/></svg>AIBROFIST servers</h1>
+    <h1><svg class="logo" viewBox="0 0 46 108" aria-hidden="true"><circle cx="23" cy="21" r="21" fill="currentColor"/><rect x="2" y="48" width="42" height="60" rx="7" fill="currentColor"/></svg><span data-stat="servers">AIBROFIST servers</span></h1>
     <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">connecting…</span></span>
   </header>
 
   <div class="grid kpis">
-    <div class="card kpi"><div class="l">Online now</div><div class="v" id="kOnline">–</div><div class="s" id="kOnlineS">&nbsp;</div></div>
-    <div class="card kpi"><div class="l">Rooms</div><div class="v" id="kRooms">–</div><div class="s">40 players per room</div></div>
-    <div class="card kpi"><div class="l">Race</div><div class="v" id="kRace">–</div><div class="s" id="kRaceS">&nbsp;</div></div>
-    <div class="card kpi"><div class="l">Hide and Seek</div><div class="v" id="kHide">–</div><div class="s" id="kHideS">&nbsp;</div></div>
-    <div class="card kpi"><div class="l">Peak since restart</div><div class="v" id="kPeak">–</div><div class="s" id="kPeakS">&nbsp;</div></div>
-    <div class="card kpi"><div class="l">Uptime</div><div class="v" id="kUp">–</div><div class="s" id="kUpS">&nbsp;</div></div>
+    <div class="card kpi"><div class="l" data-stat="onlineNow">Online now</div><div class="v" id="kOnline">–</div><div class="s" id="kOnlineS">&nbsp;</div></div>
+    <div class="card kpi"><div class="l" data-stat="rooms">Rooms</div><div class="v" id="kRooms">–</div><div class="s" data-stat="roomLimit">40 players per room</div></div>
+    <div class="card kpi"><div class="l" data-stat="race">Race</div><div class="v" id="kRace">–</div><div class="s" id="kRaceS">&nbsp;</div></div>
+    <div class="card kpi"><div class="l" data-stat="hideAndSeek">Hide and Seek</div><div class="v" id="kHide">–</div><div class="s" id="kHideS">&nbsp;</div></div>
+    <div class="card kpi"><div class="l" data-stat="peak">Peak since restart</div><div class="v" id="kPeak">–</div><div class="s" id="kPeakS">&nbsp;</div></div>
+    <div class="card kpi"><div class="l" data-stat="uptime">Uptime</div><div class="v" id="kUp">–</div><div class="s" id="kUpS">&nbsp;</div></div>
   </div>
 
   <div class="grid cols">
     <div class="card sec">
-      <h2>Rooms <small id="roomsNote"></small></h2>
+      <h2><span data-stat="rooms">Rooms</span> <small id="roomsNote"></small></h2>
       <div id="rooms"></div>
     </div>
     <div class="grid">
       <div class="card sec">
-        <h2>Server</h2>
+        <h2 data-stat="server">Server</h2>
         <dl class="kv" id="server"></dl>
       </div>
     </div>
   </div>
-  <footer>Updates every second · keep this link private</footer>
+  <footer data-stat="footer">Updates every second · keep this link private</footer>
 </div>
 
+<script src="/i18n.js?v=264"></script>
 <script>
 (function () {
   'use strict';
-  var url = location.pathname.replace(/\/+$/, '') + '/data';
+  var TEXT = {
+    en: { title:'AIBROFIST · Servers', servers:'AIBROFIST servers', onlineNow:'Online now', rooms:'Rooms', roomLimit:'40 players per room', race:'Race', hideAndSeek:'Hide and Seek', peak:'Peak since restart', uptime:'Uptime', server:'Server', footerPrivate:'Updates every second · keep this link private', footerPublic:'Updates every second · public summary', connecting:'connecting…', connectionLost:'connection lost, retrying…', live:'live', justNow:'just now', secondsAgo:'{n}s ago', ago:'ago', players:'players', playerOne:'1 player', roomOne:'room', roomMany:'rooms', inShort:'in', since:'since', nobody:'Nobody is playing right now.', phaseLobby:'Hiding', phaseRound:'Hunt', phaseStoryEnd:'Story ended', statusOpen:'Open', statusFreeing:'Spot freeing up', statusFull:'Full', story:'Story', map:'Map', left:'left', caught:'Caught', seeker:'seeker', connections:'Connections', memory:'Memory', load:'Load (1/5/15 min)', accounts:'Accounts', publishedMaps:'Published maps', discordBot:'Discord bot' },
+    ru: { title:'AIBROFIST · Серверы', servers:'Серверы AIBROFIST', onlineNow:'Сейчас в игре', rooms:'Комнаты', roomLimit:'до 40 игроков в комнате', race:'Гонка', hideAndSeek:'Прятки', peak:'Пик с перезапуска', uptime:'Время работы', server:'Сервер', footerPrivate:'Обновление каждую секунду · не передавай эту ссылку', footerPublic:'Обновление каждую секунду · публичная сводка', connecting:'подключение…', connectionLost:'связь потеряна, повтор…', live:'онлайн', justNow:'только что', secondsAgo:'{n} с назад', ago:'назад', players:'игроков', playerOne:'1 игрок', roomOne:'комната', roomMany:'комнат', inShort:'в', since:'с', nobody:'Сейчас никто не играет.', phaseLobby:'Прячутся', phaseRound:'Охота', phaseStoryEnd:'История завершена', statusOpen:'Открыта', statusFreeing:'Освобождается место', statusFull:'Полная', story:'История', map:'Карта', left:'осталось', caught:'Поймано', seeker:'искатель', connections:'Соединения', memory:'Память', load:'Нагрузка (1/5/15 мин)', accounts:'Аккаунты', publishedMaps:'Опубликованные карты', discordBot:'Discord-бот' }
+  };
+  function statText(k) { var lang = window.I18N ? I18N.current : 'en'; return (TEXT[lang] && TEXT[lang][k]) || TEXT.en[k] || k; }
+  function translateStatic() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-stat]'), function (e) { e.textContent = statText(e.dataset.stat); });
+    document.querySelector('footer').textContent = statText(location.pathname === '/stats' ? 'footerPublic' : 'footerPrivate');
+    document.title = statText('title');
+  }
+  var url = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') + '/data';
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function fmtNum(n) { return n === null || n === undefined ? '–' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
@@ -111,35 +122,35 @@
     if (h) return h + 'h ' + m + 'm';
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
-  function ago(ms) { var s = Math.round((Date.now() - ms) / 1000); return s < 2 ? 'just now' : s < 60 ? s + 's ago' : dur(s) + ' ago'; }
+  function ago(ms) { var s = Math.round((Date.now() - ms) / 1000); return s < 2 ? statText('justNow') : s < 60 ? statText('secondsAgo').replace('{n}', s) : dur(s) + ' ' + statText('ago'); }
   function bar(part, whole) { var b = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, whole ? part / whole * 100 : 0) + '%'; b.appendChild(i); return b; }
-  var PHASE = { lobby: 'Hiding', round: 'Hunt', storyEnd: 'Story ended' };
-  var STATUS = { open: 'Open', freeing: 'Spot freeing up', full: 'Full' };
+  function phaseName(p) { return statText(p === 'lobby' ? 'phaseLobby' : p === 'round' ? 'phaseRound' : p === 'storyEnd' ? 'phaseStoryEnd' : '') || p; }
+  function statusName(s) { return statText(s === 'open' ? 'statusOpen' : s === 'freeing' ? 'statusFreeing' : 'statusFull') || s; }
 
   function renderRooms(a) {
     var box = $('rooms'); box.textContent = '';
-    if (!a.list.length) { box.appendChild(el('div', 'empty', 'Nobody is playing right now.')); return; }
+    if (!a.list.length) { box.appendChild(el('div', 'empty', statText('nobody'))); return; }
     ['race', 'hideAndSeek'].forEach(function (mode) {
       var list = a.list.filter(function (r) { return r.mode === mode; });
       if (!list.length) return;
-      var sec = el('div', 'mode'), h = el('h3', null, a.modes[mode].name + ' · ' + a.modes[mode].players + ' players');
+      var sec = el('div', 'mode'), h = el('h3', null, statText(mode) + ' · ' + a.modes[mode].players + ' ' + statText('players'));
       sec.appendChild(h);
       list.forEach(function (r) {
         var card = el('div', 'room'), top = el('div', 'rtop');
         top.appendChild(el('span', 'rname', r.room));
-        top.appendChild(el('span', 'pill ' + r.status, STATUS[r.status] || r.status));
-        if (r.story) top.appendChild(el('span', 'pill', 'Story'));
+        top.appendChild(el('span', 'pill ' + r.status, statusName(r.status)));
+        if (r.story) top.appendChild(el('span', 'pill', statText('story')));
         top.appendChild(el('span', 'rcount', r.players + ' / ' + r.limit));
         card.appendChild(top);
         card.appendChild(bar(r.players, r.limit));
         var meta = el('div', 'meta');
-        if (r.map) meta.appendChild(el('span', null, 'Map: ' + r.map));
-        if (r.phase) meta.appendChild(el('span', null, (PHASE[r.phase] || r.phase) + (r.secondsLeft !== null ? ' · ' + dur(r.secondsLeft) + ' left' : '')));
-        if (r.phase === 'round' && r.caught) meta.appendChild(el('span', null, 'Caught: ' + r.caught));
+        if (r.map) meta.appendChild(el('span', null, statText('map') + ': ' + r.map));
+        if (r.phase) meta.appendChild(el('span', null, phaseName(r.phase) + (r.secondsLeft !== null ? ' · ' + dur(r.secondsLeft) + ' ' + statText('left') : '')));
+        if (r.phase === 'round' && r.caught) meta.appendChild(el('span', null, statText('caught') + ': ' + r.caught));
         if (meta.childNodes.length) card.appendChild(meta);
         if (r.names && r.names.length) {
           var names = el('div', 'names');
-          r.names.forEach(function (n) { names.appendChild(el('span', 'chip' + (n === r.seeker ? ' seek' : ''), n === r.seeker ? n + ' · seeker' : n)); });
+          r.names.forEach(function (n) { names.appendChild(el('span', 'chip' + (n === r.seeker ? ' seek' : ''), n === r.seeker ? n + ' · ' + statText('seeker') : n)); });
           card.appendChild(names);
         }
         sec.appendChild(card);
@@ -151,42 +162,46 @@
   function renderServer(d) {
     var s = d.server, x = d.extra || {}, dl = $('server'); dl.textContent = '';
     var rows = [
-      ['Uptime', dur(s.uptimeSec)],
-      ['Connections', fmtNum(s.sockets)],
-      ['Memory', s.memoryMb.rss + ' MB (heap ' + s.memoryMb.heap + ' MB)'],
-      ['Load (1/5/15 min)', s.load.join(' / ') + ' on ' + s.cpus + ' CPU'],
-      ['Accounts', fmtNum(x.accounts)],
-      ['Published maps', fmtNum(x.maps)],
-      ['Discord bot', x.discord ? x.discord.mode + (x.discord.problems ? ' · ' + x.discord.problems : '') : '–'],
+      [statText('uptime'), dur(s.uptimeSec)],
+      [statText('connections'), fmtNum(s.sockets)],
+      [statText('memory'), s.memoryMb.rss + ' MB (heap ' + s.memoryMb.heap + ' MB)'],
+      [statText('load'), s.load.join(' / ') + ' · CPU: ' + s.cpus],
+      [statText('accounts'), fmtNum(x.accounts)],
+      [statText('publishedMaps'), fmtNum(x.maps)],
+      [statText('discordBot'), x.discord ? x.discord.mode + (x.discord.problems ? ' · ' + x.discord.problems : '') : '–'],
       ['Node.js', s.node]
     ];
     rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
   }
 
-  var fails = 0;
+  var fails = 0, lastData = null;
+  function show(d) {
+    var a = d.aibrofist;
+    $('kOnline').textContent = fmtNum(a.online);
+    $('kOnlineS').textContent = a.online === 1 ? statText('playerOne') : a.online + ' ' + statText('players');
+    $('kRooms').textContent = fmtNum(a.rooms);
+    $('kRace').textContent = fmtNum(a.modes.race.players);
+    $('kRaceS').textContent = a.modes.race.rooms + ' ' + statText(a.modes.race.rooms === 1 ? 'roomOne' : 'roomMany');
+    $('kHide').textContent = fmtNum(a.modes.hideAndSeek.players);
+    $('kHideS').textContent = a.modes.hideAndSeek.rooms + ' ' + statText(a.modes.hideAndSeek.rooms === 1 ? 'roomOne' : 'roomMany');
+    $('kPeak').textContent = fmtNum(d.server.peak.n);
+    $('kPeakS').textContent = ago(d.server.peak.at);
+    $('kUp').textContent = dur(d.server.uptimeSec);
+    $('kUpS').textContent = statText('since') + ' ' + new Date(d.server.startedAt).toLocaleString();
+    $('roomsNote').textContent = a.rooms ? a.online + ' ' + statText('inShort') + ' ' + a.rooms + ' ' + statText(a.rooms === 1 ? 'roomOne' : 'roomMany') : '';
+    renderRooms(a); renderServer(d);
+    $('dot').className = 'dot'; $('liveTxt').textContent = statText('live') + ' · ' + new Date(d.at).toLocaleTimeString();
+  }
   function tick() {
     if (document.hidden) return;
     fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
-      fails = 0;
-      var a = d.aibrofist;
-      $('kOnline').textContent = fmtNum(a.online);
-      $('kOnlineS').textContent = a.online === 1 ? '1 player' : a.online + ' players';
-      $('kRooms').textContent = fmtNum(a.rooms);
-      $('kRace').textContent = fmtNum(a.modes.race.players);
-      $('kRaceS').textContent = a.modes.race.rooms + (a.modes.race.rooms === 1 ? ' room' : ' rooms');
-      $('kHide').textContent = fmtNum(a.modes.hideAndSeek.players);
-      $('kHideS').textContent = a.modes.hideAndSeek.rooms + (a.modes.hideAndSeek.rooms === 1 ? ' room' : ' rooms');
-      $('kPeak').textContent = fmtNum(d.server.peak.n);
-      $('kPeakS').textContent = ago(d.server.peak.at);
-      $('kUp').textContent = dur(d.server.uptimeSec);
-      $('kUpS').textContent = 'since ' + new Date(d.server.startedAt).toLocaleString();
-      $('roomsNote').textContent = a.rooms ? a.online + ' in ' + a.rooms + (a.rooms === 1 ? ' room' : ' rooms') : '';
-      renderRooms(a); renderServer(d);
-      $('dot').className = 'dot'; $('liveTxt').textContent = 'live · ' + new Date(d.at).toLocaleTimeString();
+      fails = 0; lastData = d; show(d);
     }).catch(function () {
-      if (++fails > 2) { $('dot').className = 'dot off'; $('liveTxt').textContent = 'connection lost, retrying…'; }
+      if (++fails > 2) { $('dot').className = 'dot off'; $('liveTxt').textContent = statText('connectionLost'); }
     });
   }
+  translateStatic();
+  window.addEventListener('bf-lang', function () { translateStatic(); if (lastData) show(lastData); });
   tick();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', tick);

@@ -91,7 +91,7 @@
   </div>
   <div class="pcLogs"><a href="logs" data-i18n="logs">Logs</a> — <span data-i18n="logsNote">site update journal</span></div>
   <div class="pcFoot">
-    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
+    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener" data-i18n="navDiscord2">Support (Discord)</a> ·
     <a href="terms" data-i18n="terms">Terms &amp; Conditions</a> ·
     <a href="privacy" data-i18n="privacy">Privacy policy</a><br>
     Copyright © 2026, aibrofist.online
@@ -135,14 +135,14 @@
       .then(function (d) {
         btn.disabled = false;
         if (d && d.status === 'success') {
-          msg.textContent = T('promoOk', 'Promocode activated! Reward') + ': ' + d.got + ' coins';
+          msg.textContent = T('promoOk', 'Promocode activated! Reward') + ': ' + d.got + ' ' + T('coinsTxt', 'coins');
           msg.className = 'pcMsg good';
           inp.value = '';
           var cc = document.getElementById('pcCoins');
           if (cc && d.coins !== undefined) cc.textContent = d.coins;
           if (window.coin && coin.sync) { try { coin.sync(); } catch (e2) {} }
         } else {
-          msg.textContent = (d && d.message) || T('promoErr', 'Wrong promocode');
+          msg.textContent = d && d.code ? T(d.code, T('promoErr', 'Wrong promocode')) : ((d && d.message) || T('promoErr', 'Wrong promocode'));
           msg.className = 'pcMsg bad';
         }
       })

@@ -28,7 +28,7 @@ const srv = http.createServer((req, res) => {
   await new Promise(r => srv.listen(3255, r));
   const base = 'http://127.0.0.1:3255';
   const variant = fs.readFileSync(path.join(ROOT, 'variant.html'), 'utf8');
-  for (const p of ['murder-mystery', 'team-battle', 'war', 'party', 'adventure']) {
+  for (const p of ['murder-mystery', 'team-battle', 'war', 'party']) {
     ok(fs.readFileSync(path.join(ROOT, p + '.html'), 'utf8') === variant, p + '.html — копия variant.html (правишь variant.html — обнови и её)');
     const r = await fetch(base + '/' + p);
     ok(r.status === 200, 'страница /' + p + ' открывается, а не 404', r.status);
@@ -45,6 +45,18 @@ const srv = http.createServer((req, res) => {
     return p;
   };
   const text = (p) => p.evaluate(() => (document.body ? document.body.innerText : ''));
+
+  console.log('Сложность приключения:');
+  const adv = await open('/adventure');
+  await until(() => adv.evaluate(() => document.getElementById('diffRow').classList.contains('on')), 5000);
+  ok(await adv.evaluate(() => {
+    const row = document.getElementById('diffRow');
+    return row.classList.contains('on')
+      && Array.from(row.querySelectorAll('.diffTile'), t => t.dataset.diff).join(',') === 'easy,normal,hard'
+      && Array.from(row.querySelectorAll('.diffName'), t => t.textContent.trim()).join(',') === 'Easy,Normal,Hard'
+      && document.getElementById('diffTitle').textContent.trim() === 'Adventure';
+  }), '/adventure отдаёт специальную страницу с выбором Easy / Normal / Hard');
+  await adv.close();
 
   console.log('Логотип и «на главную»:');
   const lg = await open('/party');

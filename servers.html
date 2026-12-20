@@ -146,11 +146,15 @@
         /* Имена игроков кликабельны (идея SimaGy: «табличка с именами тех,
            кто сейчас играет — можно предложить им дружбу»): клик открывает
            профиль, а не присоединение к комнате (stopPropagation). */
-        var shown = who.slice(0, NAMES_SHOWN).map(function (n) {
-          return '<a class="svWho" href="users?name=' + encodeURIComponent(n) + '" onclick="event.stopPropagation()">' + esc(n) + '</a>';
-        }).join(', ');
         var whoEl = el('div', 'rlWho');
-        whoEl.innerHTML = shown + (extra > 0 ? ' ' + T('svMore', '+ {n} more').replace('{n}', extra) : '');
+        who.slice(0, NAMES_SHOWN).forEach(function (n, i) {
+          if (i) whoEl.appendChild(document.createTextNode(', '));
+          var a = el('a', 'svWho', n);
+          a.href = 'users?name=' + encodeURIComponent(n);
+          a.onclick = function (e) { e.stopPropagation(); };
+          whoEl.appendChild(a);
+        });
+        if (extra > 0) whoEl.appendChild(document.createTextNode(' ' + T('svMore', '+ {n} more').replace('{n}', extra)));
         row.appendChild(whoEl);
       }
       row.onclick = function () { location.href = 'game?mode=' + encodeURIComponent(mode) + '&room=' + encodeURIComponent(r.room); };

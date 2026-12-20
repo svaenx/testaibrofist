@@ -6,6 +6,44 @@
   'use strict';
 
   var chat = [];
+  var TEXT = {
+    en: {
+      heading: 'Assistant',
+      tip: 'Editor assistant',
+      asks: [
+        'what are the hotkeys?',
+        'how do I set up a hide spot?',
+        'how do I link a button to a block?',
+        'what\'s the max jump gap?'
+      ],
+      placeholder: 'Ask about the editor',
+      send: 'Send',
+      intro: 'Ask me about the editor: hotkeys, hiding spots, linking '
+        + 'buttons, jump limits, publishing maps. I answer offline, no internet needed.',
+      loadError: 'Help didn\'t load — refresh the page.'
+    },
+    ru: {
+      heading: 'Помощник',
+      tip: 'Помощник редактора',
+      asks: [
+        'какие есть горячие клавиши?',
+        'как настроить укрытие для пряток?',
+        'как связать кнопку с блоком?',
+        'какой максимальный разрыв можно перепрыгнуть?'
+      ],
+      placeholder: 'Спроси о редакторе',
+      send: 'Отправить',
+      intro: 'Спроси меня о редакторе: горячие клавиши, укрытия для пряток, связи '
+        + 'кнопок, пределы прыжка, публикация карт. Я отвечаю офлайн, интернет не нужен.',
+      loadError: 'Помощь не загрузилась — обнови страницу.'
+    }
+  };
+
+  function lang() {
+    var current = (window.I18N && window.I18N.current) || document.documentElement.lang || 'en';
+    return current === 'ru' ? 'ru' : 'en';
+  }
+  function text() { return TEXT[lang()]; }
 
   /* ---------- стили ---------- */
   var css = ''
@@ -45,7 +83,7 @@
   box.id = 'genBox';
   box.className = 'panel';
   box.innerHTML =
-      '<div id="genHead">Assistant<div class="x" id="genClose">'
+      '<div id="genHead"><span id="genTitle">' + text().heading + '</span><div class="x" id="genClose">'
     + '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" '
     + 'stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
     + '</div></div>'
@@ -54,13 +92,6 @@
 
   var body = box.querySelector('#genBody');
   document.getElementById('genClose').onclick = function () { box.classList.remove('on'); };
-
-  var ASKS = [
-    'what are the hotkeys?',
-    'how do I set up a hide spot?',
-    'how do I link a button to a block?',
-    'what\'s the max jump gap?'
-  ];
 
   /* ---------- кнопка в панели редактора ---------- */
   var SPARK = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>'
@@ -74,7 +105,7 @@
     var b = document.createElement('div');
     b.className = 'sBtn';
     b.id = 'bGen';
-    b.setAttribute('data-tip', 'Editor assistant');
+    b.setAttribute('data-tip', text().tip);
     // подпись под иконкой — как у всех кнопок панели инструментов
     b.innerHTML = '<svg viewBox="0 0 24 24">' + SPARK + '</svg><i class="sLbl">AI</i>';
     b.onclick = toggle;
@@ -97,35 +128,38 @@
 
   /* ---------- чат ---------- */
   function draw() {
+    var t = text();
     body.innerHTML =
         '<div id="chatLog"></div>'
       + '<div id="chatRow">'
-      +   '<input id="chatIn" placeholder="Ask about the editor">'
-      +   '<button id="chatSend" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" '
+      +   '<input id="chatIn" placeholder="' + t.placeholder + '">'
+      +   '<button id="chatSend" aria-label="' + t.send + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" '
       +     'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       +     '<path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'
       + '</div>'
       + '<div id="genChips"></div>';
 
-    if (!chat.length)
-      chat.push({ who: 'bot', text:
-        'Ask me about the editor: hotkeys, hiding spots, linking '
-        + 'buttons, jump limits, publishing maps. I answer offline, no internet needed.' });
+    if (!chat.length) chat.push({ who: 'bot', text: t.intro, intro: true });
 
     renderChat();
+    drawChips();
 
+    document.getElementById('chatSend').onclick = send;
+    document.getElementById('chatIn').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); send(); }
+    });
+  }
+
+  function drawChips() {
     var chips = document.getElementById('genChips');
-    ASKS.forEach(function (q) {
+    if (!chips) return;
+    chips.innerHTML = '';
+    text().asks.forEach(function (q) {
       var c = document.createElement('div');
       c.className = 'genChip';
       c.textContent = q;
       c.onclick = function () { ask(q); };
       chips.appendChild(c);
-    });
-
-    document.getElementById('chatSend').onclick = send;
-    document.getElementById('chatIn').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); send(); }
     });
   }
 
@@ -144,8 +178,9 @@
 
   function ask(q) {
     chat.push({ who: 'me', text: q });
-    var a = window.BFHelp ? BFHelp.ask(q) : null;
-    chat.push({ who: 'bot', text: a ? a.answer : 'Help didn\'t load — refresh the page.' });
+    var a = window.BFHelp ? BFHelp.ask(q, lang()) : null;
+    chat.push({ who: 'bot', text: a ? a.answer : text().loadError,
+      question: a ? q : '', loadError: !a });
     renderChat();
   }
 
@@ -156,6 +191,30 @@
     el.value = '';
     ask(q);
   }
+
+  function refreshLanguage() {
+    var t = text();
+    var title = document.getElementById('genTitle');
+    var button = document.getElementById('bGen');
+    var input = document.getElementById('chatIn');
+    var sendButton = document.getElementById('chatSend');
+    if (title) title.textContent = t.heading;
+    if (button) button.setAttribute('data-tip', t.tip);
+    if (input) input.setAttribute('placeholder', t.placeholder);
+    if (sendButton) sendButton.setAttribute('aria-label', t.send);
+    chat.forEach(function (m) {
+      if (m.intro) m.text = t.intro;
+      else if (m.loadError) m.text = t.loadError;
+      else if (m.question && window.BFHelp) {
+        var a = BFHelp.ask(m.question, lang());
+        if (a) m.text = a.answer;
+      }
+    });
+    renderChat();
+    drawChips();
+  }
+
+  window.addEventListener('bf-lang', refreshLanguage);
 
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', addButton);

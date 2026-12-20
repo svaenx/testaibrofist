@@ -143,7 +143,7 @@
   </div>
   <div class="stLogs"><a href="logs" data-i18n="logs">Logs</a> — <span data-i18n="logsNote">site update journal</span></div>
   <div class="stFoot">
-    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener">Support (Discord)</a> ·
+    <a href="https://discord.gg/mTnybcXZsM" target="_blank" rel="noopener" data-i18n="navDiscord2">Support (Discord)</a> ·
     <a href="terms" data-i18n="terms">Terms &amp; Conditions</a> ·
     <a href="privacy" data-i18n="privacy">Privacy policy</a><br>
     Copyright © 2026, aibrofist.online
@@ -160,6 +160,14 @@
 <script src="account.js?v=249" defer></script>
 <script>
 (function () {
+  var productionHost = /^(?:www\.)?aibrofist\.online$/i.test(location.hostname);
+  var staticSandbox = !productionHost && (location.protocol === 'file:' || (window.BFOffline && BFOffline.enabled));
+  if (staticSandbox) {
+    document.getElementById('stDiscordBtn').style.display = 'none';
+    var discordVal = document.getElementById('stDiscordVal');
+    discordVal.removeAttribute('data-i18n');
+    discordVal.textContent = 'Discord linking is unavailable in the offline sandbox';
+  }
   function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
   function msg(id, text, good) {
     var el = document.getElementById(id);
