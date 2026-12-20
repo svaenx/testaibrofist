@@ -90,12 +90,27 @@ function details() {
   };
 }
 
+function publicDetails() {
+  /* /stats — публичная сводка: та же страница, но БЕЗ имён игроков и
+     внутреннего состояния Discord. Секретный /stats/:key/data по-прежнему
+     отдаёт владельцу полные details(). */
+  const d = details(), x = d.extra || {};
+  d.aibrofist = ours(false);
+  d.extra = { maps: x.maps || 0, accounts: x.accounts || 0 };
+  return d;
+}
+
 function register(app, opts) {
   if (opts && typeof opts.snapshot === 'function') snapshot = opts.snapshot;
   if (opts && typeof opts.extra === 'function') extra = opts.extra;
   app.get('/api/servers', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(summary());
+  });
+  app.get('/stats/data', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    res.json(publicDetails());
   });
   app.get('/stats/:key/data', (req, res) => {
     if (!keyOk(req.params.key)) return res.status(404).send('Not found');
@@ -112,4 +127,4 @@ function register(app, opts) {
   });
 }
 
-module.exports = { register, summary, details, link, rotate };
+module.exports = { register, summary, details, publicDetails, link, rotate };

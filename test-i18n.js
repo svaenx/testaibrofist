@@ -26,7 +26,7 @@ function keys(block) {
 const EN = keys(enPart), RU = keys(ruPart);
 console.log('ключей: английских ' + EN.size + ', русских ' + RU.size);
 
-ok('язык по умолчанию английский', /var lang = 'en';/.test(src));
+ok('язык по умолчанию английский', /var lang = 'en'[,;]/.test(src));
 ok('русский берётся только при lang === ru', /if \(lang === 'ru' && RU\[key\]\) return RU\[key\];/.test(src));
 ok('чего нет по-русски — падает в английский', /return D\[key\] \|\| key;/.test(src));
 

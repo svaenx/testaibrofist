@@ -9,7 +9,7 @@
     size = size || 18;
     n++;
     return '<img class="bfCoinIcon" src="coin.png" width="' + size + '" height="' + size +
-           '" alt="монета" style="vertical-align:-0.18em">';
+           '" alt="" style="vertical-align:-0.18em">';
   }
 
   // «123 <знак монеты>» -> «123 <картинка>»
@@ -48,7 +48,7 @@
           img.className = 'bfCoinIcon';
           img.src = 'coin.png';
           img.width = 16; img.height = 16;
-          img.alt = 'монета';
+          img.alt = '';
           img.style.verticalAlign = '-0.18em';
           frag.appendChild(img);
         }

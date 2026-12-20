@@ -20,10 +20,11 @@ a{display:inline-block;padding:12px 26px;border-radius:0;background:#000000;colo
 </head>
 <body>
 <div class="box">
-  <h1>Redirecting…</h1>
-  <p>Clean page address without a backend: mapping it to the static file.</p>
-  <a href="./">Go to home page</a>
+  <h1 data-i18n="redirecting">Redirecting…</h1>
+  <p data-i18n="staticCleanAddress">Clean page address without a backend: mapping it to the static file.</p>
+  <a href="./" data-i18n="goHome">Go to home page</a>
 </div>
+<script src="i18n.js?v=264"></script>
 <script>
 /* Статический хостинг (GitHub Pages, python -m http.server, любой файловый хост)
    не знает чистых адресов вроде /game или /training — он умеет только файлы.
@@ -32,14 +33,13 @@ a{display:inline-block;padding:12px 26px;border-radius:0;background:#000000;colo
 (function () {
   'use strict';
   var path = location.pathname;
-  var base = path.indexOf('/testaibrofist/') === 0 ? '/testaibrofist/' : '/';
-  var match = new RegExp('^' + base + '([A-Za-z0-9_-]+)/?$').exec(path);
-  if (match && !/\.html?$/i.test(path)) {
-    location.replace(base + match[1] + '.html' + location.search + location.hash);
+  if (!/\.html?$/i.test(path) && /^\/[A-Za-z0-9_-]+\/?$/.test(path)) {
+    var name = path.replace(/^\/+/, '').replace(/\/+$/, '');
+    location.replace(name + '.html' + location.search + location.hash);
     return;
   }
   // вложенный или неизвестный путь — на главную с сохранением query
-  location.replace(base + 'index.html' + location.search + location.hash);
+  location.replace('index.html' + location.search + location.hash);
 })();
 </script>
 </body>
