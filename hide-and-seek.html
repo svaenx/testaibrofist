@@ -160,7 +160,7 @@
   fetch('/api/online',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
     var rooms=(d&&d.modes&&d.modes['hideAndSeek'])||{},n=0;
     Object.keys(rooms).forEach(function(r){n+=rooms[r].length;});
-    box.innerHTML='<i></i>Online: '+n;
+    box.innerHTML='<i></i><span data-i18n="svOnline">Online now</span>: '+n;
     box.style.display='';
   }).catch(function(){});
 })();

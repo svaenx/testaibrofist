@@ -13,6 +13,7 @@
   var SLOT_ID = 'bfDailyWheel';
   var slot = document.getElementById(SLOT_ID);
   if (!slot) return;   // виджет есть только на главной
+  var lastStatus = null;
 
   /* Колесо живёт на своей странице (daily.html) и стало её главным
      предметом, а не карточкой в углу главной: крупнее, с золотым ободом,
@@ -240,10 +241,15 @@
         // гостю тоже показываем страницу — но с подсказкой войти
         slot.style.display = 'block';
         prizes = d.prizes || [];
+        lastStatus = d;
         render(d);
       })
       .catch(function () { slot.style.display = 'none'; });
   }
+
+  window.addEventListener('bf-lang', function () {
+    if (lastStatus && !spinning) render(lastStatus);
+  });
 
   boot();
 })();
