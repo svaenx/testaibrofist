@@ -1,6 +1,7 @@
-/* Восьмая волна идей игроков — косметика за монеты: магазин на странице Avatar (купить, надеть,
-   снять), шляпа/плащ/крылья/свечение на фигурке, след и питомец, эффект смерти; надетое видят
-   другие игроки. Свой сервер: 3270. Запуск: node test-wave8.js */
+/* Восьмая волна идей игроков — косметика за монеты: рисование на фигурке (шляпа/плащ/крылья/
+   свечение), след и питомец, эффект смерти; надетое видят другие игроки. Магазин аксессуаров
+   на странице Avatar убран (образы-скины заменили его) — покупки проверяются уровнем модуля.
+   Свой сервер: 3270. Запуск: node test-wave8.js */
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -24,12 +25,11 @@ function server(port) {
   const proc = spawn('node', ['server.js'], { cwd: tmp, stdio: 'ignore', env: { ...process.env, PORT: String(port), PASSWORD_AUTH: '1' } });
   return { base: 'http://127.0.0.1:' + port, kill: () => { try { proc.kill(); } catch (e) {} try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} } };
 }
-async function signUp(S, ctx, name) {
-  const p = await ctx.newPage();
-  await p.goto(S.base + '/index.html');
-  const r = await p.evaluate(n => fetch('/signUp', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=' + n + '&password=secret12345' }).then(r => r.json()), name);
-  await p.close();
-  return r;
+async function signUp(S, name) {
+  // регистрируем прямым запросом к серверу: fetch со страницы перехватывает
+  // офлайн-песочница (offline.js) и до настоящего /signUp не доходит
+  return fetch(S.base + '/signUp', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'name=' + encodeURIComponent(name) + '&password=secret12345' }).then(r => r.json());
 }
 (async () => {
   const S = server(3270);
@@ -38,15 +38,14 @@ async function signUp(S, ctx, name) {
   const errs = [];
   try {
     const ca = await b.newContext({ viewport: { width: 1280, height: 900 } }), cb = await b.newContext({ viewport: { width: 1280, height: 800 } });
-    ok((await signUp(S, ca, 'Fancy8')).status === 'success' && (await signUp(S, cb, 'Watch8')).status === 'success', 'два игрока зарегистрированы');
-    console.log('Магазин:');
+    ok((await signUp(S, 'Fancy8')).status === 'success' && (await signUp(S, 'Watch8')).status === 'success', 'два игрока зарегистрированы');
+    console.log('Аватар:');
     const av = await ca.newPage(); av.on('pageerror', e => errs.push('avatar: ' + e.message.slice(0, 200)));
     await av.goto(S.base + '/avatar');
-    await until(() => av.evaluate(() => document.querySelectorAll('.avCosmItem').length > 10), 8000);
-    ok(await av.evaluate(() => document.querySelectorAll('.avCosmItem').length) === 20, 'в магазине 20 вещей в 7 разделах');
-    await av.click('[data-buy="hat_crown"]');
-    ok(/coins/i.test(await until(() => av.evaluate(() => document.getElementById('avCosmErr').textContent), 3000) || ''), 'без монет купить нельзя');
-    await av.screenshot({ path: path.join(os.tmpdir(), 'wave8-shop.png'), fullPage: true });
+    await until(() => av.evaluate(() => document.querySelectorAll('.avItem').length > 0), 8000);
+    ok(await av.evaluate(() => document.querySelectorAll('.avCosmItem').length) === 0, 'магазина аксессуаров на странице аватара больше нет');
+    ok(await av.evaluate(() => !!document.getElementById('avColorsCard') && !!document.getElementById('avGrid')), 'есть сетка образов и карточка «Colors»');
+    await av.screenshot({ path: path.join(os.tmpdir(), 'wave8-avatar.png'), fullPage: true });
     console.log('Покупка и надевание (с монетами):');
     // покупка с монетами — сам модуль магазина с подставной базой (у новых аккаунтов монет нет)
     const { execFileSync } = require('child_process');
@@ -65,11 +64,14 @@ async function signUp(S, ctx, name) {
     ok(o.off === '' && o.on === 'hat_crown' && o.many.X && o.many.X.pet === 'pet_cat', 'снять и надеть снова; другие видят надетое', JSON.stringify(o.many));
 
     console.log('В игре:');
-    // отрисовка в игре: ответы /cosm/my и /cosm/many подменяем — вещи «надеты» без покупки
-    const cosm = { hat: 'hat_crown', back: 'wings_angel', trail: 'trail_rainbow', pet: 'pet_dog', glow: 'glow_rgb', death: 'death_confetti' };
+    // отрисовка в игре: fetch со страницы перехватывает офлайн-песочница, поэтому
+    // вещи «надеты» заранее в её пользователе (offline.js читает localStorage-юзера);
+    // косметика доходит до игры тем же путём /cosm/my, что и на сервере
+    const COSM = { hat: 'hat_crown', back: 'wings_angel', trail: 'trail_rainbow', pet: 'pet_dog', glow: 'glow_rgb', death: 'death_confetti' };
+    const COSM_USER = { name: 'Local Tester', guest: false, coins: 0, score: 0, hsScore: 0, mapDay: '', mapCount: 0,
+      favoriteMaps: [], mapFolders: {}, settings: {}, cosmEquipped: COSM };
     for (const c of [ca, cb]) {
-      await c.route('**/cosm/my', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(cosm) }));
-      await c.route('**/cosm/many*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ cosm: { Fancy8: cosm } }) }));
+      await c.addInitScript(u => localStorage.setItem('aibrofist.local.v2.user', JSON.stringify(u)), COSM_USER);
     }
     const g1 = await ca.newPage(); g1.on('pageerror', e => errs.push('g1: ' + e.message.slice(0, 200)));
     await g1.goto(S.base + '/game.html?mode=race&room=c8');

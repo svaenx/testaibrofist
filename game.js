@@ -1986,7 +1986,7 @@
               + '</div>';
           }).join('');
         });
-        list.innerHTML = html || esc(TR('cosmEmpty', 'Пока ничего нет — загляни в магазин косметики.'));
+        list.innerHTML = html || esc(TR('cosmEmpty', 'Пока ничего нет.'));
       }).catch(function () {
         var list = $('gCosmList'); if (list) list.textContent = TR('cosmErr', 'Магазин недоступен.');
       });

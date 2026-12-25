@@ -1,7 +1,8 @@
-/* Ideas from the game photos IMG_3150-IMG_3159 (CLOTH screen, clothes on the
-   body, ladder to the key, [f] harvest, Farm House / Candy / Maze / Sea maps,
-   night digging in the Sandbox): file-level checks, no browser.
-   Each block quotes the photo it implements. */
+/* Ideas from the game photos IMG_3150-IMG_3159 (ladder to the key, [f] harvest,
+   Farm House / Candy / Maze / Sea maps, night digging in the Sandbox):
+   file-level checks, no browser. Each block quotes the photo it implements.
+   Раздел CLOTH (фото IMG_3150/IMG_3151) убран полностью — здесь проверяется,
+   что от него не осталось ни кода, ни переводов. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -14,22 +15,25 @@ const shop = R('cosmShop.js'), draw = R('cosmDraw.js'), off = R('offline.js'),
       maps = R('maps.js'), osrv = R('offlineServer.js'), arc = R('arcade.js'),
       idx = R('index.html'), ext = R('extras.js');
 
-console.log('1. CLOTH screen (photo IMG_3150: big title, preview, 2x2 cloth cards, yellow "i", count):');
-ok(/avClothTitle">CLOTH</.test(av), 'avatar page has the big CLOTH title like the photo');
-ok(av.includes('avClothGrid') && av.includes('avClothCv'), 'cloth grid and preview canvas exist');
-ok(/avClothInfo/.test(av) && /avClothCount/.test(av), 'cards carry the yellow "i" info button and the owned count');
-ok(/repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(av), 'cloth cards lay out in a 2-column grid like the photo');
-ok(/cloth_lavender/.test(shop) && /cloth_teal/.test(shop) && /cloth_fur/.test(shop) && /cloth_star/.test(shop), 'the four cloth fabrics from the photo are in the catalog');
-ok(shop.includes("SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear', 'cloth']"), 'cloth is a real equipment slot on the server');
-ok(/cloth_lavender/.test(off) && off.includes("'gear', 'cloth']"), 'offline API mirrors the cloth catalog and slot');
-ok(/clothSub/.test(i18) && /clothInfo/.test(i18), 'CLOTH texts are translated (EN + RU)');
-ok(!/[\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2B50}\u{2764}]/u.test(av), 'CLOTH section adds no emoji');
+console.log('1. CLOTH section is gone completely (was photo IMG_3150/IMG_3151):');
+ok(!av.includes('avClothCard') && !av.includes('avClothGrid') && !av.includes('avClothCv'),
+   'avatar page has no CLOTH card, grid or preview canvas');
+ok(!/cloth_lavender|cloth_teal|cloth_red|cloth_berry|cloth_fur|cloth_star/.test(shop),
+   'no cloth fabrics in the server catalog');
+ok(!/slot:\s*'cloth'/.test(shop) && !shop.includes("'gear', 'cloth'"),
+   'cloth is not an equipment slot on the server anymore');
+ok(!/cloth_lavender/.test(off) && !off.includes("'cloth'"),
+   'offline API mirror has no cloth catalog and no cloth slot');
+ok(!i18.includes('clothSub') && !i18.includes('clothInfo'),
+   'CLOTH texts are removed from both languages');
+ok(!draw.includes('function cloth(') && !/cloth_lavender|cloth_star/.test(draw),
+   'cosmDraw no longer paints cloth over the figure body');
+ok(!/[\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2B50}\u{2764}]/u.test(av), 'avatar page adds no emoji');
 
-console.log('2. Clothes on the body (photo IMG_3151: red body = "OSA ADDED CLOTHES!"):');
-ok(/function cloth\(ctx, id, w, h\)/.test(draw), 'cosmDraw paints the cloth over the figure body');
-ok(draw.includes("if (c.cloth) ids(c.cloth).forEach(function (id) { cloth(ctx, id, w, h); })"), 'cloth renders under the hat in the front layer');
-ok(/cloth_red/.test(draw) && /#dc2626/.test(draw), 'the red cloth from the joke photo is paintable');
-ok(draw.includes("AIBROFIST") && draw.includes("COOL GAME"), 'the star tee shows AIBROFIST / COOL GAME like the photo preview (brand, not BROFIST.IO)');
+console.log('2. Avatar page is the original layout: preview + looks, colors card below:');
+ok(av.includes('avColorsCard') && av.includes('avColorsBody'), 'one clean Colors card (chat color + nick color)');
+ok(!av.includes('avCosmBox') && !av.includes('avCosmSearch') && !/avCartBar|cosmFilter/.test(av),
+   'the accessories shop UI is removed from the avatar page');
 ok(gh.includes('BFCosm.drawFig(ctx, myC, pl.w, pl.h, pl.face || 1, "front")'), 'in-game player wears cosmetics through the same drawFig path');
 
 console.log('3. Ladder (photos IMG_3152/IMG_3153: "build a ladder to get the key to the door"):');
@@ -65,13 +69,17 @@ ok(/Go away, I'm digging!/.test(i18) && /it's already night/.test(i18), 'the pho
 ok(/bubble: function/.test(arc), 'speech bubbles render like the photo');
 ok(/bfArcadeSandbox/.test(arc) && /holes/.test(arc), 'holes and night survive the reload via localStorage');
 
-console.log('7. Menu alignment ("не криво"): five mode cards in one row:');
-ok(idx.includes('cards cardsModes'), 'the More modes row has its own balanced grid');
-ok(/\.cardsModes\{ grid-template-columns: repeat\(5, 1fr\); \}/.test(idx), 'five cards in one line - no orphan Party card');
-ok(/@media \(max-width: 640px\)\{\s*\n\s*\.cardsModes\{ grid-template-columns: repeat\(2, 1fr\); \}/.test(idx), 'mobile keeps two columns');
+console.log('7. Menu alignment ("не криво"): mode cards in one balanced grid:');
+ok(idx.includes('class="cards"') && (idx.match(/data-mode="/g) || []).length === 8,
+   'eight mode cards on the main page in one balanced grid');
+ok(/\.cards \.cardContainer\{\s*\n\s*float: left;\s*\n\s*width: 33\.33%;/.test(idx),
+   'three cards per row on desktop - no orphan card');
+ok(/@media \(max-width: 640px\)\{\s*\n\s*\.cards\{ margin-top: 10px; \}\s*\n\s*\.cards \.cardContainer\{ width: 50%; \}/.test(idx),
+   'mobile keeps two columns');
 
 console.log('8. Offline parity: everything above is client-side');
-ok(off.includes("'cloth'"), 'offline equips cloth');
+ok(off.includes("COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear']"),
+   'offline cosmetics slots match the server list without cloth');
 ok(!/[\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2B50}\u{2764}]/u.test(arc), 'sandbox adds no emoji');
 ok(!fs.readFileSync(path.join(__dirname, 'sound.js'), 'utf8').includes('harvest'), 'sound.js untouched (permanent ban respected)');
 

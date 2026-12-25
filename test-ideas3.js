@@ -146,7 +146,7 @@ const PORT = Number(process.env.PORT) || 3199;
     const draw = read('cosmDraw.js');
     ok(/merge_.*__/m.test(draw) && /drawTrailOne/.test(draw) && /drawPetOne/.test(draw), 'рисование merged-вещей: фигурка, след и питомцы');
     const av = read('avatar.html');
-    ok(/cosmFilterMerge/.test(av) && /\/cosm\/merge/.test(av), 'в магазине есть фильтр Merge и запрос слияния');
+    ok(!/cosmFilterMerge/.test(av), 'фильтра Merge на странице аватара больше нет — слияние живёт только в API /cosm/merge');
   }
 
   console.log('8. Bedwars (#4322):');

@@ -154,13 +154,11 @@
     { id: 'hat_winter_red', slot: 'hat', price: 55 }, { id: 'hat_winter_green', slot: 'hat', price: 55 },
     { id: 'hat_winter_blue', slot: 'hat', price: 55 }, { id: 'hat_fishbowl', slot: 'hat', price: 100 },
     { id: 'hat_skeleton', slot: 'hat', price: 100 }, { id: 'wings_moth', slot: 'back', price: 160 },
-    { id: 'wings_eagle', slot: 'back', price: 180 },
-    /* одежда-ткань (фото IMG_3150/IMG_3151) — зеркало cosmShop.js */
-    { id: 'cloth_lavender', slot: 'cloth', price: 40 }, { id: 'cloth_teal', slot: 'cloth', price: 40 },
-    { id: 'cloth_red', slot: 'cloth', price: 40 }, { id: 'cloth_berry', slot: 'cloth', price: 50 },
-    { id: 'cloth_fur', slot: 'cloth', price: 80 }, { id: 'cloth_star', slot: 'cloth', price: 100 }
+    { id: 'wings_eagle', slot: 'back', price: 180 }
+    /* раздел CLOTH убран полностью (как в cosmShop.js): скины задают
+       вид целиком, слот ткани удалён */
   ];
-  var COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear', 'cloth'];
+  var COSM_SLOTS = ['hat', 'back', 'trail', 'pet', 'death', 'glow', 'nick', 'gear'];
   function cosmOwned(u) { if (!Array.isArray(u.cosmOwned)) u.cosmOwned = []; return u.cosmOwned; }
   function cosmEquipped(u) { u.cosmEquipped = u.cosmEquipped || {}; return u.cosmEquipped; }
 

@@ -165,7 +165,7 @@ const call = (route, req) => new Promise((resolve) => route.fns[route.fns.length
     ok(/bfCensorRow/.test(account) && /bfTickRow/.test(account), 'в настройках есть цензура и точный тик');
     ok(/bfColorsGo/.test(account) && /setColors/.test(account), 'в настройках есть мастер цветов темы');
     ok(/upReport/.test(users) && /upAch/.test(users), 'в профиле есть жалоба и достижения');
-    ok(/data-filter/.test(avatar) && /cosmFilter/.test(avatar), 'в магазине есть категории');
+    ok(!/cosmFilter|avCosmBox/.test(avatar) && /avColorsCard/.test(avatar), 'магазин аксессуаров убран со страницы аватара — осталась карточка «Colors»');
     ok(/owPlayerRepList/.test(ownerjs) && /owner\/reports/.test(ownerjs), 'в панели владельца есть жалобы на игроков');
     ok(!/[\u{1F300}-\u{1FAFF}]/u.test(read('arcade.html')), 'эмодзи на новых страницах нет');
 

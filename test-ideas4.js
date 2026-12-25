@@ -72,8 +72,8 @@ function get(port, p, cb) {
     const th = read('theme.js'), ui = read('ui.css'), sh = read('shell.js'), idx = read('index.html');
     ok(/BASE = \['#000000'\]/.test(th), 'акцент темы по умолчанию — строгий чёрный, как в редакторе');
     ok(/accent: '#e7eaf0'/.test(th), 'в тёмной теме акцент — почти белый (монохром)');
-    ok(/--blue:#000000/.test(ui), 'ui.css держит тот же акцент до загрузки темы (строгий чёрный)');
-    ok(/--grad:#000000/.test(ui), 'в токенах акцент — сплошной цвет без градиента');
+    ok(/--blue:#2196F3/.test(ui), 'ui.css держит одобренный голубой акцент до загрузки темы');
+    ok(/--grad:#2196F3/.test(ui), 'в токенах акцент — сплошной цвет без градиента');
     ok(!/ICONS\./.test(sh), 'пункты меню — чистый текст без иконок, как в оригинале');
     ok(/key: 'servers'/.test(sh), 'Servers в меню сайта');
     ok(/bfTopItem/.test(sh) && /bfMenuBtn/.test(sh) && /bfMenuOverlay/.test(sh) && /bfMenuCross/.test(sh), 'шапка как на оригинале: текстовые пункты и «Menu» — модальное окно с крестиком');
@@ -84,9 +84,9 @@ function get(port, p, cb) {
     const raceHtml = read('race.html');
     ok(/api\/online/.test(raceHtml), 'счётчик онлайна живёт на страницах режимов, а не засоряет главную');
     const av = read('avatar.html');
-    ok(/avCosmSearch/.test(av) && /cosmQuery/.test(av), 'в магазине косметики поиск по названию (#869)');
+    ok(!/avCosmSearch|cosmQuery/.test(av), 'поиск по аксессуарам убран вместе с магазином косметики (#869)');
     const i18 = read('i18n.js');
-    ok(/cosmSearchPh:\s*"Search/.test(i18) && /cosmSearchPh:\s*"Найти/.test(i18), 'подсказка поиска переведена (EN+RU)');
+    ok(!/cosmSearchPh/.test(i18), 'подсказка поиска аксессуаров удалена из переводов (EN+RU)');
   }
 
   console.log('6. /stats и страницы:');

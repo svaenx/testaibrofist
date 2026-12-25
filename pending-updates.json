@@ -2,6 +2,10 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Avatar page cleaned up: no CLOTH, no accessories shop",
+      "text": "The Avatar page now shows exactly two things, like the classic one: your looks and your colors. The CLOTH section is removed completely - fabrics that dyed the body are gone from the shop, the renderer and the translations, because the built-in looks already cover the whole figure. The accessories shop (hats, capes, trails, pets, cart and merge filters) is removed from the page too - with full-body skins it only duplicated the look and made the page confusing. Previously bought accessories still show up in the game, and the jetpack still flies. Below the looks grid there is one clean Colors card: chat color and nick color side by side, one unlock purchase opens both, and each color saves separately. Guests see a sign-in prompt there, before the purchase - an Unlock colors button with the price."
+    },
+    {
       "title": "Coin packs in the Shop",
       "text": "The Shop now has the second half from the classic one: six coin packs (100, 500, 1520, 4000, 12000 and 20000 coins with the same bonus percentages and prices). Click a pack and the coins are credited to your account instantly - guests are asked to sign in first, and the coin counter in the header updates right away. Membership cards (LIL, BIG, MEGA and ULTRA BRO) stay above them, exactly like on the classic page."
     },
