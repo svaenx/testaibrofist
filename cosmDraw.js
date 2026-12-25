@@ -12,9 +12,6 @@
     nick_gold: 'Golden nick', nick_glow: 'Glowing nick',
     jetpack: 'Jetpack', jetpack_gold: 'Golden jetpack',
     guitar: 'Electric guitar', speaker: 'Amp speaker',
-    /* оружие с фото игрока (IMG_3160) */
-    wpn_p90_violet: 'P90 Violet Circuit', wpn_sniper_arctic: 'Arctic Sniper',
-    wpn_p90_bubble: 'Bubble P90', wpn_sniper_sweet: 'Sweetheart Sniper',
     /* пак образов с фото игрока (IMG_3200–IMG_3206) */
     hat_knight: 'Knight helmet', hat_ghostface: 'Ghostface', hat_witch: 'Witch hat',
     hat_soldier: 'Soldier helmet', hat_astronaut: 'Astronaut helmet', hat_pharaoh: 'Pharaoh',
@@ -481,22 +478,6 @@
        поток рисует игра частицами, пока игрок летит (см. game.html). */
   function gear(ctx, id, w, h, face, t) {
     var cx = w / 2, gold = id === 'jetpack_gold';
-    if (id === 'wpn_p90_violet' || id === 'wpn_p90_bubble') {
-      /* П90 (фото IMG_3160): за спиной по диагонали, у плеча. */
-      drawP90(ctx, cx - face * w * 0.40, h * 0.46, w,
-        id === 'wpn_p90_violet' ? '#4a2e66' : '#e0447c',
-        id === 'wpn_p90_violet' ? '#2e1c42' : '#b32b5f',
-        id === 'wpn_p90_violet');
-      return;
-    }
-    if (id === 'wpn_sniper_arctic' || id === 'wpn_sniper_sweet') {
-      /* Снайперская винтовка (фото IMG_3160): длинный ствол через спину. */
-      drawSniper(ctx, cx - face * w * 0.30, h * 0.40, w,
-        id === 'wpn_sniper_arctic' ? '#3f4450' : '#e0447c',
-        id === 'wpn_sniper_arctic' ? '#2456c9' : '#ffffff',
-        id === 'wpn_sniper_sweet');
-      return;
-    }
     if (id === 'guitar') {
       /* Электрогитара (фото IMG_3207): синий корпус-звезда с молнией,
          гриф вверх, за спиной на ремне. */
@@ -655,22 +636,7 @@
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     /* слот из id: у catalog-вещей имя вида 'jetpack_gold' не совпадает со
        слотом 'gear' — берём префикс, а исключения перечисляем явно */
-    var SLOT_BY_PREFIX = { jetpack: 'gear', guitar: 'gear', speaker: 'gear', wpn: 'gear' };
-    /* оружие (фото IMG_3160): карточка без фигурки — сам ствол по диагонали,
-       как на фотографии магазина */
-    if (id.indexOf('wpn_') === 0) {
-      ctx.clearRect(0, 0, W, H);
-      ctx.save();
-      ctx.translate(W * 0.10, H * 0.76);
-      ctx.rotate(-0.62);
-      var ws = W * 0.40;
-      if (id === 'wpn_p90_violet') drawP90(ctx, 0, 0, ws, '#4a2e66', '#2e1c42', true);
-      else if (id === 'wpn_p90_bubble') drawP90(ctx, 0, 0, ws, '#e0447c', '#b32b5f', false);
-      else if (id === 'wpn_sniper_arctic') drawSniper(ctx, 0, 0, ws * 0.9, '#3f4450', '#2456c9', false);
-      else drawSniper(ctx, 0, 0, ws * 0.9, '#e0447c', '#ffffff', true);
-      ctx.restore();
-      return;
-    }
+    var SLOT_BY_PREFIX = { jetpack: 'gear', guitar: 'gear', speaker: 'gear' };
     var head = id.split('_')[0];
     var slot = SLOT_BY_PREFIX[head] || (head === 'cape' || head === 'wings' ? 'back' : head);
     ctx.clearRect(0, 0, W, H);
@@ -696,5 +662,9 @@
     if (id === 'nick_gold') { ctx.fillStyle = '#f59e0b'; ctx.shadowColor = 'rgba(245,158,11,.8)'; ctx.shadowBlur = 6; }
     else if (id === 'nick_glow') { var c = 'hsl(' + ((t / 10) % 360) + ',95%,60%)'; ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 12; }
   }
-  window.BFCosm = { nickStyle: nickStyle, NAMES: NAMES, drawFig: drawFig, drawTrail: drawTrail, drawPet: drawPet, preview: preview };
+  /* П90 и снайперки больше не косметика — это оружие «Войны» (см. WEAPONS в war.js).
+     Рисунки стволов отсюда берёт game.js: рисует их в руках бойца, когда такое
+     оружие выбрано. */
+  window.BFCosm = { nickStyle: nickStyle, NAMES: NAMES, drawFig: drawFig, drawTrail: drawTrail, drawPet: drawPet, preview: preview,
+                    drawP90: drawP90, drawSniper: drawSniper };
 })();

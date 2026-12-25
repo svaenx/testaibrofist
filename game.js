@@ -444,6 +444,7 @@
     + '.wSlot.on{background:#000000;color:#fff;border-color:#000000}'
     + '.wSlot.on small{color:#d1d5db}'
     + '.wSlot.empty{opacity:.5}'
+    + 'html.is-mobile .wSlot.wHideM,html.is-tablet .wSlot.wHideM{display:none}'
     + '.wTok{white-space:nowrap}.wTok b{color:#000000}'
     + '.wShop{border:none;background:#000000;color:#fff;border-radius:0;padding:6px 10px;cursor:pointer;font:inherit;font-weight:700;'
     + 'min-height:30px;touch-action:manipulation}'
@@ -4235,7 +4236,7 @@
         phaseEnds = Date.now() + (Number(d.msLeft) || LOBBY_MS);
         hsWinnerId = null;
         // бой и жетоны раунда кончились; патроны сервер обнуляет с началом лобби
-        toks = []; ammo = { sling: 0, bomb: 0, magic: 0 }; weapon = 'fist';
+        toks = []; ammo = { sling: 0, bomb: 0, magic: 0, p90v: 0, p90b: 0, snipa: 0, snips: 0 }; weapon = 'fist';
         warSet(null);
         partyReset();
         advSet(null);
@@ -4666,16 +4667,27 @@
     sling: { cd: 520, key: 'wpnSling', ru: 'Рогатка', v: 0.95, g: 0.0011, life: 2500, r: 6, color: '#595959' },
     bomb:  { cd: 820, key: 'wpnBomb', ru: 'Бомба', v: 0.5, vy: -0.62, g: 0.0019, life: 1400, r: 8, color: '#000000', boom: 130 },
     magic: { cd: 670, key: 'wpnMagic', ru: 'Магия', v: 1.15, g: 0, life: 2000, r: 9, color: '#f97316' },
+    /* П90 и снайперки (бывшие предметы магазина за монеты, фото IMG_3160) — теперь
+       настоящее оружие «Войны»: покупается за жетоны в её магазине, пули летят прямо
+       и застревают в первом враге. Рисуются в руках (см. drawHoldGun, BFCosm.drawP90). */
+    p90v:  { cd: 190, key: 'wpnP90v', ru: 'П90 «Виолет»', v: 1.35, g: 0, life: 1500, r: 5, color: '#8b5cf6' },
+    p90b:  { cd: 260, key: 'wpnP90b', ru: 'П90 «Пузырёк»', v: 1.25, g: 0, life: 1500, r: 5, color: '#e0447c' },
+    snipa: { cd: 1150, key: 'wpnSnipa', ru: 'Снайперка «Арктика»', v: 2.1, g: 0, life: 1400, r: 5, color: '#2456c9' },
+    snips: { cd: 900, key: 'wpnSnips', ru: 'Снайперка «Зефирка»', v: 1.9, g: 0, life: 1300, r: 5, color: '#f472b6' },
     // ядро пушки (см. fireCannon): летит по дуге, взрывается облаком яда
     cannon: { cd: 2500, key: 'wpnCannon', ru: 'Пушка', v: 1.45, g: 0.0011, life: 4500, r: 11, color: '#3f6212', boom: 110 }
   };
-  var WPN_ORDER = ['fist', 'sling', 'bomb', 'magic'];
+  var WPN_ORDER = ['fist', 'sling', 'bomb', 'magic', 'p90v', 'p90b', 'snipa', 'snips'];
   // значки оружия на панели (на телефоне — только значок и число, без подписи)
   var WPN_ICON = {
     fist: '<path d="M7 12V9a2 2 0 0 1 4 0v2M11 11V8a2 2 0 0 1 4 0v3M15 11a2 2 0 0 1 4 0v2a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-1a2 2 0 0 1 4 0"/>',
     sling: '<path d="M12 21v-8M12 13 6 4M12 13l6-9M6 4c2 3 10 3 12 0"/>',
     bomb: '<circle cx="11" cy="14" r="7"/><path d="M15.5 9.5 19 6M19 3v2M21 5h-2"/>',
-    magic: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-2-1-3-3-3-3-2 3-2 5-2 8 0 4 3 7 7 7z"/>'
+    magic: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-2-1-3-3-3-3-2 3-2 5-2 8 0 4 3 7 7 7z"/>',
+    p90v: '<path d="M3 9h14v3h-7l-1 4H6l1-4H3z"/><path d="M17 10h4"/>',
+    p90b: '<path d="M3 9h14v3h-7l-1 4H6l1-4H3z"/><path d="M17 10h4"/>',
+    snipa: '<path d="M1 12h16M17 10v4M8 8h6v2H8zM5 12l-1 4M11 12l-1 4"/>',
+    snips: '<path d="M1 12h16M17 10v4M8 8h6v2H8zM5 12l-1 4M11 12l-1 4"/>'
   };
   function wIcon(w) {
     return '<svg class="wIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + WPN_ICON[w] + '</svg>';
@@ -4689,6 +4701,10 @@
     sling:  { price: 3, key: 'shopSling', ru: 'Рогатка ×10', dKey: 'shopSlingD', dRu: '10 камней: летят далеко, 15 урона' },
     bomb:   { price: 4, key: 'shopBomb', ru: 'Бомба ×3', dKey: 'shopBombD', dRu: '3 бомбы: взрыв задевает всех рядом' },
     magic:  { price: 5, key: 'shopMagic', ru: 'Магия ×5', dKey: 'shopMagicD', dRu: '5 огненных шаров: быстрые, 32 урона' },
+    p90v:   { price: 5, key: 'shopP90v', ru: 'П90 «Виолет» ×25', dKey: 'shopP90vD', dRu: 'Скорострельный П90: 25 пуль, 13 урона, летят далеко' },
+    p90b:   { price: 5, key: 'shopP90b', ru: 'П90 «Пузырёк» ×20', dKey: 'shopP90bD', dRu: 'П90 покрупнее: 20 пуль, 18 урона' },
+    snipa:  { price: 6, key: 'shopSnipa', ru: 'Снайперка «Арктика» ×5', dKey: 'shopSnipaD', dRu: '5 мощных пуль: 60 урона, бьёт дальше всех' },
+    snips:  { price: 6, key: 'shopSnips', ru: 'Снайперка «Зефирка» ×6', dKey: 'shopSnipsD', dRu: 'Зефирная винтовка: 6 пуль, 45 урона, перезарядка короче' },
     heal:   { price: 3, key: 'shopHeal', ru: 'Аптечка', dKey: 'shopHealD', dRu: '+50 здоровья' },
     shield: { price: 4, key: 'shopShield', ru: 'Щит', dKey: 'shopShieldD', dRu: 'Вдвое меньше урона 10 секунд' }
   };
@@ -4710,9 +4726,9 @@
       ctx.stroke(); ctx.restore();
     });
   }
-  var SHOP_WAR = ['sling', 'bomb', 'magic', 'heal', 'shield', 'speed', 'jump'];
+  var SHOP_WAR = ['sling', 'bomb', 'magic', 'p90v', 'p90b', 'snipa', 'snips', 'heal', 'shield', 'speed', 'jump'];
   var war = null;                 // состояние боя раунда: { v, hp, max, kills, score, out, bro }
-  var weapon = 'fist', ammo = { sling: 0, bomb: 0, magic: 0 }, lastFire = {}, shotSeq = 1;
+  var weapon = 'fist', ammo = { sling: 0, bomb: 0, magic: 0, p90v: 0, p90b: 0, snipa: 0, snips: 0 }, lastFire = {}, shotSeq = 1;
   var shots = [];                 // снаряды в полёте (свои и чужие)
   var swings = {};                // кто когда махнул кулаком — для анимации
   var booms = [];                 // вспышки взрывов
@@ -4798,7 +4814,7 @@
      Без мыши (телефон, или курсор ушёл с поля) — автоприцел по ближнему видимому врагу в пределах
      дальности оружия; врага рядом нет — прямо, куда смотришь. */
   var aimScr = null, touchAim = null, aimHintShown = false;   // touchAim — палец, которым целятся на телефоне
-  var REACH = { fist: 130, sling: 950, bomb: 420, magic: 1250 };
+  var REACH = { fist: 130, sling: 950, bomb: 420, magic: 1250, p90v: 900, p90b: 850, snipa: 1800, snips: 1600 };
   function autoTarget(w, cx, cy) {
     var best = null, bd = REACH[w] || 900;
     Object.keys(others).forEach(function (id) {
@@ -5058,7 +5074,10 @@
         + esc(TR('hpLbl', 'Здоровье')) + ' ' + Math.max(0, hp) + '</em></span>';
       html += WPN_ORDER.map(function (w, i) {
         var n = w === 'fist' ? '∞' : String(ammo[w] | 0);
-        return '<button class="wSlot' + (w === weapon ? ' on' : '') + (w !== 'fist' && !(ammo[w] > 0) ? ' empty' : '') + '" data-w="' + w + '" title="' + esc(wName(w)) + '">'
+        // на телефоне панель узкая: пустые не выбранные стволы прячем (wHideM),
+        // чтобы восемь слотов не растягивали её за край экрана
+        var hideM = (w !== 'fist' && w !== weapon && !(ammo[w] > 0)) ? ' wHideM' : '';
+        return '<button class="wSlot' + (w === weapon ? ' on' : '') + (w !== 'fist' && !(ammo[w] > 0) ? ' empty' : '') + hideM + '" data-w="' + w + '" title="' + esc(wName(w)) + '">'
           + '<small class="wKey">' + (i + 1) + '</small>' + wIcon(w) + '<span class="wName">' + esc(wName(w)) + '</span> <b>' + n + '</b></button>';
       }).join('');
     }
@@ -5091,6 +5110,23 @@
     ctx.beginPath(); ctx.arc(fx, fy, 9, 0, 6.2832); ctx.fill();
     ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
   }
+  /* ствол в руках: бывшие предметы магазина (два П90 и две снайперки, фото IMG_3160)
+     стали оружием войны — рисуем выбранный ствол у руки бойца. Чужой ствол виден
+     короткой вспышкой после его выстрела (см. holds и обработчик warShot). */
+  var GUN_HOLD = { p90v: 1, p90b: 1, snipa: 1, snips: 1 };
+  var holds = {};                 // id -> { w, t, face } — чужой ствол после выстрела
+  function drawHoldGun(ctx, w, x, y, bw, bh, face) {
+    if (!window.BFCosm || !window.BFCosm.drawP90) return;
+    var f = face || 1;
+    ctx.save();
+    ctx.translate(x + bw / 2 - f * 6, y + bh * 0.42 - 6);
+    ctx.scale(f, 1);
+    if (w === 'p90v') BFCosm.drawP90(ctx, 0, 0, bw, '#4a2e66', '#2e1c42', true);
+    else if (w === 'p90b') BFCosm.drawP90(ctx, 0, 0, bw, '#e0447c', '#b32b5f', false);
+    else if (w === 'snipa') BFCosm.drawSniper(ctx, 0, 0, bw * 0.95, '#3f4450', '#2456c9', false);
+    else if (w === 'snips') BFCosm.drawSniper(ctx, 0, 0, bw * 0.95, '#e0447c', '#ffffff', true);
+    ctx.restore();
+  }
   function drawWar(ctx) {
     stepShots();
     syncGuns();
@@ -5114,6 +5150,8 @@
       ctx.save();
       if (s.w === 'magic') { ctx.shadowColor = '#fb923c'; ctx.shadowBlur = 14; }
       if (s.w === 'cannon') { ctx.shadowColor = '#84cc16'; ctx.shadowBlur = 12; }
+      if (s.w === 'snipa' || s.w === 'snips') { ctx.shadowColor = W.color; ctx.shadowBlur = 10; }   // трассер снайперки
+      if (s.w === 'p90v' || s.w === 'p90b') { ctx.shadowColor = W.color; ctx.shadowBlur = 6; }
       ctx.fillStyle = W.color;
       ctx.beginPath(); ctx.arc(s.x, s.y, W.r, 0, 6.2832); ctx.fill();
       if (s.w === 'bomb') { ctx.fillStyle = (now / 90 | 0) % 2 ? '#f97316' : '#fde047'; ctx.beginPath(); ctx.arc(s.x + 3, s.y - W.r - 2, 3, 0, 6.2832); ctx.fill(); }
@@ -5140,11 +5178,14 @@
     Object.keys(others).forEach(function (id) {
       var o = others[id];
       if (!warAlive(id) || boostOn(id, 'invis')) return;
+      var hld = holds[id];
+      if (hld && now - hld.t < 450) drawHoldGun(ctx, hld.w, o.x, o.y, o.w || 30, o.h || 100, hld.face);
       drawHpBar(ctx, o.x, o.y - 20, o.w || 30, war.hp[id] | 0, war.max[id] || 100);
       if (swings[id]) drawSwing(ctx, o.x, o.y, o.w || 30, o.h || 100, swings[id]);
       if (boostOn(id, 'shield')) drawShield(ctx, o.x, o.y, o.w || 30, o.h || 100);
     });
     if (p && warAlive(socket.id)) {
+      if (GUN_HOLD[weapon]) drawHoldGun(ctx, weapon, p.x, p.y, p.w, p.h, p.face || 1);
       drawHpBar(ctx, p.x, p.y - 20, p.w, war.hp[socket.id] | 0, war.max[socket.id] || 100);
       if (swings[socket.id]) drawSwing(ctx, p.x, p.y, p.w, p.h, swings[socket.id]);
       if (boostOn(socket.id, 'shield')) drawShield(ctx, p.x, p.y, p.w, p.h);
@@ -5182,6 +5223,7 @@
       if (!d || !d.id || !isWarV(hsVariant)) return;
       if (d.w === 'fist') { swings[d.id] = { t: Date.now(), dir: d.dir || ((d.vx || 0) >= 0 ? 1 : -1) }; return; }
       if (!WPN[d.w]) return;
+      if (GUN_HOLD[d.w]) holds[d.id] = { w: d.w, t: Date.now(), face: d.dir || ((d.vx || 0) >= 0 ? 1 : -1) };
       if (d.w === 'cannon') {
         // сервер шлёт выстрел из пушки всем, и стрелявшему тоже: ему — только перезарядка пушки
         var gi = d.c | 0, g = guns()[gi];
@@ -5244,7 +5286,7 @@
       if (!d || !SHOP_ITEMS[d.item]) return;
       if (d.ammo) ammo = d.ammo;
       if (d.ms) myBoost[d.item] = Date.now() + d.ms;
-      if (d.item === 'sling' || d.item === 'bomb' || d.item === 'magic') weapon = d.item;
+      if (WPN[d.item] && d.item !== 'cannon') weapon = d.item;
       log(TR('shopBought', 'Куплено: {i}').replace('{i}', '<b>' + esc(TR(SHOP_ITEMS[d.item].key, SHOP_ITEMS[d.item].ru)) + '</b>'));
       // на телефоне один раз за игру — как целиться пальцем
       if (d.ammo && !aimHintShown && /(^| )is-(mobile|tablet)( |$)/.test(document.documentElement.className)) {

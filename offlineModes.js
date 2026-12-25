@@ -501,6 +501,10 @@
       sling:  { cd: 520, v: 0.95, g: 0.0011, life: 2500, r: 6, range: 380 },
       bomb:   { cd: 820, v: Math.hypot(0.5, 0.62), g: 0.0019, life: 1400, r: 8, boom: 130, range: 230 },
       magic:  { cd: 670, v: 1.15, g: 0, life: 2000, r: 9, range: 480 },
+      p90v:   { cd: 190, v: 1.35, g: 0, life: 1500, r: 5, range: 420 },
+      p90b:   { cd: 260, v: 1.25, g: 0, life: 1500, r: 5, range: 400 },
+      snipa:  { cd: 1150, v: 2.1, g: 0, life: 1400, r: 5, range: 820 },
+      snips:  { cd: 900, v: 1.9, g: 0, life: 1300, r: 5, range: 740 },
       cannon: { cd: 2500, v: 1.45, g: 0.0011, life: 4500, r: 11, boom: 110 }
     };
     var SEE_X = 1100, SEE_Y = 450;       // примерно экран игрока
@@ -608,13 +612,18 @@
     }
 
     /* --- «Война» --- */
-    function ammoOf(id) { return (st.warAmmo && st.warAmmo.ammo.get(id)) || { sling: 0, bomb: 0, magic: 0 }; }
+    function ammoOf(id) { return (st.warAmmo && st.warAmmo.ammo.get(id)) || { sling: 0, bomb: 0, magic: 0, p90v: 0, p90b: 0, snipa: 0, snips: 0 }; }
     function bankOf(id) { return st.tok ? st.tok.bank.get(id) || 0 : 0; }
-    // чем бить на расстоянии d: вплотную — кулаком, иначе тем, что есть (магия дальше и сильнее)
+    // чем бить на расстоянии d: вплотную — кулаком, дальше — снайперка/П90 по своей дистанции,
+    // остальное — что есть (магия дальше и сильнее рогатки)
     function botWeapon(b, d) {
       var a = ammoOf(b.id);
       if (d < 55) return 'fist';
       if (a.bomb > 0 && d < 300) return 'bomb';
+      if (a.snipa > 0 && d > 520) return 'snipa';
+      if (a.snips > 0 && d > 460) return 'snips';
+      if (a.p90v > 0 && d < 760) return 'p90v';
+      if (a.p90b > 0 && d < 760) return 'p90b';
       if (a.magic > 0) return 'magic';
       if (a.sling > 0) return 'sling';
       return a.bomb > 0 ? 'bomb' : 'fist';
@@ -623,9 +632,10 @@
       if (!st.war || st.phase !== 'round' || !war.alive(st, b.id) || now - (b.shopAt || 0) < 1500) return;
       b.shopAt = now;
       var n = bankOf(b.id), a = ammoOf(b.id), hp = st.war.hp.get(b.id), max = st.war.max.get(b.id) || 100;
+      var armed = a.sling + a.bomb + a.magic + a.p90v + a.p90b + a.snipa + a.snips > 0;
       var item = hp < max * 0.45 && n >= 3 ? 'heal'
-        : !(a.sling + a.bomb + a.magic) ? (n >= 5 ? 'magic' : n >= 3 ? 'sling' : null)
-        : n >= 7 ? ['magic', 'bomb', 'shield'][b.goalK % 3] : null;
+        : !armed ? (n >= 6 ? (b.goalK % 2 ? 'snipa' : 'p90v') : n >= 5 ? 'magic' : n >= 3 ? 'sling' : null)
+        : n >= 8 ? ['snips', 'p90b', 'shield', 'bomb'][b.goalK % 4] : null;
       if (item) war.buy(st, room, b.id, { item: item });
     }
     function nearToken(b, R) {
@@ -652,7 +662,7 @@
       }
       var foe = nearest(b, foes, true) || nearest(b, foes, false);
       b.wfoe = foe;
-      var a = ammoOf(b.id), armed = a.sling + a.bomb + a.magic > 0;
+      var a = ammoOf(b.id), armed = a.sling + a.bomb + a.magic + a.p90v + a.p90b + a.snipa + a.snips > 0;
       // без оружия — сначала за жетонами, с оружием — только за теми, что рядом
       var tk = nearToken(b, armed ? 260 : 1600);
       if (tk && (!foe || !armed || !sees(b, foe))) return { x: tk.x - 15, y: tk.y - 50 };

@@ -37,13 +37,23 @@ const WEAPONS = {
   sling: { dmg: 15, cd: 500, reach: 1000, life: 2500 },
   bomb:  { dmg: 55, cd: 800, reach: 800, life: 3200, radius: 130 },
   magic: { dmg: 32, cd: 650, reach: 1300, life: 2500 },
+  /* П90 и снайперки (бывшие предметы магазина за монеты, фото IMG_3160):
+     теперь это оружие войны из её магазина за жетоны. Виолет — скорострельный,
+     Bubble — бьёт больнее, Арктика — далеко и больно, Зефирка — перезаряжается
+     быстрее. Пуля летит прямо и останавливается на первом враге. */
+  p90v:  { dmg: 13, cd: 190,  reach: 900,  life: 1500 },
+  p90b:  { dmg: 18, cd: 260,  reach: 850,  life: 1500 },
+  snipa: { dmg: 60, cd: 1150, reach: 1800, life: 1400 },
+  snips: { dmg: 45, cd: 900,  reach: 1600, life: 1300 },
   // ядро пушки: перезарядка — у каждой пушки своя (см. cannonShot), radius — облако яда
   cannon: { dmg: 100, cd: 2500, reach: 2600, life: 4500, radius: 110 }
 };
+// пули (в отличие от бомб) застревают в первом враге: в hit() цель одна
+const ONE_HIT = ['sling', 'magic', 'p90v', 'p90b', 'snipa', 'snips'];
 // стрелять можно, стоя у пушки: от центра бойца до центра пушки не дальше этого; ядро не быстрее v
 const CANNON = { near: 100, nearY: 120, v: 1.6, credit: 5000 };
-const AMMO = ['sling', 'bomb', 'magic'];
-const AMMO_PACK = { sling: 10, bomb: 3, magic: 5 };
+const AMMO = ['sling', 'bomb', 'magic', 'p90v', 'p90b', 'snipa', 'snips'];
+const AMMO_PACK = { sling: 10, bomb: 3, magic: 5, p90v: 25, p90b: 20, snipa: 5, snips: 6 };
 const HP = 100;
 const RESPAWN_MS = Number(process.env.WAR_RESPAWN_MS) || 3000;
 const WAR_FFA_WIN = Number(process.env.WAR_FFA_WIN) || 10;
@@ -62,6 +72,10 @@ const SHOP = {
   sling:  { price: 3, war: true },
   bomb:   { price: 4, war: true },
   magic:  { price: 5, war: true },
+  p90v:   { price: 5, war: true },
+  p90b:   { price: 5, war: true },
+  snipa:  { price: 6, war: true },
+  snips:  { price: 6, war: true },
   heal:   { price: 3, war: true },
   shield: { price: 4, ms: 10000, war: true }
 };
@@ -219,7 +233,7 @@ module.exports = function createWar(d) {
   }
   function ammoOf(st, id) {
     const s = warAmmoState(st);
-    if (!s.ammo.has(id)) s.ammo.set(id, { sling: 0, bomb: 0, magic: 0 });
+    if (!s.ammo.has(id)) s.ammo.set(id, { sling: 0, bomb: 0, magic: 0, p90v: 0, p90b: 0, snipa: 0, snips: 0 });
     return s.ammo.get(id);
   }
   function alive(st, id) { return !!(st.war && st.war.hp.get(id) > 0 && !st.war.out.has(id)); }
@@ -349,7 +363,7 @@ module.exports = function createWar(d) {
     if (!t || t === id) return;
     const s = w.shots.get(id + ':' + Math.floor(num(data.sid, 0, 1e9)));
     if (!s || Date.now() - s.t > WEAPONS[s.w].life + 1500) return;
-    if (s.hit.has(t) || ((s.w === 'sling' || s.w === 'magic') && s.hit.size)) return;
+    if (s.hit.has(t) || (ONE_HIT.indexOf(s.w) !== -1 && s.hit.size)) return;
     if (s.w === 'fist' && !alive(st, id)) return;
     const target = gameState.players.get(t);
     if (!target || target.room !== room || !alive(st, t) || !enemies(st, id, t)) return;
@@ -375,7 +389,8 @@ module.exports = function createWar(d) {
     const sh = st.warAmmo && st.warAmmo.shield.get(t);
     if (sh && sh > Date.now()) dmg = Math.round(dmg / 2);
     const dir = tc.x >= ox ? 1 : -1;
-    const k = (s.w === 'cannon' ? 16 : s.w === 'bomb' ? 13 : s.w === 'fist' ? 9 : 6) * (id === w.bro ? 1.5 : 1);
+    const k = (s.w === 'cannon' ? 16 : s.w === 'bomb' ? 13 : s.w === 'fist' ? 9
+      : s.w === 'snipa' || s.w === 'snips' ? 10 : 6) * (id === w.bro ? 1.5 : 1);
     damage(st, room, t, dmg, id, dir * k, s.w === 'cannon' ? -12 : s.w === 'bomb' ? -9 : -6);
   }
   function damage(st, room, t, dmg, by, kx, ky) {

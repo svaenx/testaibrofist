@@ -2,6 +2,10 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
+      "title": "Shop guns became War weapons",
+      "text": "The four guns that used to be sold in the shop for coins (P90 Violet Circuit, Bubble P90, Arctic Sniper and Sweetheart Sniper) are removed from the cosmetics catalog and are now real weapons of the War mode. In the War shop they are bought with tokens like the sling, bombs and magic: P90 Violet is a fast automatic gun with 25 bullets, Bubble P90 hits harder with 20, Arctic Sniper fires 5 heavy long-range bullets (60 damage) and Sweetheart Sniper is a quicker marksman rifle with 6. Bullets fly straight and stop at the first enemy, the chosen gun is drawn in your fighter's hands, other players' guns flash briefly when they fire, and the weapon panel got four new slots with keys 5-8 (on phones empty slots hide so the bar still fits)."
+    },
+    {
       "title": "Avatar page cleaned up: no CLOTH, no accessories shop",
       "text": "The Avatar page now shows exactly two things, like the classic one: your looks and your colors. The CLOTH section is removed completely - fabrics that dyed the body are gone from the shop, the renderer and the translations, because the built-in looks already cover the whole figure. The accessories shop (hats, capes, trails, pets, cart and merge filters) is removed from the page too - with full-body skins it only duplicated the look and made the page confusing. Previously bought accessories still show up in the game, and the jetpack still flies. Below the looks grid there is one clean Colors card: chat color and nick color side by side, one unlock purchase opens both, and each color saves separately. Guests see a sign-in prompt there, before the purchase - an Unlock colors button with the price."
     },
