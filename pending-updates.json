@@ -568,6 +568,18 @@
     {
       "title": "Shop on iPhone",
       "text": "Tapping coin packs and JOIN buttons on iPhone now reacts instantly: no double-tap zoom, no image menu on a long press, and the pressed card highlights only while your finger is on it. The purchase dialog fits narrow screens, and in landscape nothing hides under the notch."
+    },
+    {
+      "title": "Avatar with built-in looks",
+      "text": "The Avatar page now looks like the classic one: the character preview with your name, chat color and save on the left, and a grid of 30 built-in looks on the right with Buy and Owned tabs, page buttons and prices. All looks are free - click one, press Yes, and it is worn right away: your avatar changes instantly everywhere, in the header, on your profile and in the game."
+    },
+    {
+      "title": "Skins Browser is back",
+      "text": "Browser in the top bar now opens a small menu with Maps Browser and Skins Browser. The Skins Browser shows all the built-in looks as cards: search by author and name, sorting by date or rating, pages, and voting - click a skin to vote for it and see the rating grow. Voting needs an account, so guests are asked to sign in first."
+    },
+    {
+      "title": "Small fixes",
+      "text": "The error page on the test site is translated too, and the server build is repaired after an accidental truncation."
     }
   ]
 }

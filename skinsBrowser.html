@@ -3,44 +3,72 @@
 <head>
 <meta charset="utf-8">
 <title>AIBROFIST — Skins Browser</title>
+<!-- Витрина скинов как у оригинального brofist.io (фото и видео):
+     строка фильтров (Author Name, Skin Name, сортировка, Refresh) с
+     пагинацией в том же ряду, ниже сетка карточек. Наведение показывает
+     рейтинг, «Click to vote» и подпись «имя by автор». Клик по карточке —
+     голос; гостям — табличка «Please sign in to vote» (как в оригинале,
+     код 1 ответа сервера). Скины здесь — встроенные образы из Avatar
+     (загрузка картинок игроками выключена, см. userSkins.js), автор —
+     AIBROFIST. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="AIBROFIST skins: the skins browser is paused while skin uploading is disabled.">
-<link rel="stylesheet" href="ui.css?v=253">
+<link rel="stylesheet" href="ui.css?v=254">
 <script src="offline.js?v=18"></script>
-<script src="offlineServer.js?v=18"></script>
+<script src="offlineServer.js?v=19"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
 <script src="sound.js?v=240"></script>
+<style>
+/* Стиль — как у Maps Browser: светлая страница, голубой акцент,
+   белые карточки с рамкой #e4e4e4 и мягкой тенью на наведении. */
+.sbFilters{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 12px;align-items:center;justify-content:center}
+.sbFilters .bfInput,.sbFilters .bfSelect{margin:0;flex:0 1 150px;min-width:0;width:150px}
+.sbFilters #sbRefresh{flex:0 0 auto;width:100px;margin:0}
+.sbTop{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--blue);border-radius:10px 10px 0 0;background:var(--panel);padding:8px 15px}
+.sbTopCols{flex:1 1 auto;font-size:14px;color:var(--blue);min-width:0;font-weight:600}
+.sbPager{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.sbPager button{width:30px;height:30px;border-radius:50%;border:1px solid #c5c5c5;background:var(--panel);
+  color:var(--muted);font-size:15px;cursor:pointer;line-height:1}
+.sbPager button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.sbPager button:disabled{opacity:.45;cursor:default}
+.sbPageNo{font-size:13px;color:var(--muted);min-width:34px;text-align:center}
+.sbScroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch;
+  border:1px solid var(--blue);border-top:0;background:var(--panel)}
+.sbList{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:14px 15px}
+.sbCard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:10px 8px 8px;border:1px solid #e4e4e4;border-radius:8px;background:var(--panel);cursor:pointer;
+  min-height:190px;transition:border-color .15s ease,box-shadow .15s ease}
+.sbCard:hover{border-color:#cfcfcf;box-shadow:0px 9px 11px -6px #ccc}
+.sbCard img{height:120px;width:auto;max-width:100%;object-fit:contain;pointer-events:none}
+/* подпись и рейтинг появляются на наведении, как в оригинале */
+.sbInfo{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;border-radius:0 0 8px 8px;
+  background:rgba(20,20,20,.82);color:#fff;font-size:12px;text-align:center;
+  opacity:0;transition:opacity .15s ease;pointer-events:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.sbRate{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:10px;
+  background:rgba(20,20,20,.82);color:#fff;font-size:11.5px;font-weight:700;
+  opacity:0;transition:opacity .15s ease;pointer-events:none}
+.sbHint{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--blue);
+  font-size:12.5px;font-weight:700;opacity:0;transition:opacity .15s ease;pointer-events:none}
+.sbCard:hover .sbInfo,.sbCard:hover .sbRate,.sbCard:hover .sbHint{opacity:1}
+.sbCard.voted{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.sbCard.voted::after{content:"+";position:absolute;right:6px;top:2px;color:var(--blue);
+  font-size:16px;font-weight:900}
+@media (hover:none){ .sbInfo,.sbRate{opacity:1} .sbHint{display:none} }
+.sbEmpty{grid-column:1/-1;color:var(--muted);font-size:13.5px;padding:14px 4px;text-align:center}
+</style>
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="icon" type="image/svg+xml" href="favicon.svg">
         <link rel="apple-touch-icon" href="apple-touch-icon.png">
         <link rel="manifest" href="site.webmanifest">
         <meta name="theme-color" content="#000000">
-<style>
-/* Skins Browser: загрузка скинов игроками выключена владельцем (модерация
-   картинок пропускала неприемлемый контент — см. шапку userSkins.js), и
-   витрина вместе с ней. Страница существует, чтобы пункт меню не вёл на
-   404: вежливая плашка в стиле сайта (белая карточка, синяя кнопка OK —
-   как на присланном скрине), ссылка на встроенные образы в Avatar. */
-.sbWrap{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:26px 14px}
-.sbCard{max-width:420px;width:100%;background:var(--panel,#fff);border:1px solid var(--line);
-  border-radius:0;padding:26px 24px 22px;box-shadow:0 12px 40px -18px rgba(0,0,0,.35);text-align:center}
-.sbIcon{width:54px;height:54px;margin:0 auto 14px;border:1px solid var(--line);border-radius:0;
-  display:flex;align-items:center;justify-content:center;color:#4d4d4d;background:var(--soft,#f5f5f5)}
-.sbTitle{font-size:19px;font-weight:800;line-height:1.25;color:var(--ink,#000000)}
-.sbText{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--muted,#595959)}
-.sbOk{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;padding:10px 34px;
-  border:0;border-radius:0;background:#000000;color:#fff;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
-.sbOk:hover{background:#000}
-.sbAlt{margin-top:14px;font-size:13px;color:var(--muted,#595959)}
-.sbAlt a{color:var(--ink,#000000);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor}
-.sbAlt a:hover{color:#000000;border-bottom-color:#000000}
-</style>
         <link rel="canonical" href="https://aibrofist.online/skinsBrowser">
+        <meta name="description" content="Player skins: rating, authors and voting.">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="AIBROFIST">
         <meta property="og:title" content="AIBROFIST — Skins Browser">
-        <meta property="og:description" content="Skin uploading is temporarily disabled, try again later.">
+        <meta property="og:description" content="Player skins: rating, authors and voting.">
         <meta property="og:url" content="https://aibrofist.online/skinsBrowser">
         <meta property="og:image" content="https://aibrofist.online/preview.png">
         <meta name="twitter:card" content="summary_large_image">
@@ -49,31 +77,176 @@
 <body>
 
 <div class="bfWrap">
-  <div class="sbWrap">
-    <div class="sbCard">
-      <div class="sbIcon">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 13V7a1 1 0 0 0-1-1h-4.5l-2-2h-7A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H13"/>
-          <path d="M16.5 21c2.5 0 4.5-2 4.5-4.5S19 12 16.5 12 12 14 12 16.5 14 21 16.5 21z" stroke-dasharray="0"/>
-          <path d="M19 19l3 3"/>
-        </svg>
-      </div>
-      <div class="sbTitle" data-i18n="sbDisabled">Skin uploading is temporarily disabled, try again later</div>
-      <p class="sbText" data-i18n="sbText">Player-uploaded skin pictures are paused while the moderation system is being improved. Your saved skins are kept and will come back with the skin browser and the skin editor.</p>
-      <a class="sbOk" href="avatar" data-i18n="sbOk">OK</a>
-      <div class="sbAlt"><span data-i18n="sbAlt">Meanwhile you can dress your bro in the built-in looks:</span> <a href="avatar" data-i18n="avatar">Avatar</a> · <a href="shop" data-i18n="shop">Shop</a></div>
+  <div class="bfTitle" data-i18n="skinsBrowser">Skins Browser</div>
+  <div class="bfSub" data-i18n="sbSub">Browse looks, vote for the ones you like.</div>
+
+  <div class="sbFilters">
+    <input class="bfInput" id="sbAuthor" type="text" data-i18n-placeholder="sbAuthor" placeholder="Author Name">
+    <input class="bfInput" id="sbName" type="text" data-i18n-placeholder="sbSkinName" placeholder="Skin Name">
+    <select class="bfSelect" id="sbSort">
+      <option value="date" data-i18n="sbSortDate">Sort by date</option>
+      <option value="rating" data-i18n="sbSortRating">Sort by rating</option>
+      <option value="name" data-i18n="sbSortName">Sort by name</option>
+    </select>
+    <button class="bfBtn go" id="sbRefresh" data-i18n="sbRefresh">Refresh</button>
+  </div>
+
+  <div class="sbTop">
+    <div class="sbTopCols" data-i18n="sbTitle">Skins</div>
+    <div class="sbPager">
+      <button id="sbPrev" title="&lt;">&lt;</button>
+      <span class="sbPageNo" id="sbPageNo">1</span>
+      <button id="sbNext" title="&gt;">&gt;</button>
     </div>
+  </div>
+  <div class="sbScroll">
+    <div id="sbList" class="sbList"></div>
   </div>
 </div>
 
 <link rel="stylesheet" href="mobile.css?v=244">
-<script src="i18n.js?v=264"></script>
+<script src="i18n.js?v=265"></script>
 <script src="fontSwitch.js?v=241"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
-<script src="skinAvatar.js?v=240" defer></script>
-<script src="shell.js?v=254"></script>
+<script src="skinPresets.js?v=240"></script>
+<script src="skinAvatar.js?v=241" defer></script>
+<script src="shell.js?v=255"></script>
 <script src="abuseShow.js?v=240" defer></script>
 <script src="account.js?v=249" defer></script>
+<script>
+(function () {
+  'use strict';
+
+  function T(k, f) { return (window.I18N && I18N.t(k) !== k) ? I18N.t(k) : f; }
+  function $(id) { return document.getElementById(id); }
+
+  function post(url, data, cb) {
+    var body = Object.keys(data || {})
+      .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]); })
+      .join('&');
+    fetch(url, { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+      .then(function (r) { return r.json(); }).then(cb)
+      .catch(function () { cb({ status: 'error', message: 'Server unavailable' }); });
+  }
+
+  var me = null;
+  var page = 1, pages = 1;
+
+  /* диалоги — тот же попап, что у входа/настроек (account.js).
+     bfOpenModal наружу отдаёт только open(), поэтому закрываем сами:
+     прячем затемнение и окно — ровно то, что делает крестик. */
+  function closeDlg() {
+    var ov = document.querySelector('.bf-ov'), box = document.querySelector('.bf-box');
+    if (ov) ov.style.display = 'none';
+    if (box) box.style.display = 'none';
+  }
+  function dlg(title, bodyHtml, buttons) {
+    if (!window.bfOpenModal) return;
+    window.bfOpenModal(
+        '<div class="bf-x">&times;</div>'
+      + '<div class="bf-t">' + title + '</div>'
+      + bodyHtml
+      + buttons.map(function (b) {
+          return '<div class="bf-b' + (b.go ? ' go' : '') + '" data-dlg="' + b.id + '">' + b.txt + '</div>';
+        }).join('')
+    );
+    buttons.forEach(function (b) {
+      var el = document.querySelector('[data-dlg="' + b.id + '"]');
+      if (el) el.onclick = function () { if (b.onclick) b.onclick(); closeDlg(); };
+    });
+  }
+  /* табличка «нельзя голосовать без входа» — как в оригинале
+     («Sign in / Please sign in to vote»), и как у Maps Browser */
+  function signInDlg() {
+    dlg(T('avSignInTitle', 'Sign in'),
+      '<div class="avHint" style="text-align:center">' + T('sbSignInVote', 'Please sign in to vote') + '</div>',
+      [{ id: 'in', txt: T('signin', 'Sign in'), go: true, onclick: function () {
+          if (window.bfOpenAuth) bfOpenAuth();
+        } }]);
+  }
+  function thanksDlg(voted) {
+    dlg(T('sbVoting', 'Voting'),
+      '<div class="avHint" style="text-align:center">' +
+        (voted ? T('sbThanks', 'Thanks for voting') : T('sbVoteRemoved', 'Vote removed')) + '</div>',
+      [{ id: 'ok', txt: T('sbOkBtn', 'Ok'), go: true }]);
+  }
+
+  function uriOf(id) {
+    if (window.BFSkinPresets && id !== '0') return BFSkinPresets.uri(id);
+    if (window.BFSkin) return 'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(window.BFSkin.svg({}, {}, { height: 300 }));
+    return '';
+  }
+
+  function load() {
+    $('sbList').innerHTML = '<div class="sbEmpty">' + T('loading', 'Загрузка…') + '</div>';
+    var q = '?page=' + page
+      + '&author=' + encodeURIComponent($('sbAuthor').value.trim())
+      + '&name=' + encodeURIComponent($('sbName').value.trim())
+      + '&sort=' + $('sbSort').value;
+    fetch('/skinsBrowser/list' + q, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var lbl = String(d.page || '1/1').split('/');
+        page = parseInt(lbl[0], 10) || 1;
+        pages = parseInt(lbl[1], 10) || 1;
+        $('sbPageNo').textContent = page + '/' + pages;
+        $('sbPrev').disabled = page <= 1;
+        $('sbNext').disabled = page >= pages;
+        var skins = d.skins || [];
+        $('sbList').innerHTML = skins.length
+          ? skins.map(function (s) {
+              var name = s.skinName || '';
+              var info = name ? (name + ' ' + T('sbBy', 'by') + ' ' + s.author) : s.author;
+              return '<div class="sbCard' + (s.myVote ? ' voted' : '') + '" data-id="' + s.id + '" role="button" tabindex="0">'
+                + '<div class="sbRate">' + T('sbRating', 'Rating {n}').replace('{n}', s.rating || 0) + '</div>'
+                + '<div class="sbHint">' + T('sbClickVote', 'Click to vote') + '</div>'
+                + '<img src="' + uriOf(s.id) + '" alt="" loading="lazy">'
+                + '<div class="sbInfo">' + info + '</div>'
+                + '</div>';
+            }).join('')
+          : '<div class="sbEmpty">' + T('sbEmpty', 'No skins found.') + '</div>';
+      })
+      .catch(function () {
+        $('sbList').innerHTML = '<div class="sbEmpty">' + T('errorTxt', 'Error') + '</div>';
+      });
+  }
+
+  $('sbList').addEventListener('click', function (e) {
+    var card = e.target.closest('.sbCard');
+    if (!card) return;
+    var id = card.dataset.id;
+    if (!me || me.guest) return signInDlg();
+    post('/skinsBrowser/vote', { id: id }, function (r) {
+      if (r && r.status === 'success') {
+        thanksDlg(r.voted);
+        var rate = card.querySelector('.sbRate');
+        if (rate) rate.textContent = T('sbRating', 'Rating {n}').replace('{n}', r.rating || 0);
+        card.classList.toggle('voted', !!r.voted);
+      } else if (r && r.code === 1) {
+        signInDlg();
+      } else if (r && r.message) {
+        dlg(T('errorTxt', 'Error'), '<div class="avHint" style="text-align:center">' + r.message + '</div>',
+          [{ id: 'ok', txt: T('sbOkBtn', 'Ok'), go: true }]);
+      }
+    });
+  });
+
+  $('sbPrev').onclick = function () { if (page > 1) { page--; load(); } };
+  $('sbNext').onclick = function () { if (page < pages) { page++; load(); } };
+  $('sbRefresh').onclick = function () { page = 1; load(); };
+  $('sbSort').onchange = function () { page = 1; load(); };
+  ['sbAuthor', 'sbName'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { page = 1; load(); } });
+  });
+
+  fetch('/whoAmI', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { me = d || null; load(); })
+    .catch(function () { me = null; load(); });
+})();
+</script>
 </body>
 </html>

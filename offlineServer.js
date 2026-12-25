@@ -181,7 +181,7 @@
 
   /* ---------- модули сервера: исходники грузим разом, require — синхронно из кэша ---------- */
   var FILES = ['accounts', 'maps', 'ranks', 'quests', 'themes', 'extras', 'messages', 'notifications', 'clans',
-               'userSkins', 'skins', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
+               'userSkins', 'skins', 'skinPresets', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
                'supporters',
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena', 'towerfall', 'park',

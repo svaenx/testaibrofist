@@ -141,6 +141,24 @@
     }
   }
 
+  /* Мгновенная смена своего скина ВЕЗДЕ (Avatar -> «скин менялся сразу,
+     а не только на его странице»): покупка/примерка образа приходит
+     сюда готовой картинкой — обновляем кэш и перекрашиваем все уже
+     нарисованные элементы этого игрока (шапка, профиль, списки друзей,
+     таблица лидеров). Элементы, ещё не тронутые scan(), подхватят новый
+     скин сами — кэш уже обновлён. */
+  function refreshMine(skin) {
+    if (!meName || !skin) return;
+    cache[meName] = skin;
+    var els = document.querySelectorAll(
+      '[data-bf-name], img.profile-image, img.profile-picture, ' +
+      '.user-avatar img, img[src*="/avatar/"], .bfAvatar'
+    );
+    for (var i = 0; i < els.length; i++) {
+      if (nameFor(els[i]) === meName) paint(els[i], skin);
+    }
+  }
+
   function boot() {
     fetch('/whoAmI', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
@@ -165,7 +183,7 @@
     setInterval(function () { scan(document); }, 2500);
   }
 
-  window.BFAvatar = { scan: scan, paint: paint, uri: dataUri };
+  window.BFAvatar = { scan: scan, paint: paint, uri: dataUri, refreshMine: refreshMine };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

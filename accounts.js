@@ -487,7 +487,7 @@ function register(app) {
     db.users[key(name)] = {
       name, salt, hash: hashNew(password, salt),
       joined: Date.now(), lastSeen: Date.now(),
-      coins: 0, about: '', avatar: '0',
+      coins: 0, about: '', avatar: '0', avOwned: ['0'],
       items: [], skin: {}, lang: '',
       friends: [], incoming: [], outgoing: []
     };
@@ -604,7 +604,7 @@ function register(app) {
     db.users[key(name)] = {
       name, discordId: entry.discordId, discordName: entry.discordName,
       joined: Date.now(), lastSeen: Date.now(),
-      coins: 0, about: '', avatar: '0',
+      coins: 0, about: '', avatar: '0', avOwned: ['0'],
       items: [], skin: {}, lang: '',
       friends: [], incoming: [], outgoing: []
     };

@@ -27,6 +27,7 @@
     { key: 'training',    href: 'training',    txt: 'Training' },
     { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor' },
     { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser' },
+    { key: 'skinsBrowser', href: 'skinsBrowser', txt: 'Skins Browser' },
     { key: 'servers',     href: 'servers',     txt: 'Servers' },
     { key: 'quests',      href: 'quests',      txt: 'Quests' },
     { key: 'daily',       href: 'daily',       txt: 'Daily Reward' },
@@ -215,9 +216,10 @@
        только со своим списком. Shop — донат-магазин (shop.html):
        четыре членства LIL/BIG/MEGA/ULTRA BRO, как в оригинале. ---------- */
     var nav = el('nav', 'bfNav');
+    /* Browser в этом списке больше нет: ниже он строится как выпадающее
+       меню с Maps Browser и Skins Browser (фото пользователя). */
     var TOPNAV = [
       { href: 'editor',      key: 'editor' },
-      { href: 'mapsBrowser', key: 'browser' },
       { href: 'avatar',      key: 'avatar' },
       { href: 'shop',        key: 'shop' }
     ];
@@ -231,6 +233,60 @@
       a.appendChild(label);
       nav.appendChild(a);
     });
+
+    /* ---------- Browser — выпадающее меню, как на фото и как в оригинале:
+       под пунктом выпадают Maps Browser и Skins Browser. Раньше Browser
+       вёл только в Maps Browser, и Skins Browser было не достать. ---------- */
+    var drop = el('div', 'bfTopDrop');
+    var bBtn = el('button', 'bfTopItem');
+    bBtn.type = 'button';
+    bBtn.setAttribute('aria-haspopup', 'true');
+    var bLbl = document.createElement('span');
+    bLbl.setAttribute('data-i18n', 'browser');
+    bLbl.textContent = T('browser', 'Browser');
+    bBtn.appendChild(bLbl);
+    if (here === 'mapsbrowser' || here === 'skinsbrowser') bBtn.classList.add('on');
+    drop.appendChild(bBtn);
+    var bMenu = el('div', 'bfTopMenu');
+    [
+      { href: 'mapsBrowser',  key: 'mapsBrowser',  txt: 'Maps Browser' },
+      { href: 'skinsBrowser', key: 'skinsBrowser', txt: 'Skins Browser' }
+    ].forEach(function (l) {
+      var a = el('a');
+      a.href = l.href;
+      if (l.href.toLowerCase() === here) a.classList.add('on');
+      var s = document.createElement('span');
+      s.setAttribute('data-i18n', l.key);
+      s.textContent = T(l.key, l.txt);
+      a.appendChild(s);
+      bMenu.appendChild(a);
+    });
+    drop.appendChild(bMenu);
+    nav.appendChild(drop);
+    function openDrop() {
+      // меню fixed и живёт вне потока nav (у nav overflow:hidden) —
+      // координаты под кнопкой считаем в момент открытия
+      var r = bBtn.getBoundingClientRect();
+      bMenu.style.top = r.bottom + 4 + 'px';
+      bMenu.style.left = Math.round(r.left) + 'px';
+      drop.classList.add('open');
+    }
+    function closeDrop() { drop.classList.remove('open'); }
+    bBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      // тап/клик: не было hover'а — открываем через openDrop (он же ставит координаты)
+      if (drop.classList.contains('open')) closeDrop(); else openDrop();
+    });
+    // курсорные устройства открывают наведением; на телефоне — только тап
+    try {
+      if (window.matchMedia && matchMedia('(hover: hover)').matches) {
+        drop.addEventListener('mouseenter', openDrop);
+        drop.addEventListener('mouseleave', closeDrop);
+      }
+    } catch (e) {}
+    bMenu.addEventListener('click', closeDrop);
+    document.addEventListener('click', closeDrop);
     head.appendChild(nav);
 
     var right = el('div', 'bfRight');
