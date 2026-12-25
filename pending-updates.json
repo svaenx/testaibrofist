@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Skin Editor made simple - one Editor button, figure crop, any color",
+   "text": "The header now has a single Editor button with a drop-down list: Map Editor and Skin Editor live under it, like the lists under Browser. The Skin Editor itself reads like steps - draw or upload, name it, send for review - and every button is a word instead of a letter: Pencil, Fill, Eraser, Mirror, Grid, Outline, Undo, Clear, with brush sizes shown as real dots. Any color of the full RGB range is picked in one click with the big swatch, and the hex field accepts codes pasted from anywhere. An uploaded picture is cropped to the player figure immediately - circle for the head, rounded rectangle for the body - so nothing sticks out of the silhouette, and the dashed outline shows the same shape."
+  },
+  {
    "title": "Skin Editor is back - with owner review",
    "text": "Draw your own skin on the pixel canvas: pencil, fill, mirror mode, brush sizes, undo, grid and the dashed figure guide. Upload a picture to trace it or download the PNG, then send the skin for review. The owner checks every submission in the owner panel - a green checkmark adds it to the community catalog anyone can wear, a red cross declines it. The author gets a personal message with the decision either way. Approved skins live on the Skin Editor page under Community skins; your own drawing can be worn straight away."
   },
