@@ -458,6 +458,11 @@
     }
     if (path === '/messages/threads' || path === '/notifications') return Promise.resolve(response({ status: 'success', threads: [], notifications: [] }));
     if (path === '/skins/many' || path === '/skin/my') return Promise.resolve(response({ status: 'success', skins: {}, skin: null }));
+    /* Запасной ответ на случай, если offlineServer.js не поднялся: скинов нет,
+       но страницы не должны падать на разборе ответа (skinEditor.html). */
+    if (path === '/skins/mine' || path === '/skins/community' || path === '/skins/review')
+      return Promise.resolve(response({ status: 'success', skins: [], mine: [], pending: [], decided: [], wearing: '' }));
+    if (path === '/skins/img') return Promise.resolve(response({ imgs: {} }));
 
     /* ---------- простой API: витрины и ежедневки (как на сервере, локально) ---------- */
     if (path === '/getDailyMap') {

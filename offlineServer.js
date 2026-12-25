@@ -192,8 +192,11 @@
   var src = {}, cache = {};
   function env() {
     var sb = sandbox();
-    // права владельца — у того аккаунта песочницы, за который сейчас играешь
-    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,AIBROFIST' + (sb.owner ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
+    // права владельца — у того аккаунта песочницы, за который сейчас играешь.
+    // Включены по умолчанию: владелец сайта пока — Local Tester (игрок
+    // попросил «сделай пока его владельцем», см. задачу про скины на проверку).
+    // В панели песочницы флаг можно выключить — тогда sb.owner === false.
+    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,AIBROFIST,Local Tester' + (sb.owner !== false ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
   }
   var proc = { env: env(), cwd: function () { return ROOT; }, on: function () {}, nextTick: function (f) { Promise.resolve().then(f); }, platform: 'browser', memoryUsage: function () { return { rss: 0, heapUsed: 0 }; }, uptime: function () { return 1; } };
   var STUB = {

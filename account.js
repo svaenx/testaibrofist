@@ -17,48 +17,49 @@
        (например, развёрнутая карточка «Темы закрыты» — она заметно выше
        уже купленных тем), просто вылезало за рамку окна вместо прокрутки:
        нижние кнопки обрезало краем экрана, до них было не достать. */
-    /* Окна входа/настроек — как на фото игрока (IMG_3167/IMG_3168):
-       белое окно с СИНЕЙ рамкой и мягким скруглением, кнопки в синих
-       рамках с чёрным текстом, закрытие — красный круг с крестиком.
-       Синий #3e6fc4 и красный #ef4444 сняты с самих фотографий. */
-    + '.bf-box{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:320px;height:max-content;max-height:90vh;background:#ffffff;'
-    + 'border:3px solid #3e6fc4;border-radius:10px;padding:18px 26px 16px;color:#111111;z-index:9999;display:none;'
+    /* Окна входа/настроек — как в САМОЙ ИГРЕ (оригинальный HTML окна входа,
+       присланный игроком): белое окно с серой рамкой #c5c5c5 (3px, скругление
+       8px), поля с тёмной рамкой #2b2b2b и лёгкой тенью снизу, кнопки в синих
+       рамках #2196f3 с чёрным текстом, закрытие — красный крестик в круге.
+       Серый/синий/тёмный сняты с присланной разметки один в один. */
+    + '.bf-box{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;margin:auto;width:302px;max-width:calc(100vw - 24px);height:max-content;max-height:90vh;background:#ffffff;'
+    + 'border:3px solid #c5c5c5;border-radius:8px;padding:30px 28px 16px;color:#2d2d2d;z-index:9999;display:none;'
     + 'font-family:sans-serif;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;'
-    + 'box-shadow:0 0 0 1px rgba(62,111,196,.35)}'
-    + '.bf-x{position:absolute;right:9px;top:8px;width:28px;height:28px;box-sizing:border-box;'
-    + 'display:flex;align-items:center;justify-content:center;border:2px solid #ef4444;border-radius:50%;'
-    + 'font-size:14px;font-weight:700;padding:0;color:#ef4444;background:#ffffff;cursor:pointer;line-height:1}'
+    + 'box-shadow:0 0 0 1px rgba(197,197,197,.35)}'
+    + '.bf-x{position:absolute;right:9px;top:8px;min-width:28px;height:26px;box-sizing:border-box;padding:2px 9px;'
+    + 'display:flex;align-items:center;justify-content:center;border:1px solid #ef4444;border-radius:31px;'
+    + 'font-size:14px;font-weight:700;color:#ef4444;background:#ffffff;cursor:pointer;line-height:1}'
     + '.bf-x:hover{background:#ef4444;color:#ffffff}'
-    + '.bf-t{text-align:center;font-size:16px;color:#595959;margin-bottom:4px}'
-    + '.bf-b{border:2px solid #3e6fc4;border-radius:8px;text-align:center;font-size:17px;padding:9px 0;'
-    + 'margin:7px 0;box-shadow:0 2px 0 rgba(62,111,196,.25);display:block;color:#111111;background:#ffffff;cursor:pointer}'
-    + '.bf-b:hover{background:#eaf2fb;color:#111111}'
-    + '.bf-i{border:2px solid #3e6fc4;border-radius:8px;text-align:center;font-size:17px;padding:9px 0;'
-    + 'margin:7px 0;display:block;color:#111111;background:#ffffff;width:100%;box-sizing:border-box}'
-    + '.bf-i:focus{outline:none;border-color:#1d4fa0}'
+    + '.bf-t{text-align:center;font-size:16px;color:#2d2d2d;margin-bottom:4px}'
+    + '.bf-b{border:1px solid #2196f3;border-radius:3px;text-align:center;font-size:17px;padding:11px 0;'
+    + 'margin:10px 0;box-shadow:0px 6px 1px -5px #ccc;display:block;color:#111111;background:#ffffff;cursor:pointer}'
+    + '.bf-b:hover{background:#e3f2fd;color:#111111}'
+    + '.bf-i{border:1px solid #2b2b2b;border-radius:3px;text-align:center;font-size:17px;padding:11px 0;'
+    + 'margin:10px 0;box-shadow:0px 6px 1px -5px #ccc;display:block;color:#111111;background:#ffffff;width:100%;box-sizing:border-box}'
+    + '.bf-i:focus{outline:none;border-color:#2196f3}'
     + '.bf-e{text-align:center;font-size:12px;color:#ef4444;min-height:15px;margin-bottom:4px}'
     /* строка пароля с кнопкой «показать пароль» (идея 20.02.2024:
        «Add "Show password" next to the password entry line») */
     + '.bf-pwrow{position:relative}'
     + '.bf-pw{padding-right:44px}'
     + '.bf-eye{position:absolute;right:6px;top:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;'
-    + 'border:1px solid #3e6fc4;border-radius:8px;color:#595959;background:#ffffff;cursor:pointer}'
-    + '.bf-eye:hover{color:#111111;border-color:#1d4fa0}'
-    + '.bf-eye.on{color:#ffffff;background:#3e6fc4;border-color:#3e6fc4}'
+    + 'border:1px solid #2b2b2b;border-radius:3px;color:#595959;background:#ffffff;cursor:pointer}'
+    + '.bf-eye:hover{color:#111111;border-color:#2196f3}'
+    + '.bf-eye.on{color:#ffffff;background:#2196f3;border-color:#2196f3}'
     + '.bf-h{text-align:center;font-size:11px;color:#595959;line-height:1.35;margin-top:-2px}'
-    + '.bf-back{position:absolute;left:5px;top:4px;border:1px solid #3e6fc4;border-radius:8px;font-size:14px;'
+    + '.bf-back{position:absolute;left:5px;top:4px;border:1px solid #2b2b2b;border-radius:3px;font-size:14px;'
     + 'padding:4px 9px;color:#111111;background:#ffffff;cursor:pointer;line-height:1}'
     /* Тема и язык переехали сюда со страницы Themes: две настройки вида
        в одном окне, а не в отдельных пунктах бокового меню. */
     + '.bf-sec{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);'
     + 'margin:11px 0 5px;padding-top:9px;border-top:1px solid var(--line)}'
     + '.bf-row{display:flex;gap:8px}'
-    + '.bf-opt{flex:1;border:2px solid #3e6fc4;border-radius:8px;text-align:center;font-size:14px;'
+    + '.bf-opt{flex:1;border:1px solid #2196f3;border-radius:3px;text-align:center;font-size:14px;'
     + 'padding:7px 0;color:#111111;background:#ffffff;cursor:pointer;box-sizing:border-box}'
-    + '.bf-opt:hover{border-color:#1d4fa0}'
-    + '.bf-opt.on{border-color:#3e6fc4;background:#3e6fc4;color:#ffffff;font-weight:700}'
+    + '.bf-opt:hover{border-color:#1565c0}'
+    + '.bf-opt.on{border-color:#2196f3;background:#2196f3;color:#ffffff;font-weight:700}'
     + '.bf-opt[disabled]{opacity:.5;cursor:default}'
-    + '.bf-lock{border:1px dashed #3e6fc4;border-radius:8px;padding:8px 10px;text-align:center;'
+    + '.bf-lock{border:1px dashed #9ca3af;border-radius:3px;padding:8px 10px;text-align:center;'
     + 'font-size:12px;color:#595959;line-height:1.35}'
     + '.bf-lock b{display:block;color:#111111;font-size:13px;margin-bottom:2px}'
     + '.bf-lock .bf-b{margin:7px 0 0;font-size:14px;padding:7px 0}'

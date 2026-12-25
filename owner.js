@@ -163,7 +163,26 @@
        buildPanel(). Без него последние строки длинных списков (таблица
        лидеров, Maps Browser и т.п.) у владельца частично скрывались. */
     // см. комментарий выше про pointer:coarse вместо max-width
-    + '@media(pointer:coarse){body.ow-has-fab{padding-bottom:140px}}';
+    + '@media(pointer:coarse){body.ow-has-fab{padding-bottom:140px}}'
+    /* Раздел «Скины на проверку»: карточка рисунка из Skin Editor — превью
+       на нейтральном фоне (тёмный рисунок на чёрном и белый на белом
+       терялись), автор, название, дата; галочка — добавить в общий
+       каталог, крестик — не добавлять (просьба владельца). */
+    + '.owSkin{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:8px;margin:6px 0;background:var(--panel)}'
+    + '.owSkinImg{width:44px;height:52px;object-fit:contain;flex:0 0 44px;background:#e5e7eb;border:1px solid var(--line);image-rendering:pixelated}'
+    + '.owSkinTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}'
+    + '.owSkinTxt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.owSkinTxt span{font-size:11.5px;color:var(--muted)}'
+    + '.owSkinBtns{display:flex;gap:6px}'
+    + '.owSkinOk,.owSkinNo{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;'
+    + 'border:1.5px solid;border-radius:0;cursor:pointer;background:var(--panel);padding:0}'
+    + '.owSkinOk{border-color:#16a34a;color:#16a34a}.owSkinOk:hover{background:#16a34a;color:#fff}'
+    + '.owSkinNo{border-color:#ef4444;color:#ef4444}.owSkinNo:hover{background:#ef4444;color:#fff}'
+    + '.owSkinOk svg,.owSkinNo svg{width:16px;height:16px}'
+    + '.owSkinSt{font-size:11.5px;color:var(--muted);white-space:nowrap}'
+    + '.owSkinSt.ok{color:#16a34a;font-weight:700}'
+    + '.owSkinCnt{margin-left:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000000;color:#ffffff;'
+    + 'font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}';
 
   function injectCss() {
     var s = document.createElement('style');
@@ -217,6 +236,7 @@
     star: ic('<path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/>', true),
     starOutline: ic('<path d="M12 2.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7z"/>'),
     medal: ic('<circle cx="12" cy="15" r="6"/><path d="M9 10.5 7 3h3l2 5"/><path d="M15 10.5 17 3h-3l-2 5"/><path d="M12 12v6"/>'),
+    brush: ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
     trophy: ic('<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5"/>'),
     gamepad: ic('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13h.01"/>'),
     save: ic('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M8 3v5h8V3M7 21v-7h10v7"/>'),
@@ -288,6 +308,11 @@
       // жалобы на ИГРОКОВ (идея «Report player»): из профиля и из списка игроков (Tab)
       + acc('owAccPlayerReports', ICN.star, T('playerReportsOwner', 'Жалобы на игроков'),
             '<div class="ow-m" style="text-align:left" id="owPlayerRepList">…</div>')
+
+      /* Скины из Skin Editor: галочка — добавить в общий каталог, крестик — нет.
+         Автору о решении уходит личное сообщение от AIBROFIST (см. userSkins.js). */
+      + acc('owAccSkins', ICN.brush, T('ownerSkins', 'Скины на проверку'),
+            '<div class="ow-m" style="text-align:left" id="owSkinList">…</div>')
 
       + acc('owAccJoin', ICN.calendar, T('setJoinDate', 'Дата регистрации'),
             '<input class="ow-i" id="owJName" placeholder="' + T('playerName', 'Ник игрока') + '">'
@@ -388,6 +413,67 @@
         };
       });
     }).catch(function () {});
+
+    /* ---------- скины на проверку: очередь + недавние решения ---------- */
+    function when(ms) {
+      var d = new Date(ms || Date.now());
+      return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' '
+        + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+    function skinCard(s, isPending) {
+      return '<div class="owSkin" data-id="' + esc(s.id) + '">'
+        + (s.img ? '<img class="owSkinImg" src="' + esc(s.img) + '" alt="">' : '')
+        + '<div class="owSkinTxt"><b>' + esc(s.name) + '</b><span>' + esc(s.by) + ' · ' + when(s.at) + '</span></div>'
+        + (isPending
+          ? '<div class="owSkinBtns">'
+            + '<button class="owSkinOk" data-skinok="' + esc(s.id) + '" title="' + esc(T('skinApprove', 'Добавить скин')) + '" aria-label="' + esc(T('skinApprove', 'Добавить скин')) + '">' + ICN.check + '</button>'
+            + '<button class="owSkinNo" data-skinox="' + esc(s.id) + '" title="' + esc(T('skinReject', 'Не добавлять')) + '" aria-label="' + esc(T('skinReject', 'Не добавлять')) + '">' + ICN.x + '</button>'
+            + '</div>'
+          : '<span class="owSkinSt' + (s.status === 'approved' ? ' ok' : '') + '">'
+            + esc(s.status === 'approved' ? T('skinApproved', 'Добавлен') : T('skinRejected', 'Не добавлен')) + '</span>')
+        + '</div>';
+    }
+    function decide(id, ok) {
+      post('/skins/review/decision', { id: id, ok: ok }).then(function (r) {
+        if (r && r.status === 'success') loadSkins();
+      }).catch(function () {});
+    }
+    function loadSkins() {
+      var el = box.querySelector('#owSkinList');
+      if (!el) return;
+      el.textContent = '…';
+      get('/skins/review').then(function (r) {
+        if (!el.isConnected) return;
+        if (!r || r.status !== 'success') { el.textContent = (r && r.message) || T('errorTxt', 'Ошибка'); return; }
+        var pending = r.pending || [], decided = r.decided || [];
+        if (!pending.length && !decided.length) { el.innerHTML = T('emptyHere', 'Пусто'); return; }
+        el.innerHTML = (pending.length
+            ? '<div class="ow-sub">' + esc(T('skinWaitCount', 'Ждут проверки: {n}').replace('{n}', pending.length)) + '</div>'
+              + pending.map(function (s) { return skinCard(s, true); }).join('')
+            : '')
+          + (decided.length
+            ? '<div class="ow-sub">' + esc(T('skinDecided', 'Недавние решения')) + '</div>'
+              + decided.map(function (s) { return skinCard(s, false); }).join('')
+            : '');
+        Array.prototype.forEach.call(el.querySelectorAll('[data-skinok]'), function (b) {
+          b.onclick = function () { decide(b.getAttribute('data-skinok'), '1'); };
+        });
+        Array.prototype.forEach.call(el.querySelectorAll('[data-skinox]'), function (b) {
+          b.onclick = function () { decide(b.getAttribute('data-skinox'), '0'); };
+        });
+        // число ожидающих — прямо в заголовке раздела, чтобы видеть его из любого раздела панели
+        var sum = box.querySelector('#owAccSkins > summary');
+        if (sum) {
+          var cnt = sum.querySelector('.owSkinCnt');
+          if (pending.length) {
+            if (!cnt) { cnt = document.createElement('span'); cnt.className = 'owSkinCnt'; sum.insertBefore(cnt, sum.querySelector('.ow-acc-chev')); }
+            cnt.textContent = pending.length;
+          } else if (cnt) cnt.remove();
+        }
+      }).catch(function () { el.textContent = T('serverDown', 'Сервер недоступен'); });
+    }
+    loadSkins();
+
     box.querySelector('#owPGo').onclick = function () {
       var m = box.querySelector('#owPMsg');
       post('/owner/promo/create', {
@@ -748,6 +834,10 @@
 
     window.addEventListener('bf-maps-drawn', function () { setTimeout(scan, 0); });
   }
+
+  /* Глубокая ссылка на раздел панели (users.html: у владельца на профиле
+     кнопка «Скины на проверку» — открывает панель сразу на этом разделе). */
+  window.BFOwner = { openWith: function (id) { if (me.owner) openWith(id); } };
 
   /* ---------- старт ---------- */
   get('/whoAmI').then(function (r) {

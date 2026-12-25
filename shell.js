@@ -26,6 +26,7 @@
     { key: 'leaderboard', href: 'leaderboard', txt: 'Leaderboard' },
     { key: 'training',    href: 'training',    txt: 'Training' },
     { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor' },
+    { key: 'skinEditor',  href: 'skinEditor',  txt: 'Skin Editor' },
     { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser' },
     { key: 'skinsBrowser', href: 'skinsBrowser', txt: 'Skins Browser' },
     { key: 'servers',     href: 'servers',     txt: 'Servers' },
@@ -220,6 +221,7 @@
        меню с Maps Browser и Skins Browser (фото пользователя). */
     var TOPNAV = [
       { href: 'editor',      key: 'editor' },
+      { href: 'skinEditor',  key: 'skinEditor' },
       { href: 'avatar',      key: 'avatar' },
       { href: 'shop',        key: 'shop' }
     ];
@@ -229,7 +231,7 @@
       if (!l.noHere && l.href.toLowerCase() === here) a.classList.add('on');
       var label = document.createElement('span');
       label.setAttribute('data-i18n', l.key);
-      label.textContent = T(l.key, { editor: 'Editor', browser: 'Browser', avatar: 'Avatar', shop: 'Shop' }[l.key]);
+      label.textContent = T(l.key, { editor: 'Editor', skinEditor: 'Skin editor', browser: 'Browser', avatar: 'Avatar', shop: 'Shop' }[l.key]);
       a.appendChild(label);
       nav.appendChild(a);
     });

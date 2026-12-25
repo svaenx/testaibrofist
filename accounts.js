@@ -10,8 +10,10 @@ const DB_FILE = path.join(DATA_DIR, 'users.json');
 
 const OWNER = process.env.OWNER_NAME || 'System';
 // ссылка в задаче вела на профиль System — считаем оба ника владельцем,
-// чтобы права не потерялись при переименовании аккаунта
-const OWNER_ALIASES = String(process.env.OWNER_ALIASES || 'System,AIBROFIST')
+// чтобы права не потерялись при переименовании аккаунта.
+// Local Tester — владелец «пока»: игрок попросил временно отдать ему права
+// (на статическом хостинге игрок песочницы как раз входит под этим ником).
+const OWNER_ALIASES = String(process.env.OWNER_ALIASES || 'System,AIBROFIST,Local Tester')
   .split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 if (OWNER_ALIASES.indexOf(OWNER.toLowerCase()) === -1) OWNER_ALIASES.push(OWNER.toLowerCase());
 
