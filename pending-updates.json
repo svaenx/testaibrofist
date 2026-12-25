@@ -2,6 +2,10 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "Skin Editor is now photo-only with the correct figure crop",
+   "text": "All drawing tools are gone as asked - no palette, no RGB picker, no brushes. The editor now does exactly three things: upload a picture, download it and publish it for review. The uploaded picture is cropped to the player figure immediately and CORRECTLY this time: a circle for the head and a rounded rectangle for the body, exactly like the default skins, with the transparent neck gap between them. The saved skin now replaces the figure completely - the game draws only the picture with no black silhouette underneath, so the black leftover on the sides that appeared before is impossible now. The shape also matches the game figure precisely, so nothing is cut into a semicircle anymore. Pictures can be dropped onto the canvas, and everything works the same on the phone."
+  },
+  {
    "title": "Skin Editor made simple - one Editor button, figure crop, any color",
    "text": "The header now has a single Editor button with a drop-down list: Map Editor and Skin Editor live under it, like the lists under Browser. The Skin Editor itself reads like steps - draw or upload, name it, send for review - and every button is a word instead of a letter: Pencil, Fill, Eraser, Mirror, Grid, Outline, Undo, Clear, with brush sizes shown as real dots. Any color of the full RGB range is picked in one click with the big swatch, and the hex field accepts codes pasted from anywhere. An uploaded picture is cropped to the player figure immediately - circle for the head, rounded rectangle for the body - so nothing sticks out of the silhouette, and the dashed outline shows the same shape."
   },

@@ -49,7 +49,7 @@ function makePng(w, h, rgb) {
     part('IHDR', ihdr), part('IDAT', idat), part('IEND', Buffer.alloc(0))
   ]);
 }
-const IMG_A = 'data:image/png;base64,' + makePng(128, 142, [124, 58, 237]).toString('base64');
+const IMG_A = 'data:image/png;base64,' + makePng(150, 504, [124, 58, 237]).toString('base64');
 const IMG_B = 'data:image/png;base64,' + makePng(128, 142, [36, 86, 201]).toString('base64');
 
 process.env.PASSWORD_AUTH = '1';
@@ -149,7 +149,7 @@ function get(path, jarName) {
   const wearForeign = await post('/skins/wear', { id: 'm:' + mine.skins[0].id }, 'bro');
   ok(wearForeign.status === 'error', 'чужой неподтверждённый носить нельзя', wearForeign);
   const mySkin = await get('/skin/my', 'fan');
-  ok(mySkin && mySkin.img && mySkin.kind === 'accessory2', '/skin/my отдаёт надетый рисунок', mySkin.kind);
+  ok(mySkin && mySkin.img && mySkin.kind === 'full', '/skin/my отдаёт надетый рисунок', mySkin.kind);
 
   // одобрение: галочка
   const ok1 = await post('/skins/review/decision', { id: rev.pending[0].id, ok: '1' }, 'owner');
@@ -166,7 +166,7 @@ function get(path, jarName) {
   ok(wearC.status === 'success', 'одобренный скин надевает любой', wearC);
   // виден другим через /skins/many
   const many = await get('/skins/many?names=' + encodeURIComponent(BRO), 'fan');
-  ok(many.skins[BRO] && many.skins[BRO].img && many.skins[BRO].kind === 'accessory2',
+  ok(many.skins[BRO] && many.skins[BRO].img && many.skins[BRO].kind === 'full',
      '/skins/many отдаёт скин по нику', Object.keys(many.skins));
 
   // отклонение: крестик

@@ -18,8 +18,12 @@
    Автору о решении приходит личное сообщение от AIBROFIST (messages.js).
    Одобренные скины носит любой; свой рисунок автор может носить и до
    одобрения (отклонённый — нельзя). Рисунок хранится как PNG data-URI
-   128x142 клеток с полем вокруг фигуры (kind 'accessory2', см. ACC2_*
-   в skinRender.js и figure() в game.html — рисуют одинаково).
+   с пропорциями фигуры 100:336 (голова-круг и тело-капсула, шея
+   прозрачная — ровно как у дефолтных скинов skinPresets.js) и kind
+   'full': игра рисует ТОЛЬКО картинку, без силуэта под ней, поэтому
+   чёрные поля по бокам исключены (см. figure() в game.html — ветка
+   для не-accessory скинов). Прежние рисунки-аксессуары (kind
+   'accessory2') лежат в журнале со своим kind и рисуются по-старому.
 
    Надетое живёт в двух полях аккаунта: u.avatar — образ из каталога
    пресетов, u.skinWear = { t: 'c' | 'm', id } — рисунок (c = из общего
@@ -242,7 +246,7 @@ function register(app, acc) {
     skins.push({
       id: 's' + now.toString(36) + Math.floor(Math.random() * 46656).toString(36),
       name, by: u.name, at: now, img,
-      kind: 'accessory2', status: 'pending'
+      kind: 'full', status: 'pending'
     });
     trimSubmits();
     saveSubmits();
