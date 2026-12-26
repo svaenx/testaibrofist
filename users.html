@@ -108,18 +108,26 @@
 .ussStrip{margin-top:18px;background:#f7f7f7;border:1px solid #ccc}
 .ussHead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:9px 14px;
   border-bottom:1px solid #ddd}
-.ussTitle{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
+.ussTitle{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#656565}
 .ussHead .upStatTabs{margin-left:auto}
 .upStatTabs{display:flex;gap:6px;flex-wrap:wrap}
 .upStatTab{padding:4px 12px;font-size:12px;border:1px solid #e0e0e0;border-radius:3px;background:#fff;
-  color:#595959;cursor:pointer;user-select:none;font-family:inherit}
-.upStatTab.on{border-color:#2196F3;color:#2196F3;font-weight:700}
+  color:#595959;cursor:pointer;user-select:none;font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+.upStatTab:hover{border-color:#2196F3;background:#f4faff}
+.upStatTab.on{border-color:#2196F3;color:#1976d2;font-weight:700;background:#fff}
+.upStatTab:focus-visible,.ussModeSelect:focus-visible{outline:2px solid #2196F3;outline-offset:2px}
 .ussCells{display:flex;align-items:stretch;flex-wrap:wrap}
 .ussCell{flex:1 1 210px;min-width:0;padding:14px 18px 16px;transition:background .15s}
 .ussCell:hover{background:rgba(255,255,255,.5)}
 .ussCell+.ussCell{border-left:1px solid #ddd}
-.ussLbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;margin-bottom:9px}
-.ussVal{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;color:#000;line-height:1.05}
+.ussLbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#656565;margin-bottom:9px}
+.ussScoreHead{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin-bottom:9px}
+.ussScoreHead .ussLbl{margin-bottom:0;flex:1 0 auto}
+.ussModeSelect{flex:1 1 126px;min-width:118px;max-width:158px;min-height:30px;padding:4px 8px;border:1px solid #c9c9c9;
+  border-radius:3px;background:#fff;color:#464646;font:600 12px/1.2 inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.ussModeSelect:hover{border-color:#2196F3;background:#f4faff}
+.ussVal{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;color:#000;line-height:1.05;
+  font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
 .ussVal svg{display:block;flex:0 0 auto}
 .ussCell .credits-add{width:22px;height:22px;font-size:15px}
 .ussCell .upRankRow{flex-direction:column;align-items:flex-start;gap:7px}
@@ -172,7 +180,7 @@
 .user-content-list{display:flex;flex-direction:column;overflow:auto}
 .listEmpty{padding:15px 0;text-align:center;font-size:19px;color:#7b7b7b;background:#fff}
 
-/* ---------- строка друга (оригинальный .user-item) ---------- */
+/* ---------- строка друга (оригинальные .user-item) ---------- */
 .user-item{display:flex;align-items:center;padding:3px 8px;border-top:1px solid #dadada;background:#fff;min-height:48px}
 .user-item:first-child{border-top:none}
 .user-avatar{position:relative;flex:0 0 auto;width:41px;height:42px;border:1px solid #9a9a9a;
@@ -274,7 +282,16 @@
   .ussCell:nth-child(2n){border-left:1px solid #ddd}
   .ussCell:nth-child(n+3){border-top:1px solid #ddd}
   .ussHead .upStatTabs{margin-left:0;width:100%}
+  .upStatTab{min-height:40px;padding:6px 12px}
   .ussVal{font-size:22px}
+  .ussModeSelect{min-height:40px;font-size:13px}
+}
+@media (max-width:480px){
+  /* В узкой ячейке селектор переносится под SCORES: весь список остаётся
+     читаемым, а родной select удобно открывается одним нажатием. */
+  .ussScoreHead{align-items:stretch;flex-direction:column}
+  .ussModeSelect{flex:0 0 44px;width:100%;max-width:none;min-height:44px}
+  .ussCell{padding:13px 14px 15px}
 }
 </style>
         <link rel="icon" href="favicon.ico" sizes="any">
@@ -338,6 +355,11 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c];
     });
+  }
+  function fmtNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString(window.I18N && I18N.current === 'ru' ? 'ru-RU' : 'en-US');
   }
   function msg(t, ok) {
     var m = $('upMsg');
@@ -463,6 +485,18 @@
     return '<div class="upRankRow">' + parts + '</div>';
   }
 
+  function updateStats() {
+    var stats = $('upStats');
+    if (!stats) return;
+    var active = stats.querySelector('.upStatTab.on');
+    var period = active ? active.dataset.period : 'all';
+    var picker = $('upScoreMode');
+    var mode = picker ? picker.value : 'total';
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    $('upCoinsV2').textContent = fmtNum(stats.dataset['coins' + cap(period)] || 0);
+    $('upScoreV').textContent = fmtNum(stats.dataset['score' + cap(mode) + cap(period)] || 0);
+  }
+
   function drawHead(d) {
     isMe = me && !me.guest && String(me.name).toLowerCase() === who.toLowerCase();
     var s = d.stats || {};
@@ -537,24 +571,35 @@
          data-атрибуты с этой панели (#upStats). Достижения — отдельным рядом
          сразу под панелью. */
       + '<div class="ussStrip" id="upStats" data-coins-day="' + (s.coinsDay || 0) + '" data-coins-week="' + (s.coinsWeek || 0) + '" data-coins-all="' + (s.coins || 0) + '"'
-      +   ' data-score-day="' + (s.scoreDay || 0) + '" data-score-week="' + (s.scoreWeek || 0) + '" data-score-all="' + (s.score || 0) + '">'
+      +   ' data-score-race-day="' + (s.scoreDay || 0) + '" data-score-race-week="' + (s.scoreWeek || 0) + '" data-score-race-all="' + (s.score || 0) + '"'
+      +   ' data-score-hs-day="' + (s.hsScoreDay || 0) + '" data-score-hs-week="' + (s.hsScoreWeek || 0) + '" data-score-hs-all="' + (s.hsScore || 0) + '"'
+      +   ' data-score-total-day="' + ((Number(s.scoreDay) || 0) + (Number(s.hsScoreDay) || 0)) + '"'
+      +   ' data-score-total-week="' + ((Number(s.scoreWeek) || 0) + (Number(s.hsScoreWeek) || 0)) + '"'
+      +   ' data-score-total-all="' + ((Number(s.score) || 0) + (Number(s.hsScore) || 0)) + '">'
       +   '<div class="ussHead">'
       +     '<span class="ussTitle">' + esc(T('statsTitle', 'Statistics')) + '</span>'
-      +     '<div class="upStatTabs" id="upStatTabs">'
-      +       '<span class="upStatTab" data-period="day">' + T('lbPeriodDay', 'Today') + '</span>'
-      +       '<span class="upStatTab" data-period="week">' + T('lbPeriodWeek', 'This Week') + '</span>'
-      +       '<span class="upStatTab on" data-period="all">' + T('lbPeriodAll', 'All Time') + '</span>'
+      +     '<div class="upStatTabs" id="upStatTabs" aria-label="' + esc(T('statsTitle', 'Statistics')) + '">'
+      +       '<button type="button" class="upStatTab" data-period="day" aria-pressed="false">' + T('lbPeriodDay', 'Today') + '</button>'
+      +       '<button type="button" class="upStatTab" data-period="week" aria-pressed="false">' + T('lbPeriodWeek', 'This Week') + '</button>'
+      +       '<button type="button" class="upStatTab on" data-period="all" aria-pressed="true">' + T('lbPeriodAll', 'All Time') + '</button>'
       +     '</div>'
       +   '</div>'
       +   '<div class="ussCells">'
       +     '<div class="ussCell">'
       +       '<div class="ussLbl">' + esc(T('coinsLbl', 'Coins')) + '</div>'
-      +       '<div class="ussVal">' + coinIco + '<b id="upCoinsV2">' + (s.coins || 0) + '</b>'
+      +       '<div class="ussVal">' + coinIco + '<b id="upCoinsV2">' + fmtNum(s.coins || 0) + '</b>'
       +         (isMe ? '<a class="credits-add" href="daily" title="+" aria-label="+">+</a>' : '') + '</div>'
       +     '</div>'
       +     '<div class="ussCell">'
-      +       '<div class="ussLbl">' + esc(T('raceScoresTitle', 'Scores')) + '</div>'
-      +       '<div class="ussVal"><b id="upScoreV">' + (s.score || 0) + '</b></div>'
+      +       '<div class="ussScoreHead">'
+      +         '<label class="ussLbl" for="upScoreMode">' + esc(T('raceScoresTitle', 'Scores')) + '</label>'
+      +         '<select class="ussModeSelect" id="upScoreMode" aria-label="' + esc(T('tutModesT', 'Pick a mode')) + '">'
+      +           '<option value="total" selected>' + esc(T('modeAll', 'Mode: All')) + '</option>'
+      +           '<option value="race">' + esc(T('race', 'Race')) + '</option>'
+      +           '<option value="hs">' + esc(T('hideAndSeek', 'Hide and Seek')) + '</option>'
+      +         '</select>'
+      +       '</div>'
+      +       '<div class="ussVal"><b id="upScoreV">' + fmtNum((Number(s.score) || 0) + (Number(s.hsScore) || 0)) + '</b></div>'
       +     '</div>'
       +     '<div class="ussCell">'
       +       '<div class="ussLbl">' + esc(T('rankTitle', 'Ranks')) + '</div>'
@@ -837,6 +882,9 @@
   window.addEventListener('resize', fitList);
 
   /* ---------- действия ---------- */
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'upScoreMode') updateStats();
+  });
   document.addEventListener('click', function (e) {
     var tb = e.target.closest && e.target.closest('.header-tab');
     if (tb && tb.dataset.tab) { showTab(tb.dataset.tab); return; }
@@ -847,10 +895,9 @@
       if (!stats) return;
       Array.prototype.forEach.call(stats.querySelectorAll('.upStatTab'), function (x) {
         x.classList.toggle('on', x === pt);
+        x.setAttribute('aria-pressed', x === pt ? 'true' : 'false');
       });
-      var p = pt.dataset.period;
-      $('upCoinsV2').textContent = stats.dataset['coins' + p.charAt(0).toUpperCase() + p.slice(1)] || 0;
-      $('upScoreV').textContent = stats.dataset['score' + p.charAt(0).toUpperCase() + p.slice(1)] || 0;
+      updateStats();
       return;
     }
 
