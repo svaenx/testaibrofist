@@ -20,7 +20,7 @@ console.log('чистые сообщения не трогаем:');
   'this level is stupid', 'who wants to play race?', 'check discord.js.org and discords.com',
   'https://steamcommunity.com/id/me', 'https://discord.com/channels/1/2', 'https://www.youtube.com/watch?v=x',
   'visit discogs.com or disboard.org', 'server ip 85.143.20.11', 'version 1.2.3.4', 'my local ip is 192.168.0.5',
-  'OK LOL', 'WOW', 'z̷a̷l̷g̷o̷ small', 'https://aibrofist.online/editor', 'ёлка йод зайчик',
+  'OK LOL', 'WOW', 'z̷a̷l̷g̷o̷ small', 'https://brofist.online/editor', 'ёлка йод зайчик',
   'scunthorpe classic assassin', 'I am a retail worker', 'spice and spicy food', 'the gooker game'
 ].forEach(t => ok(JSON.stringify(t), kinds(t).length === 0, kinds(t).join(',')));
 
@@ -68,12 +68,12 @@ console.log('\nобычные фразы, на которых бот раньш�
  'у меня взломали аккаунт, скинь ссылку на поддержку', 'can I buy coins with real money?', 'how to buy coins, is it $5?',
  'ты убил тварь?', 'вы видели этого урода в подземелье?', 'ты видел уродливого босса', 'сдохни зомби!', 'ты же не дебил, всё понял',
  'ты не лох, просто не повезло', 'that trump card was great', 'free nitro? no thanks, scam', 'never click free nitro links',
- 'бесплатный нитро это скам, не ведитесь', 'download: https://aibrofist.online/app.apk', 'https://web.archive.org/web/2020/https://google.com',
+ 'бесплатный нитро это скам, не ведитесь', 'download: https://brofist.online/app.apk', 'https://web.archive.org/web/2020/https://google.com',
  '@everyone hi all.see you tonight']
   .forEach(t => ok(JSON.stringify(t), kinds(t).length === 0, kinds(t).join(',')));
 ok('«@bob the bot is an idiot» — не о человеке', kinds('<@1> the bot is an idiot', { mentions: [{ id: '1' }] }).length === 0);
 ok('объявление администрации с @everyone (пинганул на самом деле) — не нарушение',
-   kinds('@everyone new update! https://aibrofist.online/news', { mention_everyone: true }).length === 0);
+   kinds('@everyone new update! https://brofist.online/news', { mention_everyone: true }).length === 0);
 ok('чужой IP скрывается — без наказания', A.KIND.doxx.mode === 'hide' && R.actionFor(A.KIND.doxx).type === 'none');
 
 console.log('\nубрано из правил: политика, ники, раса:');

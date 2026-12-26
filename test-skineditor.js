@@ -189,7 +189,7 @@ function get(path, jarName) {
     const full = await get('/messages/thread?id=' + list[0].id, 'fan');
     const texts = (full.messages || []).map(m => m.text || '').join(' | ');
     ok(/added to the game/.test(texts) && /was not added/.test(texts), 'в сообщении и «добавлен», и «не добавлен»', texts.slice(0, 120));
-    ok(full.messages.every(m => m.from === 'AIBROFIST'), 'сообщения от имени AIBROFIST');
+    ok(full.messages.every(m => m.from === 'Brofist.online'), 'сообщения от имени Brofist.online');
   }
 
   // снятие скина

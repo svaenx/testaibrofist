@@ -42,7 +42,7 @@ const io = socketIo(server, {
 let accountsRef = null;   // заполняется ниже, нужен для проверки прав на owner.js
 
 /* Свой домен.
-   Задайте переменную окружения PRIMARY_HOST (например aibrofist.pp.ua), и
+   Задайте переменную окружения PRIMARY_HOST (например brofist.online), и
    старый адрес *.up.railway.app будет отправлять на него постоянным
    редиректом — старые ссылки, закладки и поисковая выдача не потеряются.
    Если переменная не задана, ничего не меняется. */
@@ -213,7 +213,7 @@ app.use('/logimg', (req, res, next) => {
    Хост берём из запроса — тогда файл верен и на своём домене, и на
    railway.app, и на localhost, без правок в коде. */
 function siteOrigin(req) {
-  const host = PRIMARY_HOST || String(req.headers.host || 'aibrofist.online');
+  const host = PRIMARY_HOST || String(req.headers.host || 'brofist.online');
   const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0];
   return proto + '://' + host;
 }
@@ -284,8 +284,8 @@ app.get('/users', (req, res, next) => {
   require('fs').readFile(path.join(__dirname, 'users.html'), 'utf8', (err, html) => {
     if (err) return next();
     const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const t = esc(name) + ' — AIBROFIST';
-    const meta = '<meta property="og:title" content="' + t + '"><meta property="og:description" content="' + esc(name) + "'s profile on AIBROFIST" + '">'
+    const t = esc(name) + ' — Brofist.online';
+    const meta = '<meta property="og:title" content="' + t + '"><meta property="og:description" content="' + esc(name) + "'s profile on Brofist.online" + '">'
       + '<meta property="og:type" content="profile">';
     res.set('Cache-Control', 'no-cache');
     res.type('html').send(html.replace(/<title>[^<]*<\/title>/, '<title>' + t + '</title>' + meta));
@@ -3306,7 +3306,7 @@ app.get('*', (req, res) => {
   if (!path.extname(req.path) || req.path.endsWith('.html')) {
     return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIBROFIST</title><style>body{font-family:sans-serif;display:flex;height:100vh;margin:0;
+<title>Brofist.online</title><style>body{font-family:sans-serif;display:flex;height:100vh;margin:0;
 align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#191919;text-align:center;padding:20px}
 a,button{border:1px solid #000000;border-radius:0;padding:11px 22px;background:#fff;color:#000;
 text-decoration:none;font-size:16px;cursor:pointer}</style></head><body>
@@ -3445,7 +3445,7 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`
   ╔════════════════════════════════════════════════════════════╗
-  ║   AIBROFIST MULTIPLAYER SERVER                        ║
+  ║   BROFIST.ONLINE MULTIPLAYER SERVER                        ║
   ║   Запущен на http://localhost:${PORT}                   ║
   ║   До 2000+ игроков одновременно                         ║
   ║   Map Editor + Hide and Seek + Race                     ║

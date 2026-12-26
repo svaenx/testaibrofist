@@ -27,7 +27,7 @@ const PACKS = {
       nothingWritten: 'لم يُكتب شيء بعد', todayWord: 'اليوم', weekWord: 'هذا الأسبوع', noMapsYet: 'لم تُنشر خرائط بعد', noFriendsYet: 'لا أصدقاء بعد',
       published: 'نُشرت في {d}', inGameTag: 'في اللعبة', likesN: 'إعجاب {a} · عدم إعجاب {b}', onlineNowTag: 'متصل الآن', minAgo: 'قبل {n} د',
       hAgo: 'قبل {n} س', dAgo: 'قبل {n} أيام', longAgo: 'منذ زمن', friendsL: 'الأصدقاء', mapsL: 'الخرائط', moreN2: '+ {n} أخرى', race: 'سباق', hns: 'الغميضة',
-      rulesTitle: 'قواعد خادم AIBROFIST'
+      rulesTitle: 'قواعد خادم Brofist.online'
     },
     rules: ['ممنوع السبام', 'ممنوع دعوات خوادم Discord الأخرى', 'ممنوع المحتوى للبالغين', 'ممنوع خطاب الكراهية', 'ممنوع الاحتيال والروابط الخطرة',
             'ممنوع بيع الحسابات أو العملات مقابل مال حقيقي', 'ممنوع نشر عناوين IP الخاصة بالآخرين'],
@@ -64,7 +64,7 @@ const PACKS = {
       nothingWritten: 'עדיין לא נכתב דבר', todayWord: 'היום', weekWord: 'השבוע', noMapsYet: 'עדיין לא פורסמו מפות', noFriendsYet: 'עדיין אין חברים',
       published: 'פורסם ב-{d}', inGameTag: 'במשחק', likesN: 'לייקים {a} · דיסלייקים {b}', onlineNowTag: 'מחובר עכשיו', minAgo: 'לפני {n} דק׳',
       hAgo: 'לפני {n} שע׳', dAgo: 'לפני {n} ימים', longAgo: 'לפני זמן רב', friendsL: 'חברים', mapsL: 'מפות', moreN2: '+ עוד {n}', race: 'מרוץ', hns: 'מחבואים',
-      rulesTitle: 'חוקי השרת של AIBROFIST'
+      rulesTitle: 'חוקי השרת של Brofist.online'
     },
     rules: ['אין ספאם', 'אין הזמנות לשרתי Discord אחרים', 'אין תוכן למבוגרים', 'אין דברי שנאה', 'אין הונאות או קישורים מסוכנים',
             'אסור למכור חשבונות או מטבעות תמורת כסף אמיתי', 'אין כתובות IP של אחרים'],
@@ -101,7 +101,7 @@ const PACKS = {
       nothingWritten: 'هنوز چیزی نوشته نشده', todayWord: 'امروز', weekWord: 'این هفته', noMapsYet: 'هنوز نقشه‌ای منتشر نشده', noFriendsYet: 'هنوز دوستی نیست',
       published: 'منتشر شده: {d}', inGameTag: 'در بازی', likesN: 'پسند {a} · ناپسند {b}', onlineNowTag: 'اکنون آنلاین', minAgo: '{n} دقیقه پیش',
       hAgo: '{n} ساعت پیش', dAgo: '{n} روز پیش', longAgo: 'مدت‌ها پیش', friendsL: 'دوستان', mapsL: 'نقشه‌ها', moreN2: '+ {n} مورد دیگر', race: 'مسابقه', hns: 'قایم‌باشک',
-      rulesTitle: 'قوانین سرور AIBROFIST'
+      rulesTitle: 'قوانین سرور Brofist.online'
     },
     rules: ['اسپم ممنوع', 'دعوت به سرورهای دیگر دیسکورد ممنوع', 'محتوای مخصوص بزرگسالان ممنوع', 'سخنان نفرت‌پراکن ممنوع', 'کلاهبرداری و پیوندهای خطرناک ممنوع',
             'فروش حساب یا سکه با پول واقعی ممنوع', 'انتشار نشانی IP دیگران ممنوع'],
@@ -138,7 +138,7 @@ const PACKS = {
       nothingWritten: 'ابھی کچھ نہیں لکھا', todayWord: 'آج', weekWord: 'اس ہفتے', noMapsYet: 'ابھی کوئی نقشہ شائع نہیں ہوا', noFriendsYet: 'ابھی کوئی دوست نہیں',
       published: 'شائع: {d}', inGameTag: 'گیم میں', likesN: 'پسند {a} · ناپسند {b}', onlineNowTag: 'ابھی آن لائن', minAgo: '{n} منٹ پہلے',
       hAgo: '{n} گھنٹے پہلے', dAgo: '{n} دن پہلے', longAgo: 'بہت پہلے', friendsL: 'دوست', mapsL: 'نقشے', moreN2: '+ {n} مزید', race: 'ریس', hns: 'آنکھ مچولی',
-      rulesTitle: 'AIBROFIST سرور کے اصول'
+      rulesTitle: 'Brofist.online سرور کے اصول'
     },
     rules: ['سپیم ممنوع', 'دوسرے Discord سرورز کی دعوتیں ممنوع', 'بالغوں کا مواد ممنوع', 'نفرت انگیز گفتگو ممنوع', 'فراڈ اور خطرناک لنکس ممنوع',
             'اکاؤنٹس یا سکے اصل رقم کے بدلے بیچنا ممنوع', 'دوسروں کے IP ایڈریس ظاہر کرنا ممنوع'],
@@ -175,7 +175,7 @@ const PACKS = {
       nothingWritten: 'এখনও কিছু লেখা হয়নি', todayWord: 'আজ', weekWord: 'এই সপ্তাহ', noMapsYet: 'এখনও কোনো ম্যাপ প্রকাশিত হয়নি', noFriendsYet: 'এখনও কোনো বন্ধু নেই',
       published: 'প্রকাশিত {d}', inGameTag: 'গেমে', likesN: 'লাইক {a} · ডিসলাইক {b}', onlineNowTag: 'এখন অনলাইনে', minAgo: '{n} মিনিট আগে',
       hAgo: '{n} ঘণ্টা আগে', dAgo: '{n} দিন আগে', longAgo: 'অনেক আগে', friendsL: 'বন্ধু', mapsL: 'ম্যাপ', moreN2: '+ আরও {n}', race: 'রেস', hns: 'লুকোচুরি',
-      rulesTitle: 'AIBROFIST সার্ভারের নিয়ম'
+      rulesTitle: 'Brofist.online সার্ভারের নিয়ম'
     },
     rules: ['স্প্যাম নয়', 'অন্য Discord সার্ভারের আমন্ত্রণ নয়', 'প্রাপ্তবয়স্ক বিষয়বস্তু নয়', 'ঘৃণাত্মক বক্তব্য নয়', 'প্রতারণা বা বিপজ্জনক লিংক নয়',
             'প্রকৃত টাকার বিনিময়ে অ্যাকাউন্ট বা কয়েন বিক্রি নিষিদ্ধ', 'অন্যের IP ঠিকানা প্রকাশ নয়'],
@@ -212,7 +212,7 @@ const PACKS = {
       nothingWritten: 'Belum ada apa-apa ditulis', todayWord: 'hari ini', weekWord: 'minggu ini', noMapsYet: 'Belum ada peta diterbitkan', noFriendsYet: 'Belum ada rakan',
       published: 'Diterbitkan {d}', inGameTag: 'dalam permainan', likesN: 'suka {a} · tidak suka {b}', onlineNowTag: 'dalam talian sekarang', minAgo: '{n} min lalu',
       hAgo: '{n} j lalu', dAgo: '{n} hari lalu', longAgo: 'lama dahulu', friendsL: 'Rakan', mapsL: 'Peta', moreN2: '+ {n} lagi', race: 'Lumba', hns: 'Sorok-sorok',
-      rulesTitle: 'Peraturan Pelayan AIBROFIST'
+      rulesTitle: 'Peraturan Pelayan Brofist.online'
     },
     rules: ['Tiada spam', 'Tiada jemputan ke pelayan Discord lain', 'Tiada kandungan dewasa', 'Tiada ucapan kebencian', 'Tiada penipuan atau pautan berbahaya',
             'Dilarang menjual akaun atau syiling dengan wang sebenar', 'Tiada alamat IP orang lain'],

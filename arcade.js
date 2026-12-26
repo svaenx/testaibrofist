@@ -1,4 +1,4 @@
-/* AIBROFIST — ARCADE: восемь мини-игр на одной странице.
+/* Brofist.online — ARCADE: восемь мини-игр на одной странице.
    Идеи из messages.txt, которые теперь здесь живут:
    «Tetris mode», «3-in-a-row match-3», «Solo clicker», «Bomberman mode»,
    «Maze mode», «Secret Rooms and Droppers», «Floor-is-lava parkour»
@@ -1158,7 +1158,7 @@
     /* Копалка (фото IMG_3156: ночной двор, один копает ямку — «Go away,
        I'm digging!»): инструменты dig/night. Ямки сохраняются во дворе. */
     TOOLS: ['sign', 'bench', 'tree', 'roadsign', 'dig', 'night', 'erase'],
-    SIGN_TEXTS: ['WELCOME', 'AIBROFIST', 'RACE THIS WAY', 'NICE MAP', 'HI!'],
+    SIGN_TEXTS: ['WELCOME', 'Brofist.online', 'RACE THIS WAY', 'NICE MAP', 'HI!'],
     DEFAULTS: [
       { type: 'sign', x: 360, text: 'WELCOME' },
       { type: 'bench', x: 190 },

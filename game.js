@@ -1,4 +1,4 @@
-/* ======= Игровой слой AIBROFIST =======
+/* ======= Игровой слой Brofist.online =======
    Работает поверх движка редактора (window.GAME).
    Режимы: hideAndSeek, race. */
 (function () {
@@ -48,7 +48,7 @@
      «Map Editor» (страница game.html — это сама игра, а не редактор).
      Интерфейс сайта только на английском (см. i18n.js), поэтому здесь
      без словаря — те же строки, что и в нём (hideAndSeek/race). */
-  document.title = 'AIBROFIST — ' + (MODE === 'race' ? 'Race'
+  document.title = 'Brofist.online — ' + (MODE === 'race' ? 'Race'
     : ({ murder: 'Murder Mystery', team: 'Team Battle', war: 'War', party: 'Party', adventure: 'Adventure' })[VARIANT] || 'Hide and Seek');
 
   var ROUND_MS  = 120000;   // раунд — 2 минуты
@@ -2074,7 +2074,7 @@
         + 'padding:26px 44px;text-align:center;max-width:86vw';
       var tag = document.createElement('div');
       tag.style.cssText = 'font:800 12px/1 sans-serif;letter-spacing:4px;color:#000';
-      tag.textContent = 'AIBROFIST';
+      tag.textContent = 'Brofist.online';
       var nm = document.createElement('div'); nm.id = 'mcName';
       nm.style.cssText = 'font:900 clamp(28px,6vw,56px)/1.1 sans-serif;color:#000;margin:10px 0 6px;word-break:break-word';
       var by = document.createElement('div'); by.id = 'mcBy';

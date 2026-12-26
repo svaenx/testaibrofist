@@ -56,7 +56,7 @@ const live = require('./liveText.js');
   const publicStats = await call('/stats/data');
   ok('публичная Stats отвечает и не раскрывает имена/Discord', publicStats.code === 200 &&
      !JSON.stringify(publicStats.body).includes('Ann') && !JSON.stringify(publicStats.body).includes('discord') &&
-     publicStats.body.aibrofist.online === 7 && publicStats.body.extra.accounts === 10);
+     publicStats.body.brofist.online === 7 && publicStats.body.extra.accounts === 10);
   const link = S.link(), key = link.split('/stats/')[1];
   ok('ссылка — длинный случайный ключ', /^https:\/\/[^/]+\/stats\/[\w-]{24,}$/.test(link), link.replace(key, '<key>'));
   ok('ключ хранится в data/, а не в коде', JSON.parse(fs.readFileSync(path.join(TMP, 'data', 'serverStats.json'), 'utf8')).key === key);
@@ -104,7 +104,7 @@ const live = require('./liveText.js');
   ok('появилась в каталоге от qwied, режим Race, витрина', m && m.author === 'qwied' && m.mapType === 'race' && m.showcase === true && m.builtinVer >= 2);
   ok('на карте старт, финиш и метки живых данных', data && data.objects.some(o => o.type === 'spawn') && data.objects.some(o => o.type === 'finishline') &&
      ['{online}', '{race}', '{hide}', '{rooms}', '{room1}', '{time}'].every(k => data.objects.some(o => o.type === 'text' && o.text.indexOf(k) !== -1)));
-  ok('только данные AIBROFIST, без чужих сайтов', !/brofist\.io|\{bf/i.test(m.mapData));
+  ok('только данные Brofist.online, без чужих сайтов', !/brofist\.io|\{bf/i.test(m.mapData));
   ok('табло не прозрачные и висят над головой игрока', data.objects.filter(o => o.type === 'rect' && o.w === 780).every(o => !o.ghost && o.y + o.h <= 760 - 100 - 10));
   let hit = false;
   for (let i = 0; i < 200; i++) { const r = maps.randomFor('race'); if (r && r.mapName === 'ServersInfo') hit = true; }

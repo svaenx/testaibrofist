@@ -26,7 +26,7 @@ const PACKS = {
       nothingWritten: 'Wala pang naisusulat', todayWord: 'ngayon', weekWord: 'ngayong linggo', noMapsYet: 'Wala pang nailathalang mapa', noFriendsYet: 'Wala pang kaibigan',
       published: 'Inilathala {d}', inGameTag: 'nasa laro', likesN: 'likes {a} · dislikes {b}', onlineNowTag: 'online ngayon', minAgo: '{n} min ang nakalipas',
       hAgo: '{n} oras ang nakalipas', dAgo: '{n} araw ang nakalipas', longAgo: 'matagal na', friendsL: 'Mga kaibigan', mapsL: 'Mga mapa', moreN2: '+ {n} pa', race: 'Karera', hns: 'Taguan',
-      rulesTitle: 'Mga Patakaran ng Server ng AIBROFIST'
+      rulesTitle: 'Mga Patakaran ng Server ng Brofist.online'
     },
     rules: ['Bawal ang spam', 'Bawal ang imbitasyon sa ibang Discord server', 'Bawal ang nilalamang pang-adulto', 'Bawal ang hate speech', 'Bawal ang scam at mapanganib na link',
             'Bawal magbenta ng account o barya kapalit ng totoong pera', 'Bawal ang IP address ng ibang tao'],
@@ -63,7 +63,7 @@ const PACKS = {
       nothingWritten: 'Hakuna kilichoandikwa bado', todayWord: 'leo', weekWord: 'wiki hii', noMapsYet: 'Hakuna ramani zilizochapishwa bado', noFriendsYet: 'Hakuna marafiki bado',
       published: 'Ilichapishwa {d}', inGameTag: 'kwenye mchezo', likesN: 'zinazopendwa {a} · zisizopendwa {b}', onlineNowTag: 'mtandaoni sasa', minAgo: 'dakika {n} zilizopita',
       hAgo: 'saa {n} zilizopita', dAgo: 'siku {n} zilizopita', longAgo: 'zamani', friendsL: 'Marafiki', mapsL: 'Ramani', moreN2: '+ {n} zaidi', race: 'Mbio', hns: 'Kuficha na Kutafuta',
-      rulesTitle: 'Kanuni za Seva ya AIBROFIST'
+      rulesTitle: 'Kanuni za Seva ya Brofist.online'
     },
     rules: ['Hakuna barua taka', 'Hakuna mialiko ya seva nyingine za Discord', 'Hakuna maudhui ya watu wazima', 'Hakuna matamshi ya chuki', 'Hakuna ulaghai wala viungo hatari',
             'Ni marufuku kuuza akaunti au sarafu kwa pesa halisi', 'Hakuna anwani za IP za watu wengine'],
@@ -100,7 +100,7 @@ const PACKS = {
       nothingWritten: 'இன்னும் எதுவும் எழுதப்படவில்லை', todayWord: 'இன்று', weekWord: 'இந்த வாரம்', noMapsYet: 'இன்னும் வரைபடங்கள் வெளியிடப்படவில்லை', noFriendsYet: 'இன்னும் நண்பர்கள் இல்லை',
       published: 'வெளியிடப்பட்டது {d}', inGameTag: 'விளையாட்டில்', likesN: 'விருப்பம் {a} · விருப்பமின்மை {b}', onlineNowTag: 'இப்போது ஆன்லைனில்', minAgo: '{n} நிமிடம் முன்பு',
       hAgo: '{n} மணி முன்பு', dAgo: '{n} நாட்கள் முன்பு', longAgo: 'நீண்ட காலத்துக்கு முன்பு', friendsL: 'நண்பர்கள்', mapsL: 'வரைபடங்கள்', moreN2: '+ மேலும் {n}', race: 'ரேஸ்', hns: 'ஒளிந்து விளையாடு',
-      rulesTitle: 'AIBROFIST சர்வர் விதிகள்'
+      rulesTitle: 'Brofist.online சர்வர் விதிகள்'
     },
     rules: ['ஸ்பாம் கூடாது', 'பிற Discord சர்வர்களுக்கான அழைப்புகள் கூடாது', 'வயது வந்தோருக்கான உள்ளடக்கம் கூடாது', 'வெறுப்புப் பேச்சு கூடாது', 'மோசடி அல்லது ஆபத்தான இணைப்புகள் கூடாது',
             'கணக்குகள் அல்லது நாணயங்களை உண்மைப் பணத்துக்கு விற்கக் கூடாது', 'பிறரின் IP முகவரிகள் கூடாது'],
@@ -137,7 +137,7 @@ const PACKS = {
       nothingWritten: 'Још ништа није написано', todayWord: 'данас', weekWord: 'ове недеље', noMapsYet: 'Још нема објављених мапа', noFriendsYet: 'Још нема пријатеља',
       published: 'Објављено {d}', inGameTag: 'у игри', likesN: 'свиђа се {a} · не свиђа се {b}', onlineNowTag: 'на мрежи', minAgo: 'пре {n} мин',
       hAgo: 'пре {n} ч', dAgo: 'пре {n} дана', longAgo: 'давно', friendsL: 'Пријатељи', mapsL: 'Мапе', moreN2: '+ још {n}', race: 'Трка', hns: 'Жмурке',
-      rulesTitle: 'Правила сервера AIBROFIST'
+      rulesTitle: 'Правила сервера Brofist.online'
     },
     rules: ['Без спама', 'Без позивница на друге Discord сервере', 'Без садржаја за одрасле', 'Без говора мржње', 'Без превара и опасних линкова',
             'Забрањена је продаја налога или новчића за прави новац', 'Без туђих IP адреса'],
@@ -174,7 +174,7 @@ const PACKS = {
       nothingWritten: 'Zatiaľ nič nenapísané', todayWord: 'dnes', weekWord: 'tento týždeň', noMapsYet: 'Zatiaľ žiadne zverejnené mapy', noFriendsYet: 'Zatiaľ žiadni priatelia',
       published: 'Zverejnené {d}', inGameTag: 'v hre', likesN: 'páči sa {a} · nepáči sa {b}', onlineNowTag: 'práve online', minAgo: 'pred {n} min',
       hAgo: 'pred {n} h', dAgo: 'pred {n} dňami', longAgo: 'dávno', friendsL: 'Priatelia', mapsL: 'Mapy', moreN2: '+ ďalších {n}', race: 'Preteky', hns: 'Skrývačka',
-      rulesTitle: 'Pravidlá servera AIBROFIST'
+      rulesTitle: 'Pravidlá servera Brofist.online'
     },
     rules: ['Žiadny spam', 'Žiadne pozvánky na iné servery Discord', 'Žiadny obsah pre dospelých', 'Žiadne nenávistné prejavy', 'Žiadne podvody ani nebezpečné odkazy',
             'Predaj účtov alebo mincí za skutočné peniaze je zakázaný', 'Žiadne cudzie IP adresy'],
@@ -211,7 +211,7 @@ const PACKS = {
       nothingWritten: 'Še nič napisanega', todayWord: 'danes', weekWord: 'ta teden', noMapsYet: 'Še ni objavljenih zemljevidov', noFriendsYet: 'Še ni prijateljev',
       published: 'Objavljeno {d}', inGameTag: 'v igri', likesN: 'všeč mi je {a} · ni mi všeč {b}', onlineNowTag: 'zdaj na spletu', minAgo: 'pred {n} min',
       hAgo: 'pred {n} h', dAgo: 'pred {n} dnevi', longAgo: 'zdavnaj', friendsL: 'Prijatelji', mapsL: 'Zemljevidi', moreN2: '+ še {n}', race: 'Dirka', hns: 'Skrivalnice',
-      rulesTitle: 'Pravila strežnika AIBROFIST'
+      rulesTitle: 'Pravila strežnika Brofist.online'
     },
     rules: ['Brez neželene pošte', 'Brez povabil na druge strežnike Discord', 'Brez vsebin za odrasle', 'Brez sovražnega govora', 'Brez prevar in nevarnih povezav',
             'Prepovedana je prodaja računov ali kovancev za pravi denar', 'Brez tujih naslovov IP'],

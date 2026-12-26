@@ -133,7 +133,7 @@ const OFFICIAL = ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net
   'discords.com', 'disboard.org', 'discordbotlist.com', 'discord.js.org', 'discordjs.guide', 'discogs.com',
   'steamcommunity.com', 'steampowered.com', 'steamstatic.com', 'steam.tv', 'steamdeck.com',
   'roblox.com', 'rbxcdn.com', 'youtube.com', 'youtu.be', 'twitch.tv', 'github.com', 'tenor.com',
-  'giphy.com', 'aibrofist.online', 'epicgames.com', 'minecraft.net', 'x.com', 'twitter.com',
+  'giphy.com', 'brofist.online', 'epicgames.com', 'minecraft.net', 'x.com', 'twitter.com',
   'reddit.com', 'imgur.com', 'google.com', 'wikipedia.org', 'tiktok.com', 'instagram.com',
   'top.gg', 'discordbots.org', 'discord.bots.gg', 'discordservers.com'];
 const BRANDS = [

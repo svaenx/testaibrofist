@@ -1,4 +1,4 @@
-/* AIBROFIST — цензура мата (идея «Profanity filter» из messages.txt:
+/* Brofist.online — цензура мата (идея «Profanity filter» из messages.txt:
    «swears auto-censored with asterisks»). Работает на показе текста:
    в игре, в лобби-чате и в истории чата. Список слов общий, замена —
    звёздочки той же длины, чтобы реплики не «плясали». Переключатель

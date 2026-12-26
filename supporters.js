@@ -4,7 +4,7 @@
    У каждой свой значок (цветной круг с кулаком: lilBro.png / bigBro.png /
    megaBro.png / ultraBro.png), который видно в профиле рядом с ником,
    и имя в списке supporters. ULTRA BRO дополнительно даёт свой цвет реплик
-   в чате, BIG/MEGA/ULTRA — ранний доступ AIBROFIST 2.
+   в чате, BIG/MEGA/ULTRA — ранний доступ Brofist.online 2.
 
    Оплата не подключена (демо-режим сайта): JOIN на shop.html активирует
    членство прямо на аккаунте — u.supporter = { since, tier }. Один тир на

@@ -1,7 +1,7 @@
 {
-  "name": "aibrofist",
+  "name": "brofist-online",
   "version": "2.0.0",
-  "description": "AIBROFIST - multiplayer browser game",
+  "description": "Brofist.online - multiplayer browser game",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

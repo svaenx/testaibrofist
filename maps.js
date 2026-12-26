@@ -258,7 +258,7 @@ const BUILTIN = [
   { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
   // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
   // пять башен с мостами и ящиками-укрытиями, в центре — бассейн с водой (в ней можно плыть, см. воду в step())
-  // ver 2 — подпись карты теперь «aibrofist towerfall» (бренд, фото-период)
+  // ver 2 — подпись карты теперь «brofist towerfall» (бренд, фото-период)
   { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 2, play: true },
   // «Park» (фото IMG_3211): социальная карта-парк — фонтан, скамейки, деревья
   // и дорога с разметкой. Место, где игроки встречаются и гуляют между раундами.

@@ -71,9 +71,9 @@ fs.writeFileSync(path.join(DATA, 'maps.json'), '{"maps":[]}');
 fs.writeFileSync(path.join(DATA, 'abuse-big.mp4'), Buffer.alloc(26 * 1024 * 1024, 7));
 
 r = call('GET /owner/backup', { query: {}, headers: {} });
-ok('владелец получает бэкап', r.body && r.body.app === 'AIBROFIST' && r.body.backup === 1);
+ok('владелец получает бэкап', r.body && r.body.app === 'Brofist.online' && r.body.backup === 1);
 ok('отдаётся как файл', /attachment/.test(r.headers['Content-Disposition'] || ''), r.headers['Content-Disposition']);
-ok('имя файла с датой', /aibrofist-backup-\d{4}-\d{2}-\d{2}\.json/.test(r.headers['Content-Disposition'] || ''));
+ok('имя файла с датой', /brofist-online-backup-\d{4}-\d{2}-\d{2}\.json/.test(r.headers['Content-Disposition'] || ''));
 const names = r.body.files.map(f => f.name);
 ok('users.json внутри', names.indexOf('users.json') !== -1);
 ok('картинка скина внутри', names.indexOf('skinimg/aaa.png') !== -1);
@@ -89,7 +89,7 @@ ok('в full тяжёлый файл входит', r.body.files.some(f => f.name
 console.log('\nвосстановление:');
 const b64 = s => Buffer.from(s, 'utf8').toString('base64');
 const goodPack = {
-  app: 'AIBROFIST', backup: 1,
+  app: 'Brofist.online', backup: 1,
   files: [
     { name: 'users.json', data: b64('{"users":{"old":{"name":"Old","coins":77}},"sessions":{"sid_old":"Old"}}') },
     { name: 'maps.json', data: b64('{"maps":[{"mapName":"Стадион"}]}') },
@@ -122,12 +122,12 @@ r = call('POST2 /owner/restore', { body: { data: 'не json' } });
 ok('битый json отклонён', r.body.status === 'error');
 r = call('POST2 /owner/restore', { body: { data: JSON.stringify({ app: 'ДРУГОЕ', backup: 1, files: [] }) } });
 ok('чужой бэкап отклонён', r.body.status === 'error');
-const evil = { app: 'AIBROFIST', backup: 1, files: [{ name: '../outside.txt', data: b64('x') }] };
+const evil = { app: 'Brofist.online', backup: 1, files: [{ name: '../outside.txt', data: b64('x') }] };
 r = call('POST2 /owner/restore', { body: { data: JSON.stringify(evil) } });
 ok('путь ../ останавливает восстановление', r.body.status === 'error', r.body.message);
 ok('за пределы data ничего не записано',
    !fs.existsSync(path.join(path.dirname(DATA), 'outside.txt')));
-const evil2 = { app: 'AIBROFIST', backup: 1, files: [{ name: 'skinimg\\bad.png', data: b64('x') }] };
+const evil2 = { app: 'Brofist.online', backup: 1, files: [{ name: 'skinimg\\bad.png', data: b64('x') }] };
 r = call('POST2 /owner/restore', { body: { data: JSON.stringify(evil2) } });
 ok('обратный слэш останавливает', r.body.status === 'error');
 r = call('POST2 /owner/restore', { body: { data: undefined } });

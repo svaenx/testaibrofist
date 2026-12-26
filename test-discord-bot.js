@@ -90,7 +90,7 @@ let msgId = 5000, rateLimitedOnce = false, rejectNewModal = false, rejectUpdate 
 let rejectV2Reply = false, rejectV2Post = false, rejectV2Edit = false;     // Discord не принимает новые сообщения: ответ на команду, пост в канал, правку «думаю…»
 const chatLog = new Map();           // канал -> сообщения, которые есть в Discord (их отдаёт GET), даже если подключение их не принесло
 let threadsActive = [];              // открытые ветки сервера
-let appUrl = 'https://aibrofist.online/discord/interactions';   // как было у настоящего бота: команды шли через сайт
+let appUrl = 'https://brofist.online/discord/interactions';   // как было у настоящего бота: команды шли через сайт
 const known = new Set();
 let pollCount = 0;
 const directory = [];                // участники сервера для поиска по имени: { user: { id, username, global_name }, nick, roles }
@@ -188,7 +188,7 @@ const gwLog = [];
 let sock = null, seq = 0, closeNextIdentify = 0;
 const wss = new WebSocket.Server({ server, path: '/gw' });
 const guildCreate = () => ({
-  id: G, name: 'AIBROFIST', owner_id: OWNER,
+  id: G, name: 'Brofist.online', owner_id: OWNER,
   roles: [{ id: G, name: '@everyone', permissions: '1024' }, { id: MOD_ROLE, name: 'Moderator', permissions: String(1n << 13n) },
           { id: '202', name: 'Developer', permissions: '8' }],
   channels: [
@@ -209,7 +209,7 @@ wss.on('connection', ws => {
       if (closeNextIdentify) { const code = closeNextIdentify; closeNextIdentify = 0; ws.close(code, 'Disallowed intent(s).'); return; }
       seq = 0;
       dispatch('READY', { session_id: 'sess1', resume_gateway_url: 'ws://127.0.0.1:' + server.address().port + '/gw',
-                          user: { id: BOT, username: 'AIBROFIST', bot: true }, application: { id: APP }, guilds: [{ id: G, unavailable: true }] });
+                          user: { id: BOT, username: 'Brofist.online', bot: true }, application: { id: APP }, guilds: [{ id: G, unavailable: true }] });
       dispatch('GUILD_CREATE', guildCreate());
     }
     if (msg.op === 6) dispatch('RESUMED', {});
@@ -281,7 +281,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const rpost = rauto[0], rb = bodyOf(rpost) || {}, rbtns = flagsOf(rb), rtxt = plainOf(rpost);
   ok('правила сам выложил в #rules — один пост настоящим сообщением Discord (рамка и текст, не картинка), никого не пингуя; 7 правил, без политики, ников и расы',
      rauto.length === 1 && !multipartOf(rpost) && rb.flags === 32768 && rb.components.length === 1 && rb.components[0].type === 17 && rb.components[0].accent_color > 0 &&
-     !rb.attachments && !rb.embeds && !rb.content && /^AIBROFIST Server Rules 1 No spam MUTE 10 MINUTES /.test(rtxt) && /7 No other people's IP addresses/.test(rtxt) &&
+     !rb.attachments && !rb.embeds && !rb.content && /^Brofist.online Server Rules 1 No spam MUTE 10 MINUTES /.test(rtxt) && /7 No other people's IP addresses/.test(rtxt) &&
      !/8 |politic|nickname|\brace\b|strike/i.test(rtxt) && rb.allowed_mentions.parse.length === 0, rtxt.slice(0, 80));
   ok('у каждого правила своё наказание и короткая строка; никаких картинок, логотипа и описаний (alt)', /2 No invites to other Discord servers WARNING /.test(rtxt) &&
      /5 No scams or dangerous links BAN 7 DAYS /.test(rtxt) && !/"type":12|"type":13|"description"|attachment:/.test(JSON.stringify(rb)));
@@ -302,7 +302,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const apost = find(calls, 'POST', /^\/channels\/307\/messages$/), amp = multipartOf(apost[0]), ab = bodyOf(apost[0]) || {};
   const atx = textsOf(ab), abtn = buttonsOf(ab);
   ok('в #about бот сам выложил один пост с рассказом об игре: рамка, заголовок, текст (7 строк), скриншот главного меню файлом, кнопка-ссылка «Play now»', apost.length === 1 && amp && amp.files.join() === 'about-menu.png image/png' && amp.png &&
-     ab.flags === 32768 && ab.components[0].type === 17 && atx[0] === '## AIBROFIST' && atx[1] === V.aboutText('en') && atx[1].split('\n').length === 7 &&
+     ab.flags === 32768 && ab.components[0].type === 17 && atx[0] === '## Brofist.online' && atx[1] === V.aboutText('en') && atx[1].split('\n').length === 7 &&
      JSON.stringify(ab.components[0].components.filter(c => c.type === 12)) === '[{"type":12,"items":[{"media":{"url":"attachment://about-menu.png"}}]}]' &&
      abtn.length === 1 && abtn[0].style === 5 && abtn[0].label === 'Play now' && /^https:\/\/[^ ]+$/.test(abtn[0].url) && ab.allowed_mentions.parse.length === 0, atx[0] + ' | ' + (atx[1] || '').slice(0, 50));
   ok('у картинки нет описания (иначе Discord рисует плашку «ПОДСКАЗКА»/ALT), эмодзи нигде нет', !/"description"/.test(JSON.stringify(ab)) && !/[\u{1F300}-\u{1FAFF}]/u.test(JSON.stringify(ab)));
@@ -314,7 +314,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   console.log('\nстраница состояния:');
   const st = await bot.status();
   ok('подключён, сервер виден, проблем нет', st.token && st.gateway.state === 'ready' && st.guilds.length === 1 &&
-     st.problems.join() === 'none' && st.bot === 'AIBROFIST', JSON.stringify(st.problems));
+     st.problems.join() === 'none' && st.bot === 'Brofist.online', JSON.stringify(st.problems));
   ok('в ответе нет ни токена, ни начала команд', !JSON.stringify(st).includes('test-token') && !JSON.stringify(st).includes('qa'));
   let route = null;
   bot.register({ get: (p, fn) => { route = { p, fn }; }, post: () => {} });
@@ -739,9 +739,9 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const sid = submit('news:' + CH.general, [
     { type: 18, id: 1, component: { type: 8, custom_id: 'channel', values: [CH.news2] } },
     { type: 18, id: 2, component: { type: 4, custom_id: 'title', value: 'Tournament on Friday' } },
-    { type: 18, id: 3, component: { type: 4, custom_id: 'text', value: 'Join us @everyone, ask @Moderator in #general.\nhttps://aibrofist.online/race' } },
+    { type: 18, id: 3, component: { type: 4, custom_id: 'text', value: 'Join us @everyone, ask @Moderator in #general.\nhttps://brofist.online/race' } },
     { type: 18, id: 4, component: { type: 19, custom_id: 'images', values: ['att1', 'att2', 'att3', 'att4'] } },
-    { type: 18, id: 5, component: { type: 4, custom_id: 'link', value: 'aibrofist.online/race' } }
+    { type: 18, id: 5, component: { type: 4, custom_id: 'link', value: 'brofist.online/race' } }
   ], { attachments: {
     att1: { id: 'att1', filename: 'one.png', content_type: 'image/png', size: 7, url: 'http://127.0.0.1:' + port + '/cdn/pic.png' },
     att2: { id: 'att2', filename: 'two.png', content_type: 'image/png', size: 7, url: 'http://127.0.0.1:' + port + '/cdn/pic.png' },
@@ -761,12 +761,12 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
      payload.components[0].type === 17 && payload.components[0].accent_color > 0 && !payload.embeds && !payload.content);
   ok('в рамке: заголовок крупно, текст, картинки сеткой', texts[0] === '## Tournament on Friday' && /^Join us/.test(texts[1]) &&
      gallery.slice(0, 3).join() === 'attachment://image1.png,attachment://image2.png,attachment://image3.jpg', gallery);
-  ok('внизу — линия и мелкая подпись с датой', partsOf(payload, 14).length === 1 && /^-# AIBROFIST .*<t:\d+:D>$/.test(texts[texts.length - 1]));
+  ok('внизу — линия и мелкая подпись с датой', partsOf(payload, 14).length === 1 && /^-# Brofist.online .*<t:\d+:D>$/.test(texts[texts.length - 1]));
   ok('@Роль и #канал в тексте стали упоминанием и ссылкой', /<@&200>/.test(texts[1]) && /<#300>/.test(texts[1]));
   ok('@everyone и роль пингуют прямо из карточки', /@everyone/.test(texts[1]) &&
      payload.allowed_mentions.parse.indexOf('everyone') !== -1 && payload.allowed_mentions.parse.indexOf('roles') !== -1);
   const btn = (partsOf(payload, 1)[0] || { components: [] }).components[0];
-  ok('кнопка-ссылка внизу карточки', btn && btn.style === 5 && btn.url === 'https://aibrofist.online/race' && btn.label === 'aibrofist.online' &&
+  ok('кнопка-ссылка внизу карточки', btn && btn.style === 5 && btn.url === 'https://brofist.online/race' && btn.label === 'brofist.online' &&
      parts(payload).slice(-1)[0].type === 1);
   const replyCall = find(c, 'PATCH', new RegExp('tk' + sid + '/messages/@original$'))[0], reply = plainOf(replyCall);
   const postBtn = rowsOf(bodyOf(replyCall))[0].components[0];
@@ -793,12 +793,12 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
     { type: 1, components: [{ type: 4, custom_id: 'channel', value: '#news' }] },
     { type: 1, components: [{ type: 4, custom_id: 'title', value: '' }] },
     { type: 1, components: [{ type: 4, custom_id: 'text', value: 'Short note' }] },
-    { type: 1, components: [{ type: 4, custom_id: 'images', value: 'https://aibrofist.online/a.png' }] },
+    { type: 1, components: [{ type: 4, custom_id: 'images', value: 'https://brofist.online/a.png' }] },
     { type: 1, components: [{ type: 4, custom_id: 'link', value: '' }] }]);
   await waitFor(() => find(since(t), 'PATCH', new RegExp('tk' + sid2 + '/messages/@original$')).length);
   const post2 = find(since(t), 'POST', /^\/channels\/306\/messages$/)[0];
   ok('пост из простого окна: канал по имени, картинка по ссылке, без кнопки', post2 && post2.body.flags === 32768 &&
-     partsOf(post2.body, 10)[0].content === 'Short note' && partsOf(post2.body, 12)[0].items[0].media.url === 'https://aibrofist.online/a.png' &&
+     partsOf(post2.body, 10)[0].content === 'Short note' && partsOf(post2.body, 12)[0].items[0].media.url === 'https://brofist.online/a.png' &&
      partsOf(post2.body, 1).length === 0);
 
   console.log('\nостальные команды:');
@@ -953,7 +953,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   ok('и быстро: ' + (sv ? sv.t - t : '?') + ' мс', sv && sv.t - t < 1500);
   ok('кнопки в один ряд: «Refresh» и ссылка «Play now» — выбора языка нет; все серые (чёрных и синих в Discord нет)', svl.length === 1 &&
      svl[0] === 'Refresh=sv:r:en | Play now' && allGrey(sv.body) && svBtns[1].style === 5 &&
-     /^https:\/\/aibrofist\.online/.test(svBtns[1].url) && sv.body.data.components[0].type === 17, svl.join(' || '));
+     /^https:\/\/brofist\.online/.test(svBtns[1].url) && sv.body.data.components[0].type === 17, svl.join(' || '));
   ok('в ответе /servers никого не пингует', sv && sv.body.data.allowed_mentions.parse.length === 0);
   t = Date.now();
   ix('sv2', 3, { custom_id: 'sv:r:en', component_type: 2 }, 'U5');
@@ -1010,7 +1010,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
      acl[0] === 'Profile(off)=ac-page | Maps=ac:m:all:en:qwied | Friends=ac:f:all:en:qwied' &&
      acl[1] === 'Today=ac:p:day:en:qwied | This week=ac:p:week:en:qwied | All time(off)=ac-per' &&
      acl[2] === 'Refresh=ac:p:all:en:qwied | Open profile' && allGrey(ac.body) &&
-     /^https:\/\/aibrofist\.online\/users\?name=qwied$/.test(buttonsOf(ac.body)[7].url), acl.join(' || '));
+     /^https:\/\/brofist\.online\/users\?name=qwied$/.test(buttonsOf(ac.body)[7].url), acl.join(' || '));
   const ids = buttonsOf(ac && ac.body).map(c => c.custom_id).filter(Boolean);
   ok('у всех кнопок разные id (иначе Discord не примет сообщение)', ids.length === 7 && new Set(ids).size === ids.length, ids.join());
   t = Date.now();
@@ -1080,7 +1080,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
     await waitFor(() => cb(since(t), id).length, 5000);
     return cb(since(t), id)[0];
   };
-  const botMsg = (id, o) => Object.assign({ id, author: { id: BOT, bot: true, username: 'AIBROFIST' }, channel_id: CH.general, flags: 0, components: [], embeds: [] }, o);
+  const botMsg = (id, o) => Object.assign({ id, author: { id: BOT, bot: true, username: 'Brofist.online' }, channel_id: CH.general, flags: 0, components: [], embeds: [] }, o);
   // все языки Discord (32 locale: en-US и en-GB — один английский, es-ES и es-419 — один испанский) -> язык ответа; таблица написана вручную, не из кода бота
   const DISCORD_LOCALES = { id: 'id', da: 'da', de: 'de', 'en-GB': 'en', 'en-US': 'en', 'es-ES': 'es', 'es-419': 'es', fr: 'fr', hr: 'hr', it: 'it', lt: 'lt', hu: 'hu', nl: 'nl',
     no: 'no', pl: 'pl', 'pt-BR': 'pt', ro: 'ro', fi: 'fi', 'sv-SE': 'sv', vi: 'vi', tr: 'tr', cs: 'cs', el: 'el', bg: 'bg', ru: 'ru', uk: 'uk', hi: 'hi', th: 'th', 'zh-CN': 'zh',
@@ -1124,11 +1124,11 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   // «Translate» на посте с правилами — правила на языке человека, видны только ему; пост в канале один на всех (английский)
   const rulesPostId = bot._test.state().guilds[G].rules.message;
   const rulesBy = {
-    'es-ES': /^Reglas del servidor AIBROFIST 1 Sin spam SILENCIO 10 MINUTOS Más de 3 mensajes en 2 segundos\. Silencio a la 5\.ª vez\. 2 Sin invitaciones a otros servidores de Discord ADVERTENCIA /,
-    ru: /^Правила сервера AIBROFIST 1 Без спама МЬЮТ 10 МИНУТ /, ko: /^AIBROFIST 서버 규칙 1 도배 금지 채팅 금지 10분 /, 'zh-TW': /^AIBROFIST 伺服器規則 1 禁止洗版 禁言 10分鐘 /,
-    tr: /^AIBROFIST Sunucu Kuralları 1 Spam yok SUSTURMA 10 DAKİKA /, pl: /^Regulamin serwera AIBROFIST 1 Zakaz spamu WYCISZENIE 10 MINUT /,
-    de: /^Serverregeln von AIBROFIST 1 Kein Spam STUMM 10 MINUTEN /,
-    'en-US': /^AIBROFIST Server Rules 1 No spam MUTE 10 MINUTES /, am: /^AIBROFIST Server Rules 1 No spam MUTE 10 MINUTES /, undefined: /^AIBROFIST Server Rules 1 No spam MUTE 10 MINUTES /
+    'es-ES': /^Reglas del servidor Brofist.online 1 Sin spam SILENCIO 10 MINUTOS Más de 3 mensajes en 2 segundos\. Silencio a la 5\.ª vez\. 2 Sin invitaciones a otros servidores de Discord ADVERTENCIA /,
+    ru: /^Правила сервера Brofist.online 1 Без спама МЬЮТ 10 МИНУТ /, ko: /^Brofist.online 서버 규칙 1 도배 금지 채팅 금지 10분 /, 'zh-TW': /^Brofist.online 伺服器規則 1 禁止洗版 禁言 10分鐘 /,
+    tr: /^Brofist.online Sunucu Kuralları 1 Spam yok SUSTURMA 10 DAKİKA /, pl: /^Regulamin serwera Brofist.online 1 Zakaz spamu WYCISZENIE 10 MINUT /,
+    de: /^Serverregeln von Brofist.online 1 Kein Spam STUMM 10 MINUTEN /,
+    'en-US': /^Brofist.online Server Rules 1 No spam MUTE 10 MINUTES /, am: /^Brofist.online Server Rules 1 No spam MUTE 10 MINUTES /, undefined: /^Brofist.online Server Rules 1 No spam MUTE 10 MINUTES /
   };
   const badRules = [];
   for (const [loc, re] of Object.entries(rulesBy)) {
@@ -1187,7 +1187,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const viewAuto = await lgc('lgn5', undefined, 'U82', 'ru');
   ok('без выбора — «Автоматически» и язык его Discord', viewAuto && /^Язык Автоматически Бот следует языку вашего Discord: Русский\. Чтобы сменить, введите страну или язык после \/language\. Чтобы прочитать старое сообщение бота на своём языке: нажмите на него правой кнопкой \(на телефоне — зажмите\), затем «Приложения» и «Перевести»\.$/.test(plainOf(viewAuto)), viewAuto && plainOf(viewAuto));
   const rulesSaved = await trx('lgn7', botMsg(rulesPostId), 'U81', 'ru');
-  ok('«Translate» на правилах у него — на немецком (выбор /language важнее языка Discord)', rulesSaved && /^Serverregeln von AIBROFIST 1 Kein Spam STUMM 10 MINUTEN /.test(plainOf(rulesSaved)), rulesSaved && plainOf(rulesSaved).slice(0, 60));
+  ok('«Translate» на правилах у него — на немецком (выбор /language важнее языка Discord)', rulesSaved && /^Serverregeln von Brofist.online 1 Kein Spam STUMM 10 MINUTEN /.test(plainOf(rulesSaved)), rulesSaved && plainOf(rulesSaved).slice(0, 60));
   const jp = await lgc('lgn8', 'Japan', 'U81', 'ru');
   ok('напечатал название вручную («Japan», не из подсказки) — нашлось, японский; прежний выбор заменён', jp && /^言語 日本語 · Япония ボットはすべてのコマンドにこの言語で返信します。 ボットの古いメッセージを自分の言語で読むには：メッセージを右クリック（スマホでは長押し）して、「アプリ」から「翻訳」を選んでください。$/.test(plainOf(jp)) && bot._test.state().langs.U81 === 'JP-ja', jp && plainOf(jp));
   const frb = await lgc('lgn9', 'BE-fr', 'U81', 'ru');
@@ -1259,7 +1259,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   t = Date.now();
   bid = press('U70', 'rules:me', false, 'es-ES');
   await waitFor(() => cb(since(t), bid).length);
-  ok('старая кнопка-глобус под постом правил: личная копия по-испански', cb(since(t), bid)[0].body.type === 4 && /^Reglas del servidor AIBROFIST 1 Sin spam /.test(plainOf(cb(since(t), bid)[0])) &&
+  ok('старая кнопка-глобус под постом правил: личная копия по-испански', cb(since(t), bid)[0].body.type === 4 && /^Reglas del servidor Brofist.online 1 Sin spam /.test(plainOf(cb(since(t), bid)[0])) &&
      buttonsOf(cb(since(t), bid)[0].body).length === 0);
   cards.setSource(null);
 
@@ -1330,7 +1330,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   await waitFor(() => picAnswer(since(t), bid), 5000);
   const rru = picAnswer(since(t), bid);
   ok('старая кнопка «Русский» на посте прежней версии — текст в том же посте становится русским (правка самого поста), новых кнопок нет',
-     rru && rru.body.type === 7 && rru.data.flags === 32768 && /^Правила сервера AIBROFIST 1 Без спама /.test(rru.alt) &&
+     rru && rru.body.type === 7 && rru.data.flags === 32768 && /^Правила сервера Brofist.online 1 Без спама /.test(rru.alt) &&
      buttonsOf(rru.data).length === 0 && !(rru.data.flags & 64) &&
      Array.isArray(rru.data.attachments) && rru.data.attachments.length === 0, rru && rru.alt.slice(0, 60));
   ok('русский текст — тот же набор из 7 правил и про копящиеся предупреждения', /7 Без чужих IP-адресов/.test(rru.alt) &&
@@ -1354,12 +1354,12 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   await waitFor(() => picAnswer(since(t), bid), 5000);
   const rlt = picAnswer(since(t), bid);
   ok('кнопки поста прежней версии (с темой) не ломаются: русский текст новым сообщением, видным только нажавшему; кнопок темы нет', rlt && rlt.body.type === 4 &&
-     rlt.data.flags === (32768 | 64) && /^Правила сервера AIBROFIST 1 Без спама /.test(rlt.alt) && !/Тёмная|Светлая|Dark|Light/.test(JSON.stringify(rlt.body)));
+     rlt.data.flags === (32768 | 64) && /^Правила сервера Brofist.online 1 Без спама /.test(rlt.alt) && !/Тёмная|Светлая|Dark|Light/.test(JSON.stringify(rlt.body)));
   t = Date.now();
   dispatch('INTERACTION_CREATE', { id: 'dm1', token: 'tkdm1', type: 3, channel_id: 'dmOWNER', user: { id: OWNER },
     data: { custom_id: 'rules:ru', component_type: 2 } });
   await waitFor(() => picAnswer(since(t), 'dm1'), 5000);
-  ok('и в личке (превью правил) старая кнопка «Русский» тоже работает', /^Правила сервера AIBROFIST /.test(picAnswer(since(t), 'dm1').alt));
+  ok('и в личке (превью правил) старая кнопка «Русский» тоже работает', /^Правила сервера Brofist.online /.test(picAnswer(since(t), 'dm1').alt));
   t = Date.now();
   const bw = say('U20', 'I really love bananas');
   await waitFor(() => find(since(t), 'DELETE', new RegExp('/messages/' + bw.id + '$')).length);
@@ -1383,7 +1383,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
     const mDe = await trx('lgc1', botMsg(rr.message), 'Ulgc1', 'de'), mRu = await trx('lgc2', botMsg(rr.message), 'Ulgc2', 'ru'), mJa = await trx('lgc3', botMsg(rr.message), 'Ulgc3', 'ja');
     rr.en = keep.en; rr.ru = keep.ru;
     ok('«Translate» на правилах со своим текстом владельца: немецкий и японский — английский текст, русский — русский; переводить чужой текст бот не берётся; кнопок нет',
-       /^Server Rules my own rules /.test(plainOf(mDe)) && /^Server Rules my own rules /.test(plainOf(mJa)) && /^Правила сервера AIBROFIST мои правила /.test(plainOf(mRu)) &&
+       /^Server Rules my own rules /.test(plainOf(mDe)) && /^Server Rules my own rules /.test(plainOf(mJa)) && /^Правила сервера Brofist.online мои правила /.test(plainOf(mRu)) &&
        [mDe, mRu, mJa].every(m => buttonsOf(m.body).length === 0 && m.body.data.flags === (32768 | 64)), [mDe, mRu, mJa].map(m => plainOf(m).slice(0, 40)).join(' | '));
   }
 
@@ -1512,19 +1512,19 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const tr3 = await trx('trn3', botMsg(rulesId), 'U91', 'es-ES');
   ok('пост с правилами — правила на языке спросившего (испанский), как /rules; видно только ему', tr3 && tr3.body.data.flags === (32768 | 64) && / 1 Sin spam SILENCIO 10 MINUTOS Más de 3 mensajes en 2 segundos\./.test(plainOf(tr3)) && !/ 1 No spam /.test(plainOf(tr3)), tr3 && plainOf(tr3).slice(0, 90));
   const aboutImg = 'https://cdn.discordapp.com/attachments/1/2/menu.png?ex=1&is=2&hm=3';
-  const aboutMsg = botMsg('5003', { flags: 32768, components: [{ type: 17, accent_color: 0x1f2937, components: [{ type: 10, content: '## AIBROFIST' }, { type: 10, content: V.aboutText('en') },
+  const aboutMsg = botMsg('5003', { flags: 32768, components: [{ type: 17, accent_color: 0x1f2937, components: [{ type: 10, content: '## Brofist.online' }, { type: 10, content: V.aboutText('en') },
     { type: 12, items: [{ media: { url: aboutImg } }] }, { type: 14, divider: true, spacing: 1 },
-    { type: 1, components: [{ type: 2, style: 5, label: 'Play now', url: 'https://aibrofist.online' }] }] }] });
+    { type: 1, components: [{ type: 2, style: 5, label: 'Play now', url: 'https://brofist.online' }] }] }] });
   const tr4 = await trx('trn4', aboutMsg, 'U91', 'ja');
   const tr4g = JSON.stringify(tr4 && tr4.body);
   const tr4b = tr4 ? JSON.stringify(buttonsOf(tr4.body).map(b => [b.label, b.url])) : '';
-  ok('пост #about — тот же текст на японском, картинка и ссылка те же, кнопка по-японски; видно только спросившему', tr4 && tr4.body.data.flags === (32768 | 64) && /^AIBROFIST 無料のマルチプレイヤー対応ブラウザゲームです。/.test(plainOf(tr4)) &&
-     plainOf(tr4).indexOf('かくれんぼとレースのモード') > 0 && tr4g.indexOf(aboutImg) > 0 && tr4b === '[["プレイ","https://aibrofist.online"]]' && allGrey(tr4.body),
+  ok('пост #about — тот же текст на японском, картинка и ссылка те же, кнопка по-японски; видно только спросившему', tr4 && tr4.body.data.flags === (32768 | 64) && /^Brofist.online 無料のマルチプレイヤー対応ブラウザゲームです。/.test(plainOf(tr4)) &&
+     plainOf(tr4).indexOf('かくれんぼとレースのモード') > 0 && tr4g.indexOf(aboutImg) > 0 && tr4b === '[["プレイ","https://brofist.online"]]' && allGrey(tr4.body),
      tr4 && plainOf(tr4).slice(0, 80) + ' / ' + tr4b);
   const tr4r = await trx('trn4r', aboutMsg, 'U91', 'ru'), tr4e = await trx('trn4e', aboutMsg, 'U91', 'en-US');
-  ok('и по-русски, и по-английски (то же, что в посте)', /^AIBROFIST Бесплатная многопользовательская браузерная игра\./.test(plainOf(tr4r)) && /^AIBROFIST A free multiplayer browser game\. /.test(plainOf(tr4e)),
+  ok('и по-русски, и по-английски (то же, что в посте)', /^Brofist.online Бесплатная многопользовательская браузерная игра\./.test(plainOf(tr4r)) && /^Brofist.online A free multiplayer browser game\. /.test(plainOf(tr4e)),
      plainOf(tr4r).slice(0, 50) + ' / ' + plainOf(tr4e).slice(0, 50));
-  const aboutBad = botMsg('5004', { flags: 32768, components: [{ type: 17, components: [{ type: 10, content: '## AIBROFIST' }, { type: 10, content: 'Something else' }] }] });
+  const aboutBad = botMsg('5004', { flags: 32768, components: [{ type: 17, components: [{ type: 10, content: '## Brofist.online' }, { type: 10, content: 'Something else' }] }] });
   const tr5 = await trx('trn5', aboutBad, 'U91', 'de');
   ok('любое другое сообщение бота, которое не узнать, — «не могу перевести» на языке спросившего', tr5 && plainOf(tr5) === deS.trNone, tr5 && plainOf(tr5));
   const postRec = bot._test.state().posts[aliceCards[1].resId];
@@ -1791,7 +1791,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   const e = sent[0] && sent[0].body, et = partsOf(e, 10).map(x => x.content);
   const ebtn = (partsOf(e, 1)[0] || { components: [] }).components[0];
   ok('карточка в рамке: заголовок, список, картинка, дата и кнопка на Logs', e && e.flags === 32768 && et[0] === '## New maps' &&
-     /^- Two/.test(et[1]) && /\/logimg\/a\.png$/.test(partsOf(e, 12)[0].items[0].media.url) && /^-# AIBROFIST .*<t:\d+:f>$/.test(et[2]) &&
+     /^- Two/.test(et[1]) && /\/logimg\/a\.png$/.test(partsOf(e, 12)[0].items[0].media.url) && /^-# Brofist.online .*<t:\d+:f>$/.test(et[2]) &&
      ebtn && ebtn.style === 5 && /\/logs$/.test(ebtn.url) && e.allowed_mentions.parse.length === 0);
   t = Date.now();
   hook('edit', { id: 77, title: 'New maps!', text: 'fixed', date: Date.now() });
@@ -1905,8 +1905,8 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   sf.strikes = { [G + ':U1']: [{ t: Date.now(), p: 2, r: 1, k: 'slur', by: 'auto' }], [G + ':U2']: [{ t: Date.now(), p: 1, r: 2, k: 'caps', by: 'auto' }] };
   Object.assign(sf.guilds[G].automod, { mentions: '123', spam: '456' });
   fs.writeFileSync(process.env.DISCORD_BOT_STATE, JSON.stringify(sf));
-  amRules = [{ id: '123', name: 'AIBROFIST: mention spam', trigger_type: 5 }, { id: '456', name: 'My own spam rule', trigger_type: 3 },
-             { id: sf.guilds[G].automod.words, name: 'AIBROFIST: slurs and sexual content', trigger_type: 4 }];
+  amRules = [{ id: '123', name: 'Brofist.online: mention spam', trigger_type: 5 }, { id: '456', name: 'My own spam rule', trigger_type: 3 },
+             { id: sf.guilds[G].automod.words, name: 'Brofist.online: slurs and sexual content', trigger_type: 4 }];
   // пока бот был выключен (выкладка), в чат пришло: 2 минуты назад — мошенник; 30 минут назад — тоже, но это уже давно
   const down1 = lost('R1', 'free nitro https://dlscord.gift/while-off', 120000);
   const down2 = lost('R2', 'free nitro https://dlscord.gift/long-ago', 30 * 60000);
@@ -1967,7 +1967,7 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   ok('после выкладки нового оформления бот один раз правит пост правил на месте: нового поста нет, прежняя картинка убрана из поста, вместо неё текст, кнопок нет',
      upg.length === 1 && find(since(t), 'POST', /^\/channels\/301\/messages$/).length === 0 && bodyOf(upg[0]).flags === 32768 && !multipartOf(upg[0]) &&
      Array.isArray(bodyOf(upg[0]).attachments) && bodyOf(upg[0]).attachments.length === 0 && rowsOf(bodyOf(upg[0])).length === 0 &&
-     /^AIBROFIST Server Rules 1 No spam /.test(plainOf(upg[0])) && bot._test.state().fixes.rulesCard === 7 &&
+     /^Brofist.online Server Rules 1 No spam /.test(plainOf(upg[0])) && bot._test.state().fixes.rulesCard === 7 &&
      buttonsOf(bodyOf(upg[0])).length === 0,
      upg.length + ' ' + (upg[0] ? JSON.stringify(Object.keys(bodyOf(upg[0]))) + ' ' + plainOf(upg[0]).slice(0, 60) + ' rows ' + rowsOf(bodyOf(upg[0])).length : '') + ' card=' + bot._test.state().fixes.rulesCard);
 
@@ -1982,9 +1982,9 @@ const find = (list, method, re) => list.filter(c => c.method === method && re.te
   sf3.guilds[G].about.ver = 0;
   fs.writeFileSync(process.env.DISCORD_BOT_STATE, JSON.stringify(sf3));
   // в канале #about лежат: прежний пост бота (его надо убрать), пост другого бота и сообщение человека (их трогать нельзя)
-  const aboutOld = { id: '7001', author: { id: BOT }, components: [{ type: 17, components: [{ type: 10, content: '## AIBROFIST' }, { type: 10, content: 'old text' }] }] };
-  chatLog.set(CH.about, [aboutOld, { id: '7002', author: { id: 'OTHERBOT' }, components: [{ type: 17, components: [{ type: 10, content: '## AIBROFIST' }] }] },
-                         { id: '7003', author: { id: 'U5' }, content: '## AIBROFIST' }, { id: '7004', author: { id: BOT }, content: 'a plain bot message' }]);
+  const aboutOld = { id: '7001', author: { id: BOT }, components: [{ type: 17, components: [{ type: 10, content: '## Brofist.online' }, { type: 10, content: 'old text' }] }] };
+  chatLog.set(CH.about, [aboutOld, { id: '7002', author: { id: 'OTHERBOT' }, components: [{ type: 17, components: [{ type: 10, content: '## Brofist.online' }] }] },
+                         { id: '7003', author: { id: 'U5' }, content: '## Brofist.online' }, { id: '7004', author: { id: BOT }, content: 'a plain bot message' }]);
   t = Date.now();
   bot._test.reload();
   bot.start();

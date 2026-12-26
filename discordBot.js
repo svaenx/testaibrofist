@@ -448,7 +448,7 @@ const CDN = /^(?:cdn\.discordapp\.com|media\.discordapp\.net)$/;
 const TEST_CDN = String(process.env.DISCORD_TEST_CDN || '');      // только тесты: свой сервер вместо CDN
 /* Посредник в Cloudflare (cloudflare/discord-relay.mjs): хостинг не достаёт
    до файлов Discord и до живого подключения — через него достаёт. Задаётся
-   на хостинге: DISCORD_RELAY_URL (https://relay.aibrofist.online) и
+   на хостинге: DISCORD_RELAY_URL (https://relay.brofist.online) и
    DISCORD_RELAY_KEY (тот же секрет, что RELAY_KEY у посредника). */
 const RELAY = { url: String(process.env.DISCORD_RELAY_URL || '').trim().replace(/\/+$/, ''),
                 key: String(process.env.DISCORD_RELAY_KEY || '').trim() };
@@ -698,7 +698,7 @@ async function onMemberAdd(d) {
    из них — не возвращаем: значит, оно серверу не нужно. */
 const BLOCK = { type: 1, metadata: { custom_message: 'This message breaks the server rules. Please read #rules.' } };
 const NATIVE = [
-  { key: 'words', trigger: 4, body: { name: 'AIBROFIST: slurs and sexual content', event_type: 1, trigger_type: 4,
+  { key: 'words', trigger: 4, body: { name: 'Brofist.online: slurs and sexual content', event_type: 1, trigger_type: 4,
     trigger_metadata: { presets: [2, 3] }, actions: [BLOCK], enabled: true } }
 ];
 // правила прежних версий бота (спам упоминаниями, «подозрение на спам»): таких правил на сервере больше нет — убираем
@@ -715,8 +715,8 @@ async function ensureNativeAutomod(g) {
   }
   if (!ok(list) || !Array.isArray(list.body)) return;
   for (const k of stale) {
-    // только свои правила (имя начинается с «AIBROFIST:»): чужое администратор сервера мог сделать сам
-    const mine = list.body.find(r => r.id === st.automod[k] && /^AIBROFIST:/.test(r.name || ''));
+    // только свои правила (имя начинается с «Brofist.online:»): чужое администратор сервера мог сделать сам
+    const mine = list.body.find(r => r.id === st.automod[k] && /^Brofist\.online:/.test(r.name || ''));
     if (mine) {
       const r = await api('DELETE', '/guilds/' + g.id + '/auto-moderation/rules/' + mine.id, null, { reason: 'Not part of the server rules any more' });
       if (!ok(r) && r.status !== 404) { log('AutoMod rule "' + k + '" not removed:', r.status); continue; }
@@ -727,7 +727,7 @@ async function ensureNativeAutomod(g) {
     if (st.automod[n.key]) continue;
     // таких правил у сервера может быть только по одному — есть своё, не трогаем
     if (list.body.some(r => r.trigger_type === n.trigger)) { st.automod[n.key] = 'existing'; continue; }
-    const r = await api('POST', '/guilds/' + g.id + '/auto-moderation/rules', n.body, { reason: 'AIBROFIST automod setup' });
+    const r = await api('POST', '/guilds/' + g.id + '/auto-moderation/rules', n.body, { reason: 'Brofist.online automod setup' });
     if (ok(r) && r.body) st.automod[n.key] = r.body.id;
     else log('AutoMod rule "' + n.key + '" not created:', r.status, JSON.stringify(r.body).slice(0, 160));
   }
@@ -1389,7 +1389,7 @@ function newsModal(g, p) {
           { type: 4, custom_id: 'text', style: 2, required: false, max_length: 4000 }),
     field('Images', 'Up to 4', { type: 19, custom_id: 'images', min_values: 0, max_values: 4, required: false }),
     field('Link button', 'Optional: a button under the post', { type: 4, custom_id: 'link', style: 1, required: false,
-                                                               max_length: 512, placeholder: 'https://aibrofist.online' })
+                                                               max_length: 512, placeholder: 'https://brofist.online' })
   ] };
 }
 function newsModalClassic(g, p) {
@@ -1399,7 +1399,7 @@ function newsModalClassic(g, p) {
     row('title', 'Title', 1, { max_length: 256 }),
     row('text', 'Text', 2, { max_length: 4000 }),
     row('images', 'Image links (one per line, up to 4)', 2, { max_length: 2000 }),
-    row('link', 'Link button', 1, { max_length: 512, placeholder: 'https://aibrofist.online' })
+    row('link', 'Link button', 1, { max_length: 512, placeholder: 'https://brofist.online' })
   ] };
 }
 function updatesModal(g) {
@@ -1518,9 +1518,9 @@ const ruCount = (n, one, few, many) => { const a = n % 100, b = n % 10; return n
    текст в этом же окне на русский (и обратно, кнопка «English»), — свои
    запрещённые слова. Сразу вписаны стандартные правила с наказаниями — бот
    следит именно за ними. */
-const RULES_TITLE = 'AIBROFIST Server Rules';
-const RULES_TITLE_RU = 'Правила сервера AIBROFIST';
-// канал #rules сервера AIBROFIST (DISCORD_RULES_CHANNEL_ID на хостинге его заменяет)
+const RULES_TITLE = 'Brofist.online Server Rules';
+const RULES_TITLE_RU = 'Правила сервера Brofist.online';
+// канал #rules сервера Brofist.online (DISCORD_RULES_CHANNEL_ID на хостинге его заменяет)
 const RULES_CHANNEL = String(process.env.DISCORD_RULES_CHANNEL_ID || '1543921319563886643').trim();
 function rulesNow(g) {
   const st = gstate(g.id), r = st.rules || {};
@@ -1557,7 +1557,7 @@ function rulesModalClassic(g, p) {
 const rulesPost = (title, text, o) => {
   o = o || {};
   return frame({ color: R.COLORS.neutral, title, text,
-    footer: 'AIBROFIST  ·  Updated <t:' + Math.floor((o.at || Date.now()) / 1000) + ':D>',
+    footer: 'Brofist.online  ·  Updated <t:' + Math.floor((o.at || Date.now()) / 1000) + ':D>',
     button: o.lang === 'en' ? { label: 'Русский', id: 'rules:ru' } : o.lang === 'ru' ? { label: 'English', id: 'rules:en' } : null });
 };
 
@@ -1697,7 +1697,7 @@ async function postAbout(g) {
   const list = await api('GET', '/channels/' + c.id + '/messages?limit=30');
   if (ok(list) && Array.isArray(list.body)) {
     for (const m of list.body) {
-      if (m.id === r.body.id || !me || !m.author || m.author.id !== me.id || partsOf(m).texts[0] !== '## AIBROFIST') continue;
+      if (m.id === r.body.id || !me || !m.author || m.author.id !== me.id || partsOf(m).texts[0] !== '## Brofist.online') continue;
       api('DELETE', '/channels/' + c.id + '/messages/' + m.id).catch(() => {});
     }
   }
@@ -1757,7 +1757,7 @@ async function onNewsSubmit(i, g) {
   let host = '';
   if (link) {
     try { host = new URL(link).hostname.replace(/^www\./, ''); }
-    catch (e) { return finish(i, card('The link button needs a web address, like https://aibrofist.online.')); }
+    catch (e) { return finish(i, card('The link button needs a web address, like https://brofist.online.')); }
   }
 
   // картинки: загруженные в окне — переносим в пост (их ссылки временные),
@@ -1800,7 +1800,7 @@ async function onNewsSubmit(i, g) {
   // карточка в рамке; упоминания в ней срабатывают (@everyone, @Роль)
   const msg = frame({
     color: R.COLORS.neutral, title, text: linkify(g, text), images,
-    footer: 'AIBROFIST  ·  <t:' + Math.floor(Date.now() / 1000) + ':D>',
+    footer: 'Brofist.online  ·  <t:' + Math.floor(Date.now() / 1000) + ':D>',
     button: link ? { label: host, url: link } : null,
     mentions: { parse: ['everyone', 'roles'] }
   });
@@ -1947,7 +1947,7 @@ function onAccount(i) {
   const d = nick && cards.profileData(nick);
   if (d) return answerCommand(i, () => accountMessage(d, userLang(i), 'p', 'all'), 'account');
   const like = nick ? cards.searchNames(nick, 5) : [];
-  return reply(i, { content: 'No player named **' + md(nick || '?') + '** on aibrofist.online.' +
+  return reply(i, { content: 'No player named **' + md(nick || '?') + '** on brofist.online.' +
                              (like.length ? ' Maybe: ' + like.map(n => '**' + md(n) + '**').join(', ') + '?' : '') });
 }
 /* /language: человек вводит страну или язык (Discord сам подсказывает варианты из discordWorld.js), бот запоминает
@@ -2042,8 +2042,8 @@ function translateMessage(m, g, lang) {
   const rec = state.posts[m.id];
   if (rec && rec.k === 'action') return cardMessage({ k: rec.k, d: rec.d, g: rec.g }, lang, true);
   const p = partsOf(m);
-  if (p.texts[0] === '## AIBROFIST' && (p.texts[1] === V.aboutText('en') || (g && gstate(g.id).about && gstate(g.id).about.message === m.id))) {
-    const url = /^https:\/\/[^\s"]+$/.test(p.link) ? p.link : 'https://aibrofist.online';
+  if (p.texts[0] === '## Brofist.online' && (p.texts[1] === V.aboutText('en') || (g && gstate(g.id).about && gstate(g.id).about.message === m.id))) {
+    const url = /^https:\/\/[^\s"]+$/.test(p.link) ? p.link : 'https://brofist.online';
     return V.message(V.view('about', { imageUrl: /^https:\/\/[^\s"]+$/.test(p.image) ? p.image : '' }, lang), [V.row(V.linkButton(V.say(lang, 'playNow'), url))], { ephemeral: true });
   }
   const log = parseLogEntry(m);
@@ -2067,7 +2067,7 @@ async function onTranslate(i) {
     log('Discord did not take the translated message:', JSON.stringify(r.body).slice(0, 200));
     const p = partsOf(m);
     try {
-      const plain = p.texts[0] === '## AIBROFIST' ? V.message(V.view('about', {}, lang), [V.row(V.linkButton(V.say(lang, 'playNow'), 'https://aibrofist.online'))], { ephemeral: true }) : null;
+      const plain = p.texts[0] === '## Brofist.online' ? V.message(V.view('about', {}, lang), [V.row(V.linkButton(V.say(lang, 'playNow'), 'https://brofist.online'))], { ephemeral: true }) : null;
       return respond(i, { type: 4, data: plain || note('trNone') });
     } catch (e) { return respond(i, { type: 4, data: note('trNone') }); }
   }
@@ -2089,7 +2089,7 @@ function onCardButton(i, cid) {
   const old = !m && /^ac:(?:dark|light):(-?\d+):(?:(day|week|all):)?(?:(en|ru):)?([^:]+)$/.exec(cid);
   if (!m && !old) return respond(i, { type: 6 });
   const d = cards.profileData(m ? m[4] : old[4]);
-  if (!d) return reply(i, { content: 'This player is no longer on aibrofist.online.' });
+  if (!d) return reply(i, { content: 'This player is no longer on brofist.online.' });
   return langAnswer(i, (m ? m[3] : old[3]) || 'en', lang => m ? accountMessage(d, lang, m[1], m[2]) : accountMessage(d, lang, Number(old[1]) === 1 ? 'm' : 'p', old[2]));
 }
 
@@ -2103,15 +2103,15 @@ function translateNames() {
   return out;
 }
 const GLOBAL_COMMANDS = [
-  { name: 'servers', type: 1, description: 'AIBROFIST game rooms and players online right now',
+  { name: 'servers', type: 1, description: 'Brofist.online game rooms and players online right now',
     contexts: [0, 1], integration_types: [0] },
   { name: 'language', type: 1, description: 'Choose the language the bot answers in: any country or language in the world',
     contexts: [0, 1], integration_types: [0],
     options: [{ type: 3, name: 'country', description: 'Type a country or a language, or pick Automatic', required: false, autocomplete: true, max_length: 60 }] },
   { name: 'Translate', type: 3, contexts: [0, 1], integration_types: [0], name_localizations: translateNames() },
-  { name: 'account', type: 1, description: 'Show an AIBROFIST player profile',
+  { name: 'account', type: 1, description: 'Show an Brofist.online player profile',
     contexts: [0, 1], integration_types: [0],
-    options: [{ type: 3, name: 'nick', description: 'Player nickname on aibrofist.online', required: true, autocomplete: true,
+    options: [{ type: 3, name: 'nick', description: 'Player nickname on brofist.online', required: true, autocomplete: true,
                 min_length: 1, max_length: 20 }] }
 ];
 const GLOBAL_VER = 'servers-account-language-translate-2';
@@ -2577,7 +2577,7 @@ function onDispatch(t, d) {
 
 function connect(intents) {
   gw = new Gateway({ token: token(), intents, relay: relayOn() ? RELAY : null,
-    presence: { since: null, afk: false, status: 'online', activities: [{ name: 'aibrofist.online', type: 3 }] } });
+    presence: { since: null, afk: false, status: 'online', activities: [{ name: 'brofist.online', type: 3 }] } });
   gw.on('dispatch', onDispatch);
   // ошибки подключения — в журнал хостинга (каждая разная по одному разу),
   // остальное — только с DISCORD_DEBUG

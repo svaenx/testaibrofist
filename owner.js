@@ -1,10 +1,10 @@
-/* AIBROFIST — инструменты владельца сайта.
+/* Brofist.online — инструменты владельца сайта.
    Всё, что тут есть, видно и работает ТОЛЬКО для аккаунта-владельца:
    сервер повторно проверяет права на каждый запрос, кнопки — лишь удобная обёртка. */
 (function () {
   'use strict';
 
-  var me = { owner: false, name: '', ownerName: 'AIBROFIST' };
+  var me = { owner: false, name: '', ownerName: 'Brofist.online' };
   var inGame = {};          // "автор::карта" -> [режимы]
   // режимов, кроме этих двух, в игре нет
   var MODES = ['hideAndSeek', 'race', 'murder', 'team', 'war', 'party', 'adventure'];
@@ -310,7 +310,7 @@
             '<div class="ow-m" style="text-align:left" id="owPlayerRepList">…</div>')
 
       /* Скины из Skin Editor: галочка — добавить в общий каталог, крестик — нет.
-         Автору о решении уходит личное сообщение от AIBROFIST (см. userSkins.js). */
+         Автору о решении уходит личное сообщение от Brofist.online (см. userSkins.js). */
       + acc('owAccSkins', ICN.brush, T('ownerSkins', 'Скины на проверку'),
             '<div class="ow-m" style="text-align:left" id="owSkinList">…</div>')
 
@@ -564,7 +564,7 @@
         var url = URL.createObjectURL(x.blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = x.name || 'aibrofist-backup.json';
+        a.download = x.name || 'brofist-online-backup.json';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
         m.style.color = '#000000';

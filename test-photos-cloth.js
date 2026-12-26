@@ -61,7 +61,7 @@ ok(/"ladder"/.test(maze), 'Maze: the pit has a ladder out ("Let us out!")');
 ok(/"water"/.test(sea) && /"#92400e"/.test(sea) && /"bg":\s*"#a5f3fc"/.test(sea), 'Sea: cyan sky, teal water, two brown boats');
 ok(/'farmhouse\.json'/.test(maps) && /'candy\.json'/.test(maps) && /'maze\.json'/.test(maps) && /'sea\.json'/.test(maps), 'all four maps are registered as builtin');
 ok(/'farmhouse'/.test(osrv) && /'candy'/.test(osrv) && /'maze'/.test(osrv) && /'sea'/.test(osrv), 'offline server fetches the new maps too');
-ok(/aibrofist towerfall/.test(R('builtinMaps/towerfall.json')) && !/(^|[^a-z0-9])brofist towerfall/.test(R('builtinMaps/towerfall.json')), 'towerfall caption rebranded to aibrofist');
+ok(/brofist towerfall/.test(R('builtinMaps/towerfall.json')) && !/aibrofist towerfall/.test(R('builtinMaps/towerfall.json')), 'towerfall caption rebranded to brofist');
 
 console.log('6. Night digging (photo IMG_3156: "Go away, I\'m digging!" / "it\'s already night"):');
 ok(/'dig', 'night'/.test(arc), 'sandbox has the shovel and the night toggle');

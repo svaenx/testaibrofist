@@ -1,6 +1,6 @@
 {
-  "name": "AIBROFIST",
-  "short_name": "AIBrofist",
+  "name": "Brofist.online",
+  "short_name": "Brofist",
   "description": "Free multiplayer browser game: player-made maps, Hide and Seek and Race.",
   "start_url": "./",
   "scope": "./",

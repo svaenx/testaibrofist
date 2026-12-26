@@ -1,4 +1,4 @@
-// ============ AIBROFIST: посредник бота Discord (Cloudflare Worker) ============
+// ============ Brofist.online: посредник бота Discord (Cloudflare Worker) ============
 // С хостинга сайта не открываются адреса Discord кроме discord.com: файлы
 // (cdn.discordapp.com) и живое подключение (gateway.discord.gg). Этот
 // скрипт живёт в Cloudflare и ходит туда за бота:
@@ -8,7 +8,7 @@
 // Пускает только с ключом (заголовок x-relay-key = секрет RELAY_KEY) и
 // только к адресам Discord — чужим он бесполезен.
 // Ставится вручную: Cloudflare -> Workers -> вставить этот код, секрет
-// RELAY_KEY, свой домен (например relay.aibrofist.online). На хостинге —
+// RELAY_KEY, свой домен (например relay.brofist.online). На хостинге —
 // DISCORD_RELAY_URL и DISCORD_RELAY_KEY (см. discordBot.js).
 const CDN = /^(?:cdn\.discordapp\.com|media\.discordapp\.net)$/;
 const GATEWAY = /^(?:[a-z0-9-]+\.)*discord\.gg$/;

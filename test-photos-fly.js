@@ -28,7 +28,7 @@ ok(/mapCover/.test(gj) && /pointer-events:none/.test(gj), 'the cover never block
 ok(/e\.style\.transition = 'opacity \.5s'; e\.style\.opacity = '1'/.test(gj), 'fade-in matches the photo: alpha 0 to 1 over 500 ms');
 ok(/setTimeout\(function \(\) \{ e\.style\.opacity = '0'; \}, 4000\)/.test(gj), 'the cover holds 4000 ms like the photo spec');
 ok(/showMapCover\(m\.mapName, m\.author\)/.test(gj), 'every loaded map gets its cover with the map name and author');
-ok(/tag\.textContent = 'AIBROFIST'/.test(gj), 'the cover is branded AIBROFIST');
+ok(/tag\.textContent = 'Brofist.online'/.test(gj), 'the cover is branded Brofist.online');
 
 console.log('3. Discipline: no emoji, offline-safe, sound.js untouched:');
 ok(!/[\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2B50}\u{2764}]/u.test(gj.slice(gj.indexOf('function showMapCover'), gj.indexOf('function showMapCover') + 2400)), 'the cover adds no emoji');

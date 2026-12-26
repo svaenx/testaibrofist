@@ -63,11 +63,11 @@ const server = http.createServer((req, res) => {
     calls.push({ method: req.method, path: p, query: u.search, body: json, t: Date.now() });
     const send = (status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(obj === undefined ? '' : JSON.stringify(obj)); };
     let m;
-    if (p === '/users/@me') return send(200, { id: BOT, username: 'AiBrofist', bot: true });
+    if (p === '/users/@me') return send(200, { id: BOT, username: 'Brofist.online', bot: true });
     if (p === '/applications/@me' && req.method === 'GET') return send(200, { id: APP, verify_key: verifyHex, interactions_endpoint_url: null });
     if (p === '/applications/@me' && req.method === 'PATCH') return send(200, { id: APP });
-    if (p === '/users/@me/guilds') return send(200, [{ id: G, name: 'AIBROFIST' }]);
-    if (p === '/guilds/' + G) return send(200, { id: G, name: 'AIBROFIST', owner_id: OWNER, roles });
+    if (p === '/users/@me/guilds') return send(200, [{ id: G, name: 'Brofist.online' }]);
+    if (p === '/guilds/' + G) return send(200, { id: G, name: 'Brofist.online', owner_id: OWNER, roles });
     // как у настоящего Discord: список каналов дают редко (10 раз за ~40 с),
     // дальше — 429 и долгое ожидание
     if (p === '/guilds/' + G + '/channels' && ++listCalls > 2) return send(429, { message: 'You are being rate limited.', retry_after: 30, global: false });
@@ -82,7 +82,7 @@ const server = http.createServer((req, res) => {
       return send(200, (store[m[1]] || []).filter(x => newer(x.id, after)).slice(0, 50).reverse());
     }
     if ((m = /^\/channels\/(\d+)\/messages$/.exec(p)) && req.method === 'POST') {
-      const msg = addMsg(m[1], { id: BOT, username: 'AiBrofist', bot: true }, (json && json.content) || '');
+      const msg = addMsg(m[1], { id: BOT, username: 'Brofist.online', bot: true }, (json && json.content) || '');
       calls[calls.length - 1].resId = msg.id;
       return send(200, { id: msg.id, channel_id: m[1] });
     }

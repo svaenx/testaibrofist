@@ -11,7 +11,7 @@
 // Discord, а правку и удаление такой записи повторяет там же.
 //
 // Боту нужна переменная окружения DISCORD_BOT_TOKEN. Каналы для новостей:
-// #updates сервера AIBROFIST (UPDATES_CHANNEL ниже; DISCORD_UPDATES_CHANNEL_ID
+// #updates сервера Brofist.online (UPDATES_CHANNEL ниже; DISCORD_UPDATES_CHANNEL_ID
 // его заменяет, можно несколько через запятую) и выбранные командой updates
 // в Discord (см. discordBot.js).
 const fs = require('fs');
@@ -36,7 +36,7 @@ const DISCORD_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const FEED_SINCE = Date.parse('2026-10-14');
 const RETRY_MS = 15 * 60 * 1000;     // Discord не ответил — пробуем снова позже
 const COLOR = 0x99A1AE;
-// канал #updates на сервере AIBROFIST — туда новости идут всегда
+// канал #updates на сервере Brofist.online — туда новости идут всегда
 // (DISCORD_UPDATES_CHANNEL_ID на хостинге его заменяет)
 const UPDATES_CHANNEL = '1543927183385428028';
 
@@ -128,7 +128,7 @@ function card(u) {
     title: clean(u.title) || 'Update',
     text: clean(u.text),
     images,
-    footer: 'AIBROFIST  ·  <t:' + Math.floor((u.date || Date.now()) / 1000) + ':f>',
+    footer: 'Brofist.online  ·  <t:' + Math.floor((u.date || Date.now()) / 1000) + ':f>',
     button: { label: 'Open Logs', url: SITE + '/logs' }
   });                                  // mentions не заданы — никаких @everyone из текста новости
 }

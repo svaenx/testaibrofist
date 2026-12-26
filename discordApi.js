@@ -11,7 +11,7 @@ const http = require('http');
 
 const BASE = String(process.env.DISCORD_API_BASE || 'https://discord.com/api/v10').replace(/\/+$/, '');
 const TIMEOUT_MS = 15000;
-const SITE = 'https://' + (String(process.env.PRIMARY_HOST || '').trim() || 'aibrofist.online');
+const SITE = 'https://' + (String(process.env.PRIMARY_HOST || '').trim() || 'brofist.online');
 
 const token = () => String(process.env.DISCORD_BOT_TOKEN || '').trim();
 

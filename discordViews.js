@@ -55,7 +55,7 @@ const S = {
     nothingWritten: 'Nothing written yet', todayWord: 'today', weekWord: 'this week', noMapsYet: 'No maps published yet', noFriendsYet: 'No friends yet',
     published: 'Published {d}', inGameTag: 'in game', likesN: 'likes {a} · dislikes {b}', onlineNowTag: 'online now', minAgo: '{n} min ago', hAgo: '{n} h ago',
     dAgo: '{n} days ago', longAgo: 'long ago', friendsL: 'Friends', mapsL: 'Maps', moreN2: '+ {n} more',
-    gRaceMode: 'Race', gHnsMode: 'Hide and Seek', userWord: 'Player', tipDark: '', rulesTitle: 'AIBROFIST Server Rules',
+    gRaceMode: 'Race', gHnsMode: 'Hide and Seek', userWord: 'Player', tipDark: '', rulesTitle: 'Brofist.online Server Rules',
     langTitle: 'Language', langNow: 'The bot now answers every command in this language.', langAutoName: 'Automatic',
     langAutoText: 'The bot follows your Discord language: {lang}.', langHow: 'To change it, type a country or a language after /language.',
     langNone: 'Nothing found for “{q}”. Type a country or a language.',
@@ -105,7 +105,7 @@ const S = {
     nothingWritten: 'Ничего не написано', todayWord: 'сегодня', weekWord: 'за неделю', noMapsYet: 'Карт пока нет', noFriendsYet: 'Друзей пока нет',
     published: 'Опубликована {d}', inGameTag: 'в игре', likesN: 'нравится {a} · не нравится {b}', onlineNowTag: 'в сети', minAgo: '{n} мин назад', hAgo: '{n} ч назад',
     dAgo: '{n} дн. назад', longAgo: 'давно', friendsL: 'Друзья', mapsL: 'Карты', moreN2: '+ ещё {n}',
-    gRaceMode: 'Гонка', gHnsMode: 'Прятки', userWord: 'Игрок', tipDark: '', rulesTitle: 'Правила сервера AIBROFIST',
+    gRaceMode: 'Гонка', gHnsMode: 'Прятки', userWord: 'Игрок', tipDark: '', rulesTitle: 'Правила сервера Brofist.online',
     langTitle: 'Язык', langNow: 'Теперь бот отвечает на все команды на этом языке.', langAutoName: 'Автоматически',
     langAutoText: 'Бот следует языку вашего Discord: {lang}.', langHow: 'Чтобы сменить, введите страну или язык после /language.',
     langNone: 'По запросу «{q}» ничего не найдено. Введите страну или язык.',
@@ -454,7 +454,7 @@ const aboutText = lang => say(lang, 'aboutIntro') + '\n\n' + [1, 2, 3, 4, 5].map
 /* d: { imageUrl — картинка поста (ссылка на неё в самом сообщении), url — куда ведёт кнопка } */
 function about(d, lang) {
   const gallery = d.imageUrl ? { type: 12, items: [{ media: { url: String(d.imageUrl) } }] } : null;
-  return { color: 0x1f2937, parts: [txt('## AIBROFIST'), txt(aboutText(lang)), gallery, { type: 14, divider: true, spacing: 1 }, d.hint ? txt(small(translateHint())) : null].filter(Boolean) };
+  return { color: 0x1f2937, parts: [txt('## Brofist.online'), txt(aboutText(lang)), gallery, { type: 14, divider: true, spacing: 1 }, d.hint ? txt(small(translateHint())) : null].filter(Boolean) };
 }
 
 /* ---------- /servers: комнаты обоих режимов ---------- */

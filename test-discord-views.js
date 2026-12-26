@@ -83,7 +83,7 @@ const count = m => { let n = 0; const w = x => { if (Array.isArray(x)) x.forEach
   ok('свои правила на 3900 знаков с длинным заголовком — вмещаются в 4000', texts(rl).join('').length <= 4000, texts(rl).join('').length);
   ok('кнопок выбора языка нет вообще: в модуле нет langButtons, а кнопки вкладок выбранная — неактивная, с постоянным id, серые', typeof V.langButtons === 'undefined' &&
      (function () { const b = V.tabs([{ label: 'A', id: 'x:a', on: true }, { label: 'B', id: 'x:b', on: false }], 'x-cur'); return b.length === 2 && b[0].disabled && b[0].custom_id === 'x-cur' && b[1].custom_id === 'x:b' && b.every(x => x.style === 2); })());
-  ok('ссылка — кнопка со ссылкой без id; надпись длиннее 80 знаков обрезается', V.linkButton('x'.repeat(100), 'https://aibrofist.online').label.length === 80 && !('custom_id' in V.linkButton('a', 'https://aibrofist.online')));
+  ok('ссылка — кнопка со ссылкой без id; надпись длиннее 80 знаков обрезается', V.linkButton('x'.repeat(100), 'https://brofist.online').label.length === 80 && !('custom_id' in V.linkButton('a', 'https://brofist.online')));
 
   console.log('\nпереводы (discordLang.js):');
   const holes = [], marks = [];

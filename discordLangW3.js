@@ -26,7 +26,7 @@ const PACKS = {
       nothingWritten: 'Vēl nekas nav uzrakstīts', todayWord: 'šodien', weekWord: 'šonedēļ', noMapsYet: 'Vēl nav publicētu karšu', noFriendsYet: 'Vēl nav draugu',
       published: 'Publicēts {d}', inGameTag: 'spēlē', likesN: 'patīk {a} · nepatīk {b}', onlineNowTag: 'tagad tiešsaistē', minAgo: 'pirms {n} min',
       hAgo: 'pirms {n} h', dAgo: 'pirms {n} dienām', longAgo: 'sen', friendsL: 'Draugi', mapsL: 'Kartes', moreN2: '+ vēl {n}', race: 'Sacīkstes', hns: 'Paslēpes',
-      rulesTitle: 'AIBROFIST servera noteikumi'
+      rulesTitle: 'Brofist.online servera noteikumi'
     },
     rules: ['Bez surogātpasta', 'Bez uzaicinājumiem uz citiem Discord serveriem', 'Bez satura pieaugušajiem', 'Bez naida runas', 'Bez krāpšanas un bīstamām saitēm',
             'Aizliegts pārdot kontus vai monētas par īstu naudu', 'Bez citu cilvēku IP adresēm'],
@@ -63,7 +63,7 @@ const PACKS = {
       nothingWritten: 'Midagi pole veel kirjutatud', todayWord: 'täna', weekWord: 'see nädal', noMapsYet: 'Avaldatud kaarte veel pole', noFriendsYet: 'Sõpru veel pole',
       published: 'Avaldatud {d}', inGameTag: 'mängus', likesN: 'meeldib {a} · ei meeldi {b}', onlineNowTag: 'praegu võrgus', minAgo: '{n} min tagasi',
       hAgo: '{n} h tagasi', dAgo: '{n} päeva tagasi', longAgo: 'ammu', friendsL: 'Sõbrad', mapsL: 'Kaardid', moreN2: '+ veel {n}', race: 'Võidusõit', hns: 'Peitusemäng',
-      rulesTitle: 'AIBROFISTi serveri reeglid'
+      rulesTitle: 'Brofist.onlinei serveri reeglid'
     },
     rules: ['Ei mingit spämmi', 'Ei kutseid teistesse Discordi serveritesse', 'Ei täiskasvanutele mõeldud sisu', 'Ei vihakõnet', 'Ei pettusi ega ohtlikke linke',
             'Kontode või müntide müümine päris raha eest on keelatud', 'Ei teiste inimeste IP-aadresse'],
@@ -100,7 +100,7 @@ const PACKS = {
       nothingWritten: 'Ekkert skrifað enn', todayWord: 'í dag', weekWord: 'þessa viku', noMapsYet: 'Engin kort birt enn', noFriendsYet: 'Engir vinir enn',
       published: 'Birt {d}', inGameTag: 'í leiknum', likesN: 'líkar {a} · mislíkar {b}', onlineNowTag: 'á netinu núna', minAgo: 'fyrir {n} mín.',
       hAgo: 'fyrir {n} klst.', dAgo: 'fyrir {n} dögum', longAgo: 'fyrir löngu', friendsL: 'Vinir', mapsL: 'Kort', moreN2: '+ {n} í viðbót', race: 'Kappakstur', hns: 'Feluleikur',
-      rulesTitle: 'Reglur AIBROFIST-netþjónsins'
+      rulesTitle: 'Reglur Brofist.online-netþjónsins'
     },
     rules: ['Enginn ruslpóstur', 'Engin boð á aðra Discord-netþjóna', 'Ekkert efni fyrir fullorðna', 'Engin hatursorðræða', 'Engin svik eða hættulegir tenglar',
             'Bannað er að selja aðganga eða mynt fyrir raunverulegan pening', 'Engar IP-tölur annarra'],
@@ -137,7 +137,7 @@ const PACKS = {
       nothingWritten: 'Ende nuk është shkruar asgjë', todayWord: 'sot', weekWord: 'këtë javë', noMapsYet: 'Ende nuk ka harta të publikuara', noFriendsYet: 'Ende nuk ka miq',
       published: 'Publikuar më {d}', inGameTag: 'në lojë', likesN: 'pëlqime {a} · mospëlqime {b}', onlineNowTag: 'në linjë tani', minAgo: '{n} min më parë',
       hAgo: '{n} orë më parë', dAgo: '{n} ditë më parë', longAgo: 'shumë kohë më parë', friendsL: 'Miqtë', mapsL: 'Hartat', moreN2: '+ edhe {n}', race: 'Gara', hns: 'Fshehurazi',
-      rulesTitle: 'Rregullat e serverit AIBROFIST'
+      rulesTitle: 'Rregullat e serverit Brofist.online'
     },
     rules: ['Pa spam', 'Pa ftesa për serverë të tjerë Discord', 'Pa përmbajtje për të rritur', 'Pa gjuhë urrejtjeje', 'Pa mashtrime apo lidhje të rrezikshme',
             'E ndaluar shitja e llogarive ose monedhave për para të vërteta', 'Pa adresa IP të të tjerëve'],
@@ -174,7 +174,7 @@ const PACKS = {
       nothingWritten: 'Сè уште ништо не е напишано', todayWord: 'денес', weekWord: 'оваа недела', noMapsYet: 'Сè уште нема објавени мапи', noFriendsYet: 'Сè уште нема пријатели',
       published: 'Објавено {d}', inGameTag: 'во игра', likesN: 'допаѓа ми се {a} · не ми се допаѓа {b}', onlineNowTag: 'сега на интернет', minAgo: 'пред {n} мин',
       hAgo: 'пред {n} ч', dAgo: 'пред {n} дена', longAgo: 'одамна', friendsL: 'Пријатели', mapsL: 'Мапи', moreN2: '+ уште {n}', race: 'Трка', hns: 'Жмурки',
-      rulesTitle: 'Правила на серверот AIBROFIST'
+      rulesTitle: 'Правила на серверот Brofist.online'
     },
     rules: ['Без спам', 'Без покани за други Discord сервери', 'Без содржина за возрасни', 'Без говор на омраза', 'Без измами и опасни линкови',
             'Забрането е продавање сметки или монети за вистински пари', 'Без туѓи IP адреси'],
@@ -211,7 +211,7 @@ const PACKS = {
       nothingWritten: 'ჯერ არაფერი დაწერილა', todayWord: 'დღეს', weekWord: 'ამ კვირას', noMapsYet: 'ჯერ რუკები არ გამოქვეყნებულა', noFriendsYet: 'ჯერ მეგობრები არ არიან',
       published: 'გამოქვეყნდა {d}', inGameTag: 'თამაშშია', likesN: 'მოწონება {a} · არ მოწონება {b}', onlineNowTag: 'ახლა ონლაინ', minAgo: '{n} წთ წინ',
       hAgo: '{n} სთ წინ', dAgo: '{n} დღის წინ', longAgo: 'დიდი ხნის წინ', friendsL: 'მეგობრები', mapsL: 'რუკები', moreN2: '+ კიდევ {n}', race: 'რბოლა', hns: 'დამალობანა',
-      rulesTitle: 'AIBROFIST-ის სერვერის წესები'
+      rulesTitle: 'Brofist.online-ის სერვერის წესები'
     },
     rules: ['არანაირი სპამი', 'სხვა Discord სერვერების მოწვევები აკრძალულია', 'არანაირი კონტენტი ზრდასრულებისთვის', 'სიძულვილის ენა აკრძალულია',
             'თაღლითობა და საშიში ბმულები აკრძალულია', 'ანგარიშების ან მონეტების რეალურ ფულზე გაყიდვა აკრძალულია', 'სხვისი IP მისამართები აკრძალულია'],

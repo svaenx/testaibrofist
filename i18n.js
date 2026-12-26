@@ -1,4 +1,4 @@
-/* AIBROFIST — язык интерфейса: английский или русский.
+/* Brofist.online — язык интерфейса: английский или русский.
    Когда-то здесь было десять языков, потом остался один английский.
    Теперь языка два, и оба переведены целиком: D — английский (он же
    запасной вариант), RU — русский. Выбор живёт в Settings, хранится в
@@ -97,7 +97,7 @@
     frToastBody: "{n} sent you a friend request.",
     frToastMany: "{n} sent you friend requests.",
     frToastCount: "{n} players sent you friend requests.",
-    lgIntro: "AIBROFIST is a free browser game. By playing here you agree to the rules below — they keep the site fair and fun for everyone.",
+    lgIntro: "Brofist.online is a free browser game. By playing here you agree to the rules below — they keep the site fair and fun for everyone.",
     lgAccH: "Account", lgAcc: "One account per person. You are responsible for your password and for everything done under your name. Selling, sharing or trading accounts is not allowed.",
     lgPlayH: "Fair play", lgPlay: "No cheating, no exploit abuse, no automated play. Cheaters can be muted, banned from a mode or banned from the whole site without a refund.",
     lgMapsH: "Player content", lgMaps: "Maps, skins and messages you publish must be your own work and must not break the law. Map spamming, advertising and offensive content are removed, and repeat offenders lose access to Maps Browser for up to 21 days.",
@@ -396,7 +396,7 @@
     supSub: "Players with a LIL, BIG, MEGA or ULTRA BRO membership — the badge next to their name and their name on this page.",
     supB1: "ULTRA BRO badge on profile",
     supB2: "Listed on supporters page",
-    supB3: "Early access of AIBROFIST 2",
+    supB3: "Early access of Brofist.online 2",
     supB4: "Custom chat color",
     supNote: "Payments are not wired up yet — JOIN activates the demo status so you can see every perk right now.",
     supListT: "Supporters list",
@@ -1000,7 +1000,7 @@
     eventGuest: "Find the hidden eggs on maps — {c} coins each",
     eventDays: "{n} days left",
     eventJoin: "Join the hunt",
-    tutTitle: "Welcome to AIBROFIST",
+    tutTitle: "Welcome to Brofist.online",
     tutNext: "Next",
     tutDone: "Got it, play!",
     tutMoveT: "Move and jump",
@@ -1281,7 +1281,7 @@
     mdBack: "Back to main",
 
     /* ---------- новости, лидеры, прочее ---------- */
-    logsSub: "AIBROFIST updates and announcements",
+    logsSub: "Brofist.online updates and announcements",
     addImages: "Add images",
     dropHint: "drag files here or paste from clipboard (Ctrl+V) — up to 8",
     publishBtn: "Publish",
@@ -1978,7 +1978,7 @@
     moreModes: "More modes",
     modeSandbox: "Sandbox",
     teamTitle: "Team",
-    teamSub: "People who keep AIBROFIST in order: moderators watch the rooms, the map crew builds and picks maps.",
+    teamSub: "People who keep Brofist.online in order: moderators watch the rooms, the map crew builds and picks maps.",
     teamMods: "Moderators",
     teamCrew: "Map Crew",
     teamModRole: "moderator",
@@ -2079,7 +2079,7 @@
     frToastBody: "{n} отправляет тебе заявку в друзья.",
     frToastMany: "{n} отправляют тебе заявки в друзья.",
     frToastCount: "{n} игроков отправили тебе заявки в друзья.",
-    lgIntro: "AIBROFIST — бесплатная браузерная игра. Играя здесь, ты соглашаешься с правилами ниже: они держат сайт честным и весёлым для всех.",
+    lgIntro: "Brofist.online — бесплатная браузерная игра. Играя здесь, ты соглашаешься с правилами ниже: они держат сайт честным и весёлым для всех.",
     lgAccH: "Аккаунт", lgAcc: "Один аккаунт на человека. Ты отвечаешь за свой пароль и за всё, что сделано под твоим именем. Продажа, передача и обмен аккаунтами запрещены.",
     lgPlayH: "Честная игра", lgPlay: "Никаких читов, эксплуатации багов и автоматической игры. Читеров ждут мут, бан режима или бан всего сайта без возврата монет.",
     lgMapsH: "Контент игроков", lgMaps: "Карты, скины и сообщения должны быть твоей работой и не нарушать закон. Спам картами, реклама и оскорбления удаляются, а повторным нарушителям Maps Browser закрывается до 21 дня.",
@@ -2378,7 +2378,7 @@
     supSub: "Игроки с членством LIL, BIG, MEGA или ULTRA BRO — значок рядом с ником и имя на этой странице.",
     supB1: "Бейдж ULTRA BRO в профиле",
     supB2: "Имя в списке supporters",
-    supB3: "Ранний доступ к AIBROFIST 2",
+    supB3: "Ранний доступ к Brofist.online 2",
     supB4: "Свой цвет реплик в чате",
     supNote: "Оплата ещё не подключена — JOIN активирует демо-статус, чтобы все привилегии были видны уже сейчас.",
     supListT: "Список supporters",
@@ -2958,7 +2958,7 @@
     eventGuest: "Найди спрятанные яйца на картах — по {c} монет",
     eventDays: "осталось {n} дн.",
     eventJoin: "В охоту",
-    tutTitle: "Добро пожаловать в AIBROFIST",
+    tutTitle: "Добро пожаловать в Brofist.online",
     tutNext: "Дальше",
     tutDone: "Понятно, играть!",
     tutMoveT: "Движение и прыжок",
@@ -3230,7 +3230,7 @@
     roomListEmpty: "Пока никто не играет — жми «Играть», откроется новая комната.",
     roomListMore: "+ ещё {n}",
     mdBack: "На главную",
-    logsSub: "Обновления и объявления AIBROFIST",
+    logsSub: "Обновления и объявления Brofist.online",
     addImages: "Добавить изображения",
     dropHint: "перетащите файлы сюда или вставьте из буфера (Ctrl+V) — до 8 штук",
     publishBtn: "Опубликовать",

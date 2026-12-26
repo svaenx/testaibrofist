@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>AIBROFIST · Servers</title>
+<title>Brofist.online · Servers</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root {
@@ -69,7 +69,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1><svg class="logo" viewBox="0 0 46 108" aria-hidden="true"><circle cx="23" cy="21" r="21" fill="currentColor"/><rect x="2" y="48" width="42" height="60" rx="7" fill="currentColor"/></svg><span data-stat="servers">AIBROFIST servers</span></h1>
+    <h1><svg class="logo" viewBox="0 0 46 108" aria-hidden="true"><circle cx="23" cy="21" r="21" fill="currentColor"/><rect x="2" y="48" width="42" height="60" rx="7" fill="currentColor"/></svg><span data-stat="servers">Brofist.online servers</span></h1>
     <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">connecting…</span></span>
   </header>
 
@@ -97,13 +97,13 @@
   <footer data-stat="footer">Updates every second · keep this link private</footer>
 </div>
 
-<script src="/i18n.js?v=271"></script>
+<script src="/i18n.js?v=272"></script>
 <script>
 (function () {
   'use strict';
   var TEXT = {
-    en: { title:'AIBROFIST · Servers', servers:'AIBROFIST servers', onlineNow:'Online now', rooms:'Rooms', roomLimit:'40 players per room', race:'Race', hideAndSeek:'Hide and Seek', peak:'Peak since restart', uptime:'Uptime', server:'Server', footerPrivate:'Updates every second · keep this link private', footerPublic:'Updates every second · public summary', connecting:'connecting…', connectionLost:'connection lost, retrying…', live:'live', justNow:'just now', secondsAgo:'{n}s ago', ago:'ago', players:'players', playerOne:'1 player', roomOne:'room', roomMany:'rooms', inShort:'in', since:'since', nobody:'Nobody is playing right now.', phaseLobby:'Hiding', phaseRound:'Hunt', phaseStoryEnd:'Story ended', statusOpen:'Open', statusFreeing:'Spot freeing up', statusFull:'Full', story:'Story', map:'Map', left:'left', caught:'Caught', seeker:'seeker', connections:'Connections', memory:'Memory', load:'Load (1/5/15 min)', accounts:'Accounts', publishedMaps:'Published maps', discordBot:'Discord bot' },
-    ru: { title:'AIBROFIST · Серверы', servers:'Серверы AIBROFIST', onlineNow:'Сейчас в игре', rooms:'Комнаты', roomLimit:'до 40 игроков в комнате', race:'Гонка', hideAndSeek:'Прятки', peak:'Пик с перезапуска', uptime:'Время работы', server:'Сервер', footerPrivate:'Обновление каждую секунду · не передавай эту ссылку', footerPublic:'Обновление каждую секунду · публичная сводка', connecting:'подключение…', connectionLost:'связь потеряна, повтор…', live:'онлайн', justNow:'только что', secondsAgo:'{n} с назад', ago:'назад', players:'игроков', playerOne:'1 игрок', roomOne:'комната', roomMany:'комнат', inShort:'в', since:'с', nobody:'Сейчас никто не играет.', phaseLobby:'Прячутся', phaseRound:'Охота', phaseStoryEnd:'История завершена', statusOpen:'Открыта', statusFreeing:'Освобождается место', statusFull:'Полная', story:'История', map:'Карта', left:'осталось', caught:'Поймано', seeker:'искатель', connections:'Соединения', memory:'Память', load:'Нагрузка (1/5/15 мин)', accounts:'Аккаунты', publishedMaps:'Опубликованные карты', discordBot:'Discord-бот' }
+    en: { title:'Brofist.online · Servers', servers:'Brofist.online servers', onlineNow:'Online now', rooms:'Rooms', roomLimit:'40 players per room', race:'Race', hideAndSeek:'Hide and Seek', peak:'Peak since restart', uptime:'Uptime', server:'Server', footerPrivate:'Updates every second · keep this link private', footerPublic:'Updates every second · public summary', connecting:'connecting…', connectionLost:'connection lost, retrying…', live:'live', justNow:'just now', secondsAgo:'{n}s ago', ago:'ago', players:'players', playerOne:'1 player', roomOne:'room', roomMany:'rooms', inShort:'in', since:'since', nobody:'Nobody is playing right now.', phaseLobby:'Hiding', phaseRound:'Hunt', phaseStoryEnd:'Story ended', statusOpen:'Open', statusFreeing:'Spot freeing up', statusFull:'Full', story:'Story', map:'Map', left:'left', caught:'Caught', seeker:'seeker', connections:'Connections', memory:'Memory', load:'Load (1/5/15 min)', accounts:'Accounts', publishedMaps:'Published maps', discordBot:'Discord bot' },
+    ru: { title:'Brofist.online · Серверы', servers:'Серверы Brofist.online', onlineNow:'Сейчас в игре', rooms:'Комнаты', roomLimit:'до 40 игроков в комнате', race:'Гонка', hideAndSeek:'Прятки', peak:'Пик с перезапуска', uptime:'Время работы', server:'Сервер', footerPrivate:'Обновление каждую секунду · не передавай эту ссылку', footerPublic:'Обновление каждую секунду · публичная сводка', connecting:'подключение…', connectionLost:'связь потеряна, повтор…', live:'онлайн', justNow:'только что', secondsAgo:'{n} с назад', ago:'назад', players:'игроков', playerOne:'1 игрок', roomOne:'комната', roomMany:'комнат', inShort:'в', since:'с', nobody:'Сейчас никто не играет.', phaseLobby:'Прячутся', phaseRound:'Охота', phaseStoryEnd:'История завершена', statusOpen:'Открыта', statusFreeing:'Освобождается место', statusFull:'Полная', story:'История', map:'Карта', left:'осталось', caught:'Поймано', seeker:'искатель', connections:'Соединения', memory:'Память', load:'Нагрузка (1/5/15 мин)', accounts:'Аккаунты', publishedMaps:'Опубликованные карты', discordBot:'Discord-бот' }
   };
   function statText(k) { var lang = window.I18N ? I18N.current : 'en'; return (TEXT[lang] && TEXT[lang][k]) || TEXT.en[k] || k; }
   function translateStatic() {

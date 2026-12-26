@@ -1,4 +1,4 @@
-# Локальное тестирование AIBrofist
+# Локальное тестирование Brofist.online
 
 `testaibrofist` по умолчанию запускает игровую страницу как самостоятельную single-player песочницу. Backend, Socket.IO, аккаунт и Admin Abuse для игровой страницы не требуются.
 

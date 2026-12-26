@@ -1,4 +1,4 @@
-/* AIBROFIST local runtime, часть 3: настоящие серверные модули — в браузере.
+/* Brofist.online local runtime, часть 3: настоящие серверные модули — в браузере.
    В песочнице (offline.js, GitHub Pages) сервера нет, и раньше всё, что отвечает сервер, было
    переписано вручную и не целиком: смена ника, цвета, темы, друзья, папки карт, логи и т.д.
    просто не работали. Здесь те же файлы, что на сервере (accounts.js, maps.js, extras.js…),
@@ -196,7 +196,7 @@
     // Включены по умолчанию: владелец сайта пока — Local Tester (игрок
     // попросил «сделай пока его владельцем», см. задачу про скины на проверку).
     // В панели песочницы флаг можно выключить — тогда sb.owner === false.
-    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,AIBROFIST,Local Tester' + (sb.owner !== false ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
+    return { OWNER_NAME: 'System', OWNER_ALIASES: 'System,Brofist.online,Local Tester' + (sb.owner !== false ? ',' + (lsGet('meName') || ME) : ''), NODE_ENV: 'sandbox', PASSWORD_AUTH: '1' };
   }
   var proc = { env: env(), cwd: function () { return ROOT; }, on: function () {}, nextTick: function (f) { Promise.resolve().then(f); }, platform: 'browser', memoryUsage: function () { return { rss: 0, heapUsed: 0 }; }, uptime: function () { return 1; } };
   var STUB = {

@@ -1,4 +1,4 @@
-/* AIBROFIST — СКИНЫ: встроенные образы, витрина с голосованием и
+/* Brofist.online — СКИНЫ: встроенные образы, витрина с голосованием и
    рисунки игроков из Skin Editor с проверкой владельца.
    История этой системы. Когда-то здесь жили скины игроков: картинка,
    которую игрок рисовал в Skin Editor и публиковал (/skins/publish),
@@ -15,7 +15,7 @@
    игрок рисует скин в Skin Editor (skinEditor.html) и отправляет на
    проверку. Единственный модератор — владелец сайта: в панели владельца
    галочка добавляет скин в общий каталог сообщества, крестик — нет.
-   Автору о решении приходит личное сообщение от AIBROFIST (messages.js).
+   Автору о решении приходит личное сообщение от Brofist.online (messages.js).
    Одобренные скины носит любой; свой рисунок автор может носить и до
    одобрения (отклонённый — нельзя). Рисунок хранится как PNG data-URI
    с пропорциями фигуры 100:336 (голова-круг и тело-капсула, шея
@@ -39,7 +39,7 @@ const path = require('path');
 const { atomicWriteFileSync } = require('./fsAtomic');
 const PRESETS = require('./skinPresets');
 
-const AUTHOR = 'AIBROFIST';
+const AUTHOR = 'Brofist.online';
 const VOTE_FILE = path.join(__dirname, 'data', 'skinvotes.json');
 const SUBMIT_FILE = path.join(__dirname, 'data', 'skinsubmits.json');
 const PER_PAGE = 18;                    // 6 колонок по 3 ряда, как в оригинале
@@ -327,10 +327,10 @@ function register(app, acc) {
     rec.decidedAt = Date.now();
     trimSubmits();
     saveSubmits();
-    // автор узнаёт о решении личным сообщением от AIBROFIST — «почта» внутри игры
+    // автор узнаёт о решении личным сообщением от Brofist.online — «почта» внутри игры
     const db = getDb();
     if (db.users[key(rec.by)]) {
-      messages.systemPost('AIBROFIST', rec.by, ok
+      messages.systemPost('Brofist.online', rec.by, ok
         ? 'Your skin «' + rec.name + '» was added to the game! You will find it in the Skins Browser, and everyone can wear it now.'
         : 'Your skin «' + rec.name + '» was not added this time. You can improve it in the Skin Editor and send it again.');
     }

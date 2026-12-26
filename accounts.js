@@ -1,4 +1,4 @@
-// ============ СИСТЕМА АККАУНТОВ AIBROFIST ============
+// ============ СИСТЕМА АККАУНТОВ Brofist.online ============
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -13,7 +13,7 @@ const OWNER = process.env.OWNER_NAME || 'System';
 // чтобы права не потерялись при переименовании аккаунта.
 // Local Tester — владелец «пока»: игрок попросил временно отдать ему права
 // (на статическом хостинге игрок песочницы как раз входит под этим ником).
-const OWNER_ALIASES = String(process.env.OWNER_ALIASES || 'System,AIBROFIST,Local Tester')
+const OWNER_ALIASES = String(process.env.OWNER_ALIASES || 'System,Brofist.online,Local Tester')
   .split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 if (OWNER_ALIASES.indexOf(OWNER.toLowerCase()) === -1) OWNER_ALIASES.push(OWNER.toLowerCase());
 
@@ -478,7 +478,7 @@ function register(app) {
     if (err) return res.json({ status: 'error', message: err });
     if (db.users[key(name)]) return res.json({ status: 'error', message: 'This username is already taken' });
     // права владельца выдаются по совпадению ника с OWNER_ALIASES (см. isOwner) —
-    // без этой проверки самозахват ника «System»/«AIBROFIST» через обычную
+    // без этой проверки самозахват ника «System»/«Brofist.online» через обычную
     // регистрацию давал бы полные права владельца. Сам аккаунт владельца
     // заводится не через публичную форму, а вручную (data/users.json) или
     // через /renameUser существующим владельцем.

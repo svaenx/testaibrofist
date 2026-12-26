@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Проверка домена перед подключением к Railway.
-   Запуск:  node check-domain.js aibrofist.pp.ua
+   Запуск:  node check-domain.js brofist.online
 
    Смотрит ровно то, что требует Railway:
      · CNAME с домена на *.up.railway.app
@@ -14,7 +14,7 @@ const https = require('https');
 const domain = (process.argv[2] || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 
 if (!domain) {
-  console.log('Укажите домен:  node check-domain.js aibrofist.pp.ua');
+  console.log('Укажите домен:  node check-domain.js brofist.online');
   process.exit(1);
 }
 
@@ -107,7 +107,7 @@ function head(url) {
   } else if (r.status >= 300 && r.status < 400) {
     console.log(hm('редирект ' + r.status + ' → ' + (r.headers.location || '?')));
   } else if (r.status === 200) {
-    const game = /AIBROFIST|brofist/i.test(r.body);
+    const game = /Brofist.online|brofist/i.test(r.body);
     console.log(ok('200 OK' + (game ? ' — это ваша игра' : '')));
     if (!game) console.log('    Страница открылась, но на игру не похожа — проверьте сервис в Railway.');
   } else {

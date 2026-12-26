@@ -95,10 +95,10 @@ function register(app, hooks) {
     const stamp = new Date().toISOString().slice(0, 10);
     res.set('Content-Type', 'application/json; charset=utf-8');
     res.set('Content-Disposition',
-            'attachment; filename="aibrofist-backup-' + stamp + '.json"');
+            'attachment; filename="brofist-online-backup-' + stamp + '.json"');
     res.set('Cache-Control', 'no-store');
     res.json({
-      app: 'AIBROFIST', backup: 1, mode: mode,
+      app: 'Brofist.online', backup: 1, mode: mode,
       created: new Date().toISOString(),
       counts: { files: c.files.length, skipped: c.skipped.length },
       files: c.files, skipped: c.skipped
@@ -117,10 +117,11 @@ function register(app, hooks) {
       let pack;
       try { pack = JSON.parse(String((req.body && req.body.data) || '')); }
       catch (e) {
-        return res.json({ status: 'error', message: 'File cannot be read — this is not an AIBROFIST backup' });
+        return res.json({ status: 'error', message: 'File cannot be read — this is not a Brofist.online backup' });
       }
-      if (!pack || pack.app !== 'AIBROFIST' || !pack.backup || !Array.isArray(pack.files))
-        return res.json({ status: 'error', message: 'This is not an AIBROFIST backup file' });
+      // старые бэкапы помечены 'AIBROFIST' — принимаем оба маркера
+      if (!pack || (pack.app !== 'Brofist.online' && pack.app !== 'AIBROFIST') || !pack.backup || !Array.isArray(pack.files))
+        return res.json({ status: 'error', message: 'This is not a Brofist.online backup file' });
       if (pack.files.length > MAX_FILES)
         return res.json({ status: 'error', message: 'The backup has too many files' });
 

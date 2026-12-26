@@ -1,4 +1,4 @@
-/* AIBROFIST — встроенные образы (built-in looks) для страницы Avatar.
+/* Brofist.online — встроенные образы (built-in looks) для страницы Avatar.
    Как у оригинального brofist.io: каталог из 30 фигур-кож (мумия, зомби,
    коты, жнец...), все бесплатны (price 0 — см. getStoreCosmetics оригинала),
    карточки в сетке Buy/Owned, клик — надеть.

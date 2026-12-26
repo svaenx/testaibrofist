@@ -1,4 +1,4 @@
-/* AIBROFIST — единая шапка для всех страниц.
+/* Brofist.online — единая шапка для всех страниц.
    Раньше шапок было две: собственная на моих страницах и вендорная на
    остальных. Они выглядели по-разному, а на части страниц ещё и
    дорисовывались скриптами — оттого меню то появлялось, то исчезало.
@@ -208,7 +208,7 @@
     var brandName = el('a', 'bfBrandName');
     brandName.href = homeUrl();
     brandName.setAttribute('data-i18n', 'brand');
-    brandName.textContent = 'AIBROFIST';
+    brandName.textContent = 'Brofist.online';
     head.appendChild(brandName);
 
     /* ---------- текстовые пункты в самой шапке: Editor / Browser /
