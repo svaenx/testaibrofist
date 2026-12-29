@@ -184,8 +184,10 @@
                'userSkins', 'skins', 'skinPresets', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
                'supporters',
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
-  var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'brotower', 'crystaldefense', 'broarena', 'towerfall', 'park',
+  var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'broarena', 'towerfall', 'park',
     'farmhouse', 'candy', 'maze', 'sea',
+    /* песочница-город и карты совместного рана (см. maps.js, adventure.js) */
+    'city', 'adventure1', 'adventure2', 'adventure3',
     'training-c1', 'training-c2', 'training-c3', 'training-cp1', 'training-cp2', 'training-cp3',
     'training-b1', 'training-b2', 'training-b3', 'training-bp1', 'training-bp2', 'training-bp3',
     'training-t1', 'training-t2', 'training-t3'];

@@ -6,7 +6,7 @@ const { atomicWriteFileSync } = require('./fsAtomic.js');
 const DATA_DIR = path.join(__dirname, 'data');
 const MAPS_FILE = path.join(DATA_DIR, 'maps.json');
 
-const MODES = ['hideAndSeek', 'race', 'murder', 'team', 'war', 'party', 'adventure'];
+const MODES = ['hideAndSeek', 'race', 'murder', 'team', 'war', 'party', 'adventure', 'sandbox'];
 /* Отдельные режимы играются на механике пряток: карта Murder Mystery, Team Battle, War, Party или Adventure —
    это карта пряток со своим видом (mapType), её объекты — те же, что у пряток (см. wrongForMode). */
 const FAMILY = { murder: 'hideAndSeek', team: 'hideAndSeek', war: 'hideAndSeek', party: 'hideAndSeek', adventure: 'hideAndSeek' };
@@ -251,9 +251,12 @@ const BUILTIN = [
   { file: 'spybase.json', mapName: 'Spy Base', author: 'qwied', mapType: 'race', ver: 1, play: true },
   // «Find all the stars» (идея игроков с картинкой): звёзды по всей карте, финиш открывается только со всеми
   { file: 'starhunt.json', mapName: 'Find all the stars', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  // «Приключение» (см. adventure.js): башня в 5 этажей с боссом и оборона кристалла от волн врагов
-  { file: 'brotower.json', mapName: 'Bro Tower', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'crystaldefense.json', mapName: 'Crystal Defense', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  // «Приключение» (см. adventure.js): совместный платформер-ран как в оригинальном
+  // brofist.io — шипы и пилы, монеты со счётчиком, чекпоинты и общий финиш.
+  // ПвЕ-башня и оборона кристалла убраны вместе с классами и врагами.
+  { file: 'adventure1.json', mapName: 'Adventure 1: Cave', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adventure2.json', mapName: 'Adventure 2: Gears', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adventure3.json', mapName: 'Adventure 3: Garden', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
   // общая арена отдельных режимов: без неё в пустой копии сайта Murder Mystery, Team Battle и «Вечеринка» стоят «No maps yet»
   { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
   // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
@@ -275,6 +278,10 @@ const BUILTIN = [
   // «Sea» (фото IMG_3159): бирюзовое небо, море по пояс экрана, две деревянные
   // лодки и причал с лестницей. В воде плавают, с лодки прыгают на соседнюю.
   { file: 'sea.json', mapName: 'Sea', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
+  // «City» — песочница в духе оригинального brofist.io (ролевой город): улицы,
+  // дома с мебелью, школа, ресторан с террасой, больница, пресс-криоска, церковь.
+  // На скамейках/стульях можно сесть (поза «Сесть» из меню эмоций или клавиша E).
+  { file: 'city.json', mapName: 'City', author: 'qwied', mapType: 'sandbox', ver: 1, play: true },
   // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
   { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
   { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },

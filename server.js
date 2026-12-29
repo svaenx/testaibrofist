@@ -507,7 +507,7 @@ app.get('/getBestRoom', (req, res) => {
   gameState.rooms.forEach((set, key) => {
     if (key.indexOf(mode + ':') !== 0 || !roomVariantOk(mode, key, variant) || isPrivateRoom(key) || isDuelRoom(key) || isTrialsRoom(key)) return;
     const n = set.size;
-    if (n >= ROOM_FULL) return;
+    if (n >= roomCap(mode)) return;
     if (n > bestCount) { bestCount = n; best = key.slice(mode.length + 1); }
   });
   if (!best) {
@@ -536,7 +536,8 @@ app.get('/getRoomList', (req, res) => {
   gameState.rooms.forEach((set, key) => {
     if (key.indexOf(mode + ':') !== 0 || !roomVariantOk(mode, key, variant) || isPrivateRoom(key) || isDuelRoom(key) || isTrialsRoom(key)) return;
     const n = set.size;
-    const status = n >= ROOM_FULL ? 'red'
+    const cap = roomCap(mode);
+    const status = n >= cap ? 'red'
                  : (now - (roomLeftAt.get(key) || 0) < ROOM_RECENT_LEFT_MS) ? 'yellow'
                  : 'green';
     // имена — как в /api/online, чтобы видно было, кто сейчас в комнате
@@ -544,7 +545,7 @@ app.get('/getRoomList', (req, res) => {
     list.push({ room: key.slice(mode.length + 1), players: n, status, names });
   });
   list.sort((a, b) => b.players - a.players);
-  res.json({ rooms: list, limit: ROOM_FULL });
+  res.json({ rooms: list, limit: roomCap(mode) });
 });
 
 /* Публичный список того, кто сейчас в игре: те же имя/режим/комната,
@@ -554,7 +555,7 @@ app.get('/getRoomList', (req, res) => {
    join() принимает gameMode от клиента почти без проверки, и без
    фильтра сюда попадал бы любой мусорный "режим", которым кто-то
    решил бы подключиться. */
-const PUBLIC_MODES = ['hideAndSeek', 'race'];
+const PUBLIC_MODES = ['hideAndSeek', 'race', 'sandbox'];
 
 /* Комната игрока по имени (идея «Add a button Join to friends profile because
    it will be easier to join your friend»): профиль друга показывает кнопку
@@ -690,8 +691,16 @@ function broadcastSpecList(room) {
 // либо перекрываются следующим выходом, либо просто больше не читаются,
 // если комната опустела и удалилась из gameState.rooms.
 const roomLeftAt = new Map();
-const ROOM_FULL = 40;   // совпадает с LIMIT в /getBestRoom — комната считается полной с этого числа
-const ALLOWED_GAME_MODES = new Set(['hideAndSeek', 'race']);
+/* Лимит комнаты зависит от режима — по образцу оригинального brofist.io
+   (t.modes: twoPlayer 12, hideAndSeek 20, sandbox 60, race 4). Прятки —
+   20, песочница-город — 60, у остальных прежний лимит 40. */
+function roomCap(mode) {
+  if (mode === 'sandbox') return 60;
+  if (mode === 'hideAndSeek') return 20;
+  return 40;
+}
+const ROOM_FULL = 40;   // дефолт для режимов без своего лимита (см. roomCap)
+const ALLOWED_GAME_MODES = new Set(['hideAndSeek', 'race', 'sandbox']);
 const MAX_ACTIVE_ROOMS = 2000;
 
 /* ================== ПРЯТКИ: ФАЗЫ И РУЛЕТКА ИСКАТЕЛЯ ==================
@@ -2130,7 +2139,7 @@ io.on('connection', (socket) => {
       return;
     }
     const cfgLim = hsRooms.has(room) && hsRooms.get(room).cfg ? hsRooms.get(room).cfg.limit : 0;
-    if (existingRoom && existingRoom.size >= (isDuelRoom(room) ? 2 : cfgLim || ROOM_FULL)
+    if (existingRoom && existingRoom.size >= (isDuelRoom(room) ? 2 : cfgLim || roomCap(mode))
         && (!previousPlayer || previousPlayer.room !== room)) {
       socket.emit('joinDenied', { reason: 'roomFull' });
       return;
@@ -2798,6 +2807,9 @@ io.on('connection', (socket) => {
   socket.on('advHeal', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.heal(h.st, h.room, socket.id); });
   socket.on('advGhost', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.ghostOn(h.st, h.room, socket.id); });
   socket.on('advClass', (data) => { if (limShop()) return; const h = hsOf(); if (h) adventure.pickClass(h.st, h.room, socket.id, data); });
+  // совместный ран: подбор монеты (потолок — монеты карты) и «все на финише»
+  socket.on('advCoin', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.coinPick(h.st, h.room, socket.id); });
+  socket.on('advFinish', () => { if (limShop()) return; const h = hsOf(); if (h) adventure.finishReq(h.st, h.room, socket.id); });
 
   /* Capture the Flag: игрок коснулся флага (см. ctfTouch в game.js). Решает сервер по своим
      координатам: вражеский флаг на базе — взял; несёт вражеский, а свой стоит на базе и он

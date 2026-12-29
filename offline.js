@@ -222,11 +222,44 @@
         inGameModes: [mode], mapData: { mode: mode, objects: objects }
       };
     };
+    /* Локальный город для песочницы (см. game?mode=sandbox): улица, дом,
+       скамейки и стулья с флагом sit — можно гулять, общаться и сидеть
+       (E рядом с сиденьем или поза «Сесть» в меню эмоций). */
+    var city = {
+      mapName: 'Local City', author: 'Local Test', mapType: 'sandbox',
+      date: now() - 4 * 60000, rating: 5, likes: 5, dislikes: 0,
+      commentCount: 0, comments: [], votes: {}, favorites: {}, inGameModes: ['sandbox'],
+      mapData: { mode: 'sandbox', bg: '#cfe8ea', gravity: 1, objects: [
+        { id: 1, type: 'rect', x: -40, y: 640, w: 2600, h: 300, fill: '#9aa2ab' },
+        { id: 2, type: 'rect', x: 60, y: 340, w: 700, h: 300, fill: '#efe3cf' },
+        { id: 3, type: 'rect', x: 40, y: 290, w: 740, h: 50, fill: '#a3543f' },
+        { id: 4, type: 'rect', x: 100, y: 560, w: 200, h: 80, fill: '#cbd5e1' },
+        { id: 5, type: 'rect', x: 380, y: 580, w: 200, h: 60, fill: '#b45309', sit: true },
+        { id: 6, type: 'rect', x: 330, y: 470, w: 14, h: 80, fill: '#111827' },
+        { id: 7, type: 'rect', x: 310, y: 460, w: 56, h: 10, fill: '#111827' },
+        { id: 8, type: 'rect', x: 900, y: 606, w: 110, h: 10, fill: '#a1662f', sit: true },
+        { id: 9, type: 'rect', x: 900, y: 616, w: 8, h: 24, fill: '#8a5426' },
+        { id: 10, type: 'rect', x: 1002, y: 616, w: 8, h: 24, fill: '#8a5426' },
+        { id: 11, type: 'rect', x: 900, y: 562, w: 110, h: 10, fill: '#a1662f' },
+        { id: 12, type: 'rect', x: 900, y: 572, w: 8, h: 44, fill: '#8a5426' },
+        { id: 13, type: 'rect', x: 1002, y: 572, w: 8, h: 44, fill: '#8a5426' },
+        { id: 14, type: 'circle', x: 1080, y: 520, w: 60, h: 60, fill: '#2f7d3b' },
+        { id: 15, type: 'rect', x: 1105, y: 570, w: 12, h: 70, fill: '#6b4423' },
+        { id: 16, type: 'rect', x: 1200, y: 606, w: 44, h: 9, fill: '#a1662f', sit: true },
+        { id: 17, type: 'rect', x: 1200, y: 615, w: 8, h: 25, fill: '#8a5426' },
+        { id: 18, type: 'rect', x: 1236, y: 615, w: 8, h: 25, fill: '#8a5426' },
+        { id: 19, type: 'rect', x: 1200, y: 566, w: 9, h: 40, fill: '#8a5426' },
+        { id: 20, type: 'text', x: 100, y: 380, w: 400, h: 50, fill: '#6b4423', text: 'LOCAL CITY' },
+        { id: 21, type: 'spawn', x: 800, y: 540, w: 30, h: 100, fill: '#000000' },
+        { id: 22, type: 'spawn', x: 1250, y: 540, w: 30, h: 100, fill: '#000000' }
+      ] }
+    };
     return [
       base('race', 'Local Race Lab', 0),
       base('race', 'Local Race Playground', 1),
       base('hideAndSeek', 'Local Hide-and-Seek Lab', 2),
-      base('hideAndSeek', 'Local Hide-and-Seek Playground', 3)
+      base('hideAndSeek', 'Local Hide-and-Seek Playground', 3),
+      city
     ];
   }
   var maps = read('maps', null);

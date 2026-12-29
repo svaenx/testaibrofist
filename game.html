@@ -1542,6 +1542,19 @@ var PAINT = {
     }
     ctx.strokeStyle = C.stone3; ctx.lineWidth = 1.6; ctx.strokeRect(.8,.8,o.w-1.6,o.h-1.6);
   },
+  /* Монета приключения (см. adventure.js): подобранные бледнеют, счётчик —
+     в верхней плашке (gTeamBox, см. renderAdvTop в game.js). */
+  coin: function(o){
+    var r = Math.min(o.w, o.h)/2, cx = o.w/2, cy = o.h/2 + Math.sin(anim*0.06 + o.x*0.04)*r*0.14;
+    ctx.save();
+    if(o._got) ctx.globalAlpha = 0.22;
+    ctx.fillStyle = grad(0,0,0,o.h,"#fde047","#d97706");
+    ctx.beginPath(); ctx.arc(cx, cy, r*0.82, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = Math.max(1.5, r*0.13); ctx.stroke();
+    ctx.strokeStyle = "rgba(146,64,14,.55)"; ctx.lineWidth = Math.max(1, r*0.09);
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.4); ctx.lineTo(cx, cy + r*0.4); ctx.stroke();
+    ctx.restore();
+  },
   /* ══ Природа — декорации (идеи «new decorations», «Nature Sprite Pack») ══
      Рисуются собой (COLORS: ""), физику не трогают (не в SOLID) и свободно
      растягиваются: трава в ширину становится травяным бордюром, лоза —
@@ -1869,7 +1882,7 @@ function drawOutfit(kind, w, h, arg){
 /* ══════════════════════════════════════════════════
    TOOL TABLE
    ══════════════════════════════════════════════════ */
-var ALL = "hideAndSeek race";
+var ALL = "hideAndSeek race sandbox";   // песочница-город: те же базовые объекты (см. city.json)
 /* У каждого режима свои объекты. Общие есть везде, остальные привязаны
    к одному режиму и в другом просто не существуют — ни в палитре,
    ни при загрузке карты, ни при публикации (это проверяет сервер). */
@@ -1966,12 +1979,11 @@ var TOOLS = [
 var ENEMY_COL = { slime:"#2f8f3a", skeleton:"#595959", bat:"#3b2a5c", knight:"#595959", ogre:"#6aa84f", boss:"#7c3aed" };
 var MODE_OF = {};
 TOOLS.forEach(function(T){ MODE_OF[T.t] = T.m; });
-/* Монеты убраны из редактора совсем: награда в Race теперь фиксированная
-   случайная выдача за прохождение карты, а не сбор с неё (см. game.js).
-   "none" не совпадает ни с одним режимом — allowedIn() отбраковывает
-   монету и при смене режима в редакторе, и при публикации старой карты,
-   где она осталась в JSON. */
-MODE_OF.coin = "none";
+/* Монет как инструмента редактора нет (награда в Race — выдача за
+   прохождение карты, см. game.js), но сами объекты-монеты легальны во
+   встроенных картах приключения: подбор и счёт — движок, выплата —
+   adventure.js (см. coin в near-цикле, PAINT.coin). */
+MODE_OF.coin = "race adventure";
 function allowedIn(type, m){
   var s = MODE_OF[type];
   return !s || s.split(" ").indexOf(m) !== -1;
@@ -2715,7 +2727,8 @@ function die(){
   pl.dead = true; deaths++; shake = 13; stat();
   if(pl.cpLives > 0 && --pl.cpLives === 0){
     var sp0 = findSpawn(); if(sp0){ spawnPt = {x:sp0.x, y:sp0.y}; lastSafePos = {x:sp0.x, y:sp0.y}; }
-    objects.forEach(function(q){ if(q.type === "checkpoint") q._reached = false; });
+    objects.forEach(function(q){ if(q.type === "checkpoint") q._reached = false; if(q.type === "coin") q._got = false; });
+  GAME.coins = 0;
     showMsg(TR("cpLivesTitle","Жизни чекпоинта"), TR("cpLivesOut","Жизни на чекпоинте кончились — снова со старта."));
     clearTimeout(starMsgT); starMsgT = setTimeout(function(){ if(!done) hideMsg(); }, 1800);
   }
@@ -4115,6 +4128,14 @@ function step(){
     var over = overlaps(o, pl.x, pl.y, pl.w, pl.h);
     // зашёл в укрытие — искатель не видит ни фигуру, ни ник
     if(over && o.hideSpot === true) pl.hidden = true;
+    // монета приключения: коснулся — подобрал (счёт и звук, см. adventure.js)
+    if(over && o.type === "coin" && !o._got && !pl.dead){
+      o._got = true;
+      GAME.coins = (GAME.coins || 0) + 1;
+      burst(o.x+o.w/2, o.y+o.h/2, 10, "#fde047", 3, 26);
+      if(window.BFSound) BFSound.coin();
+      if(GAME.onCoin) GAME.onCoin();
+    }
     if(!over){
       if(o.type === "trigger") o._in = false;
       if(o.type === "button" && o._act && !o._offAt){
@@ -6572,8 +6593,9 @@ window.GAME = BRIDGE = {
        как в карте без текстур. */
     objects = flattenStamps(objects);
     if(d.mode) mode = d.mode;
-    // режимы sandbox и twoPlayer убраны — старые карты открываем как прятки
-    if(mode === "sandbox" || mode === "twoPlayer") mode = "hideAndSeek";
+    // twoPlayer убран — старые карты открываем как прятки; sandbox вернулся
+    // как отдельный режим (ролевой город, см. city.json / roomCap в server.js)
+    if(mode === "twoPlayer") mode = "hideAndSeek";
     // в старых картах модификации не было — классика; в гонке её не бывает
     // в принципе (см. TOOL_MODES.zombie), даже если в JSON что-то лежит
     apoc = (mode === "hideAndSeek") && !!d.apoc;

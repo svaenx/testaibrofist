@@ -2003,7 +2003,8 @@
     if (!tb) return;
     var off = false;
     try { off = localStorage.getItem('bfNoTimer') === '1'; } catch (e) {}
-    if (off && MODE === 'hideAndSeek') tb.style.display = 'none';
+    if (MODE === 'sandbox') tb.style.display = 'none';   // в песочнице нет раундов — часы не нужны
+    else if (off && MODE === 'hideAndSeek') tb.style.display = 'none';
     else if (off && MODE === 'race' && !raceSync) tb.style.display = 'none';
     else tb.style.display = '';
   }, 1000);
@@ -2150,6 +2151,7 @@
   function voteKey(m) { return 'bfVoted:' + lowName(m.author) + '|' + lowName(m.mapName); }
   function voteSync(m) {
     if (!voteBtn) return;
+    if (MODE === 'sandbox') { voteBtn.classList.remove('on'); return; }   // в песочнице одна карта города — голосовать не за что
     if (!m || !m.mapName || (me && me.name && lowName(m.author) === lowName(me.name))) {
       voteBtn.classList.remove('on');
       return;
@@ -2516,7 +2518,8 @@
       : teamVariant() ? (myTeam() ? teamName(myTeam()) : '—')
       : hsVariant === 'bro' ? (socket && socket.id === broId ? TR('roleBro', 'Bro RED') : TR('roleFighter', 'Боец'))
       : partyGame(hsVariant) || hsVariant === 'wait' ? TR('rolePlayer', 'Игрок')
-      : advV(hsVariant) ? clsName(myCls())
+      : advV(hsVariant) && hsVariant !== 'adventure' ? clsName(myCls())
+      : hsVariant === 'adventure' ? TR('advRoleRunner', 'Runner')
       : isWarV(hsVariant) ? TR('roleFighter', 'Боец')
       : (hsVariant === 'murder' ? (hsSecret === 'sheriff' ? TR('roleSheriff', 'Шериф') : TR('roleInnocent', 'Невиновный'))
         : hsVariant === 'cops' ? TR('roleRobber', 'Грабитель') : TR('roleHider', 'Прячется'));
@@ -2954,6 +2957,7 @@
   }, 250);
 
   function advance() {
+    if (MODE === 'sandbox') { phaseEnds = Date.now() + 1e12; return; }   // в песочнице нет смены карт по таймеру
     if (MODE === 'race' && raceSync && !STORY) return;   // следующий раунд начнёт сервер (racePhase)
     if (MODE === 'hideAndSeek') {
       if (phase === 'lobby') {
@@ -3027,6 +3031,15 @@
          пустой. */
       phase = 'round'; phaseEnds = Date.now() + ROUND_MS;
       loadStoryMap();
+    } else if (MODE === 'sandbox') {
+      /* Sandbox (ролевой город, как sandbox в оригинале brofist.io): без раундов
+         и таймера. Карта одна и та же для всей комнаты — /getRandomMap?mapType=sandbox
+         отдаёт единственный город (см. BUILTIN в maps.js), так что все игроки
+         оказываются на одной карте без серверных фаз. */
+      phase = 'round'; phaseEnds = Date.now() + 1e12;
+      var sbTb = $('gTimeBox'); if (sbTb) sbTb.style.display = 'none';
+      nextMap();
+      log(TR('sbHint', 'Гуляй по городу, общайся в чате и присаживайся где хочешь (E рядом со стулом или скамейкой).'));
     } else if (MODE === 'hideAndSeek') {
       /* Раньше тут висел свой баннер «роли распределятся через 30 секунд» —
          неверный, если в итоге играть не с кем, и всё равно почти сразу
@@ -4036,6 +4049,14 @@
         var bn = '<b>' + esc(d.bro || '') + '</b>';
         log(d.winner === 'bro' ? TR('broWin', 'Bro RED {n} продержался до конца раунда!').replace('{n}', bn)
           : TR('broLose', 'Бойцы выбили Bro RED {n}!').replace('{n}', bn));
+      } else if (d.variant === 'adventure') {
+        // совместный ран (как Two Player Adventure в оригинале): кто сколько монет собрал
+        var top = d.coins && d.coins[0] ? ' ' + TR('advCoinsBest', 'Больше всех монет у {n}: {c}.')
+          .replace('{n}', '<b>' + esc(d.coins[0].name) + '</b>').replace('{c}', d.coins[0].c) : '';
+        log((d.win
+          ? TR('advRunWin', 'Победа! Все добрались до финиша — монеты начислены.') + top
+          : TR('advRunLose', 'Время вышло — в этот раз не все добрались до финиша.')));
+        if (d.win && window.BFSound && BFSound.win) BFSound.win();
       } else if (advV(d.variant)) {
         // приключение: победа или поражение, докуда дошли и кто выбил больше всех
         var best = d.kills && d.kills[0] ? ' ' + TR('advBest', 'Больше всех выбил {n}: {k}.').replace('{n}', '<b>' + esc(d.kills[0].name) + '</b>').replace('{k}', d.kills[0].k) : '';
@@ -4358,6 +4379,36 @@
     socket.on('raceScores', function (list) { renderRaceScores(list); });
   }
 
+  /* ---------- Песочница: сесть на стул/скамейку (E) ----------
+     Поза «Сесть» уже есть в меню эмоций; здесь — быстрый способ: рядом с
+     предметом с флагом sit (city.json: стулья, скамейки, диваны) клавиша E
+     садит/поднимает. Поза видна всем и сбрасывается при ходьбе. */
+  function nearSitObj() {
+    if (!GAME.pl || !GAME.objects) return null;
+    var p = GAME.pl, best = null, bd = 1e9;
+    for (var i = 0; i < GAME.objects.length; i++) {
+      var o = GAME.objects[i];
+      if (!o.sit) continue;
+      var dx = Math.max(o.x - (p.x + p.w), p.x - (o.x + o.w), 0);
+      var dy = Math.max(o.y - (p.y + p.h), p.y - (o.y + o.h), 0);
+      var d = dx * dx + dy * dy;
+      if (d < 3600 && d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  function trySit() {
+    if (MODE !== 'sandbox' || VIEW || PRACTICE) return;
+    if (myPose === 'sit') { setPose(''); return; }
+    if (!nearSitObj()) return;
+    setPose('sit');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'KeyE' || e.repeat) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    trySit();
+  });
+
   // ---------- отправка позиции и ловля ----------
   /* Шлём 30 раз в секунду — ровно в темпе серверных кадров, чтобы между
      двумя снапшотами всегда было что интерполировать: чужой игрок едет
@@ -4634,7 +4685,10 @@
   var switching = false;
   function checkAllFinished() {
     if (switching || phase !== 'round' || VIEW) return;
-    if (MODE === 'hideAndSeek' && hsSync) return;   // в прятках фазами правит сервер
+    /* Приключение (совместный ран) — исключение: финиш общий, но завершает
+       раунд сервер (advFinish -> hsEndRoundEarly), карта следующего раунда
+       придёт с hsPhase лобби. */
+    if (MODE === 'hideAndSeek' && hsSync && hsVariant !== 'adventure') return;   // в прятках фазами правит сервер
     if (MODE === 'race' && raceSync && !STORY) return;   // и в общей гонке тоже (raceRooms)
     if (!GAME.done) return;
     var ids = Object.keys(others);
@@ -4648,6 +4702,13 @@
       banner(TR('storyDoneTitle', 'Finished!'), TR('storyDoneText', 'Everyone reached the finish.'), true);
       return;
     }
+    if (MODE === 'hideAndSeek' && hsVariant === 'adventure') {
+      // совместный ран: победу подтверждает сервер (проверит fin у всех по позициям)
+      log(TR('advFinishLog', 'Everyone at the finish!'));
+      if (socket) socket.emit('advFinish');
+      setTimeout(function () { switching = false; }, 1800);
+      return;
+    }
     log(ids.length ? TR('allFinished', 'Все на финише — новая карта!') : TR('finishSolo', 'Финиш! Новая карта'));
     setTimeout(function () {
       nextMap(function () {
@@ -4656,6 +4717,13 @@
       });
     }, 1400);
   }
+
+  /* Монета приключения подобрана (см. coin в движке): сообщаем серверу
+     (потолок по числу монет карты) и обновляем счётчик в плашке. */
+  GAME.onCoin = function () {
+    if (socket && joined && MODE === 'hideAndSeek' && hsVariant === 'adventure') socket.emit('advCoin', {});
+    if (adv && adv.v === 'adventure') renderAdvTop();
+  };
 
   /* ---------- война и жетоны (см. war.js на сервере) ----------
      Бой считает этот клиент: удар кулаком и снаряды (рогатка, бомба, магия) летят здесь, и
@@ -5629,7 +5697,7 @@
   var advGhostHold = 0;          // с какого момента держим Ctrl (0 — не держим)
   var ADV_GHOST_HOLD = 3000, ADV_GHOST_DUR = 10000;
   var advShots = [], advFx = [], advLastFire = 0, advHealAt = 0, advSeq = 1, advSlam = null, advSlamTold = false;
-  function advV(v) { return v === 'quest' || v === 'defense'; }
+  function advV(v) { return v === 'quest' || v === 'defense' || v === 'adventure'; }
   function advOn() { return MODE === 'hideAndSeek' && phase === 'round' && !!adv && advV(hsVariant); }
   function myCls() { return (socket && advCls[socket.id]) || 'warrior'; }
   function advAlive(id) { return !!adv && (adv.hp[id] | 0) > 0 && adv.down.indexOf(id) === -1; }
@@ -5705,6 +5773,7 @@
   }
   function advSyncMe() {
     if (!socket || !adv || phase !== 'round') return;
+    if (adv.v === 'adventure') return;   // в совместном ранe нет здоровья — живы всегда
     var dead = !advAlive(socket.id);
     GAME.frozen = dead;
     GAME.myAlpha = dead ? 0.3 : 1;
@@ -5969,6 +6038,15 @@
     var bar = $('gAdv');
     if (!bar) return;
     if (!advOn() || !socket) { bar.style.display = 'none'; return; }
+    var atk = $('gAtk');
+    if (adv.v === 'adventure') {
+      /* Совместный ран (как Two Player Adventure в оригинале): полоска
+         здоровья и классы не нужны — плашка с монетами и подсказка. */
+      bar.style.display = 'none';
+      if (atk) atk.style.display = 'none';
+      renderAdvTop();
+      return;
+    }
     bar.style.display = '';
     var c = myCls(), hp = adv.hp[socket.id] | 0, max = adv.max[socket.id] || ADV_CLS[c].hp;
     var html = '<span class="wHp"><i style="width:' + Math.round(100 * Math.max(0, hp) / max) + '%"></i><em>'
@@ -5988,6 +6066,13 @@
     var box = $('gTeamBox');
     if (!box || !advOn()) return;
     box.style.display = '';
+    if (adv.v === 'adventure') {
+      box.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" '
+        + 'stroke-width="2" style="vertical-align:-2px"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg> '
+        + esc(TR('advCoinsLbl', 'Монеты')) + ': <b>' + (GAME.coins | 0) + (adv.coinsMax ? '/' + adv.coinsMax : '') + '</b>'
+        + ' · ' + esc(TR('advFinishHint', 'Финиш засчитывается, когда до него доберутся все'));
+      return;
+    }
     var alive = Object.keys(adv.en).length;
     var head = adv.v === 'quest'
       ? esc(TR('advFloorLbl', 'Этаж')) + ' <b>' + adv.floor + '/' + adv.floors + '</b> · ' + esc(TR('advEnemiesLbl', 'Враги')) + ': <b>' + alive + '</b>'
@@ -6004,6 +6089,8 @@
   function renderAdvPick() {
     var box = $('gAdvPick');
     if (!box) return;
+    /* Классов больше нет: совместный ран — просто добеги до финиша вместе. */
+    box.style.display = 'none'; return;
     if (MODE !== 'hideAndSeek' || hsFixed !== 'adventure' || phase !== 'lobby' || !socket) { box.style.display = 'none'; return; }
     box.style.display = '';
     var mine = myCls(), count = {};
@@ -6145,7 +6232,18 @@
       if (!d || !adv || !ADV_WPN[d.w]) return;
       advShots.push({ own: false, w: d.w, x: +d.x || 0, y: +d.y || 0, vx: +d.vx || 0, vy: +d.vy || 0, born: Date.now() });
     });
-    socket.on('advEnd', function (d) { dubStop(); });
+    socket.on('advEnd', function (d) {
+      dubStop();
+      if (!d) return;
+      if (d.win) {
+        if (window.BFSound) BFSound.win();
+        banner(TR('advWinTitle', 'Level complete!'), TR('advWinText', 'Everyone reached the finish — coins are on their way.'), true);
+        setTimeout(function () { banner('', '', false); }, 3200);
+      } else {
+        banner(TR('advLoseTitle', 'Time is up'), TR('advLoseText', 'Not everyone made it to the finish this time.'), true);
+        setTimeout(function () { banner('', '', false); }, 3200);
+      }
+    });
     socket.on('advClass', function (d) {
       if (!d || !ADV_CLS[d.c]) return;
       advCls[d.id] = d.c;
