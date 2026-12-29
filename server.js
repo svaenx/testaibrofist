@@ -507,7 +507,7 @@ app.get('/getBestRoom', (req, res) => {
   gameState.rooms.forEach((set, key) => {
     if (key.indexOf(mode + ':') !== 0 || !roomVariantOk(mode, key, variant) || isPrivateRoom(key) || isDuelRoom(key) || isTrialsRoom(key)) return;
     const n = set.size;
-    if (n >= roomCap(mode)) return;
+    if (n >= roomCap(mode, variant)) return;
     if (n > bestCount) { bestCount = n; best = key.slice(mode.length + 1); }
   });
   if (!best) {
@@ -536,7 +536,7 @@ app.get('/getRoomList', (req, res) => {
   gameState.rooms.forEach((set, key) => {
     if (key.indexOf(mode + ':') !== 0 || !roomVariantOk(mode, key, variant) || isPrivateRoom(key) || isDuelRoom(key) || isTrialsRoom(key)) return;
     const n = set.size;
-    const cap = roomCap(mode);
+    const cap = roomCap(mode, variant);
     const status = n >= cap ? 'red'
                  : (now - (roomLeftAt.get(key) || 0) < ROOM_RECENT_LEFT_MS) ? 'yellow'
                  : 'green';
@@ -545,7 +545,7 @@ app.get('/getRoomList', (req, res) => {
     list.push({ room: key.slice(mode.length + 1), players: n, status, names });
   });
   list.sort((a, b) => b.players - a.players);
-  res.json({ rooms: list, limit: roomCap(mode) });
+  res.json({ rooms: list, limit: roomCap(mode, variant) });
 });
 
 /* Публичный список того, кто сейчас в игре: те же имя/режим/комната,
@@ -693,10 +693,11 @@ function broadcastSpecList(room) {
 const roomLeftAt = new Map();
 /* Лимит комнаты зависит от режима — по образцу оригинального brofist.io
    (t.modes: twoPlayer 12, hideAndSeek 20, sandbox 60, race 4). Прятки —
-   20, песочница-город — 60, у остальных прежний лимит 40. */
-function roomCap(mode) {
+   20, песочница-город — 60, «Приключение» — 12 (как twoPlayer оригинала),
+   у остальных прежний лимит 40. */
+function roomCap(mode, variant) {
   if (mode === 'sandbox') return 60;
-  if (mode === 'hideAndSeek') return 20;
+  if (mode === 'hideAndSeek') return variant === 'adventure' ? 12 : 20;
   return 40;
 }
 const ROOM_FULL = 40;   // дефолт для режимов без своего лимита (см. roomCap)
@@ -1316,8 +1317,10 @@ function hsApplyApoc(st) {
       .map(o => ({ x: fin(o.x, -1e5, 1e5), y: fin(o.y, -1e5, 1e5), w: 160, h: 90 }));
     st.cannons = list.filter(o => o && o.type === 'cannon').slice(0, 24)
       .map(o => ({ x: fin(o.x, -1e5, 1e5), y: fin(o.y, -1e5, 1e5), w: 72, h: 44, aim: fin(o.aim, -360, 360) }));
-    // приключение: этажи и враги или волны (см. adventure.js) — их пишет только встроенная карта
+    // приключение: совместный ран (см. adventure.js); roundMs — roundTime самой
+    // карты (как у оригинала twoPlayer, у классики 150 секунд)
     st.advMap = data && !Array.isArray(data) ? (adventure.parseMap(data.adv) || adventure.fromObjects(list)) : null;
+    if (st.advMap && Number.isFinite(+data.roundMs)) st.advMap.roundMs = Math.max(30000, Math.min(600000, +data.roundMs));
     if (!data || !data.apoc || (st.fixedVariant && st.fixedVariant !== 'party')) return;
     // яд на зомби-карте заражает прячущегося (см. hsPoisoned)
     st.hasPoison = list.some(o => o && o.deadly === true);
@@ -2139,7 +2142,7 @@ io.on('connection', (socket) => {
       return;
     }
     const cfgLim = hsRooms.has(room) && hsRooms.get(room).cfg ? hsRooms.get(room).cfg.limit : 0;
-    if (existingRoom && existingRoom.size >= (isDuelRoom(room) ? 2 : cfgLim || roomCap(mode))
+    if (existingRoom && existingRoom.size >= (isDuelRoom(room) ? 2 : cfgLim || roomCap(mode, hsFixedOf(roomName)))
         && (!previousPlayer || previousPlayer.room !== room)) {
       socket.emit('joinDenied', { reason: 'roomFull' });
       return;
@@ -2437,7 +2440,9 @@ io.on('connection', (socket) => {
         fin: !!p.fin,
         hid: !!p.hid,
         // эмоция (идея «Emotions: Sit / Sleep»): только эти две позы
-        pose: p.pose === 'sit' || p.pose === 'sleep' ? p.pose : ''
+        pose: p.pose === 'sit' || p.pose === 'sleep' ? p.pose : '',
+        // призрак «Приключения» (Ctrl 3с): летает сквозь всё, у выхода его не ждут
+        g: !!p.g
       };
       if (p.sk !== undefined) pos.sk = cleanText(p.sk, 120);
       else if (player.position) pos.sk = player.position.sk;   // не прислали — значит не менялся
@@ -3395,6 +3400,7 @@ setInterval(() => {
       if (pos.say !== last.say) { e.s = pos.say || ''; last.say = pos.say; }
       if (!!pos.fin !== !!last.fin) { e.f = pos.fin ? 1 : 0; last.fin = !!pos.fin; }
       if (!!pos.hid !== !!last.hid) { e.d = pos.hid ? 1 : 0; last.hid = !!pos.hid; }
+      if (!!pos.g !== !!last.g) { e.g = pos.g ? 1 : 0; last.g = !!pos.g; }   // призрак «Приключения» (см. movePlayer)
       if ((pos.pose || '') !== (last.pose || '')) { e.p = pos.pose || ''; last.pose = pos.pose || ''; }
       frame.push(e);
     });

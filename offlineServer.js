@@ -186,8 +186,11 @@
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
   var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'broarena', 'towerfall', 'park',
     'farmhouse', 'candy', 'maze', 'sea',
-    /* песочница-город и карты совместного рана (см. maps.js, adventure.js) */
-    'city', 'adventure1', 'adventure2', 'adventure3',
+    /* песочница-город и карты «Приключения» — оригинальные карты сообщества
+       brofist.io (см. maps.js, scripts/fetch_orig_maps.py); офлайн берём
+       небольшие: Sakupen Wall, Classic Map [Teleport], Undertale Parkur,
+       Zombie School, Find the level! (Easy) */
+    'city', 'adv_orig_1', 'adv_orig_2', 'adv_orig_6', 'adv_orig_8', 'adv_orig_9',
     'training-c1', 'training-c2', 'training-c3', 'training-cp1', 'training-cp2', 'training-cp3',
     'training-b1', 'training-b2', 'training-b3', 'training-bp1', 'training-bp2', 'training-bp3',
     'training-t1', 'training-t2', 'training-t3'];

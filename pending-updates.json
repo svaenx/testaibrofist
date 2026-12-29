@@ -628,6 +628,14 @@
   {
    "title": "Hide and Seek rooms of 20",
    "text": "Hide and Seek rooms now hold up to 20 players at once, same as the classic - the rest get a fresh room instead of crowding one."
+  },
+  {
+   "title": "Two Player Adventure: the real thing",
+   "text": "Adventure is now faithful Two Player Adventure: real community maps from brofist.io (Sakupen Wall, Classic Map [Teleport], Undertale Parkur, Zombie School, Toxic Lab and more - author and name kept as on the original). Same mechanics as the original: buttons hold gates open (stand on it for your friend), levers switch moving platforms on, poison sends you back to the last checkpoint, every map has its own round time, and the exit gate counts everyone standing inside (the n/m counter above the gate shows the progress). Holding Ctrl for 3 seconds turns you into a ghost: fly through everything like in the original - ghosts don't count at the exit. Rooms hold 12 players, like twoPlayer in the original."
+  },
+  {
+   "title": "Skins cleared for the new set",
+   "text": "The old built-in skin catalog (30 looks) is removed while the first proper skin set is being prepared. Everyone with an old look equipped now wears the classic figure; the Avatar and Skins Browser pages stay up and will be refilled as soon as the new skins arrive."
   }
  ]
 }

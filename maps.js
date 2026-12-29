@@ -58,7 +58,6 @@ const TOOL_MODES = {
   cover:['hideAndSeek'],
   cannon:['hideAndSeek'],       // пушка «Пиратской войны» — стреляют из неё в режиме «Война»
   camera:['race'], spyFlag:['race'],   // «Шпион» в гонке: камеры и флаг, без которого финиш закрыт
-  enemy:['adventure'], crystal:['adventure'],   // «Приключение» из Map Editor (см. fromObjects в adventure.js)
   checkpoint:['race'],
   grass:null, bush:null, rock:null, fern:null, vine:null, thorn:null,   // декорации природы — рисуются, физику не трогают
   hill:null, ring:null, arc:null,   // крупная природа: холм, травяное кольцо, травяная арка
@@ -67,6 +66,7 @@ const TOOL_MODES = {
   potion:null, gportal:null,        // зелье размера (#1027) и портал гравитации (#1947) — во всех режимах
   // устаревшие типы — принимаем, но в палитре их больше нет
   poison:null, spike:null, bounce:null, platform:null, rotator:null,
+  enemy:null, crystal:null,        // старое ПвЕ-приключение убрано: враг и кристалл живут только в старых картах
   door:null, seeker:null, liquid:null, box:null, superGate:null
 };
 const TOOL_RU = {
@@ -251,12 +251,27 @@ const BUILTIN = [
   { file: 'spybase.json', mapName: 'Spy Base', author: 'qwied', mapType: 'race', ver: 1, play: true },
   // «Find all the stars» (идея игроков с картинкой): звёзды по всей карте, финиш открывается только со всеми
   { file: 'starhunt.json', mapName: 'Find all the stars', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  // «Приключение» (см. adventure.js): совместный платформер-ран как в оригинальном
-  // brofist.io — шипы и пилы, монеты со счётчиком, чекпоинты и общий финиш.
-  // ПвЕ-башня и оборона кристалла убраны вместе с классами и врагами.
-  { file: 'adventure1.json', mapName: 'Adventure 1: Cave', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adventure2.json', mapName: 'Adventure 2: Gears', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adventure3.json', mapName: 'Adventure 3: Garden', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  // «Приключение» (см. adventure.js) — Two Player Adventure оригинала: кооп-паззл-платформер
+  // (кнопки держат ворота, рычаги включают платформы, яд, чекпоинты, общий выход-«ворота»).
+  // Карты — настоящие карты сообщества brofist.io, скачанные с brofist.io/getMapData и
+  // конвертированные в наш формат (см. scripts/fetch_orig_maps.py): автор и название —
+  // как у оригинала, выход/старт/чекпоинты/яд/ворота/платформы совпадают точь-в-точь.
+  { file: 'adv_orig_1.json', mapName: 'Sakupen Wall', author: 'CiNoP', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_2.json', mapName: 'Classic Map [Teleport]', author: 'kazinoru', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_3.json', mapName: 'Жуткие истории', author: '9I_TBOU_HapKOTUK', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_4.json', mapName: 'Toxic Lab', author: 'AHTPACblT-Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_5.json', mapName: 'Orange and Blue (Auto)', author: 'MaTBeN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_6.json', mapName: 'Zombie School', author: 'CoolRed', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_7.json', mapName: 'Night Skyscrapers', author: 'Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_8.json', mapName: 'Undertale Parkur', author: 'Master_Games', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_9.json', mapName: 'Find the level! (Easy)', author: 'Bro_Helper', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_10.json', mapName: 'Level Editor', author: 'SUPER-MEN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_11.json', mapName: 'Pikachu [Collab]', author: 'xXX_XcArToN_XXx', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_12.json', mapName: 'Teleport Map', author: 'XPEHOBUHA', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_13.json', mapName: 'Обучение: как сделать тортик?', author: 'Ant_LICTOPEZ', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_14.json', mapName: 'The Great Ship Robbe', author: 'Ghost_Ghost', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_15.json', mapName: 'Fast train', author: 'A1234', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_16.json', mapName: 'Neon', author: 'Architect', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
   // общая арена отдельных режимов: без неё в пустой копии сайта Murder Mystery, Team Battle и «Вечеринка» стоят «No maps yet»
   { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
   // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):

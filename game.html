@@ -370,7 +370,7 @@ body.mob #msg h1{font-size:38px}
 body{background:#f0f0f0;overflow:hidden}
 </style>
         <script src="offline.js?v=21"></script>
-        <script src="offlineServer.js?v=21"></script>
+        <script src="offlineServer.js?v=22"></script>
         <script src="offlineModes.js?v=14"></script>
 <script src="device.js?v=241"></script>
         <script src="sound.js?v=240"></script>
@@ -1541,6 +1541,18 @@ var PAINT = {
       ctx.fillRect(x,y,Math.min(cs,o.w-x),Math.min(cs,o.h-y));
     }
     ctx.strokeStyle = C.stone3; ctx.lineWidth = 1.6; ctx.strokeRect(.8,.8,o.w-1.6,o.h-1.6);
+    /* Счётчик выхода (egCounter оригинала): «n/m» над воротами — сколько игроков
+       в зоне выхода из общего числа (без призраков, см. BRIDGE.egCounts в game.js). */
+    if(typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.egCounts){
+      var eg = BRIDGE.egCounts(o);
+      if(eg){
+        ctx.fillStyle = "rgba(17,24,39,.85)";
+        ctx.font = "800 15px " + FONTS.sans.css;
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText(eg, o.w/2, -5);
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      }
+    }
   },
   /* Монета приключения (см. adventure.js): подобранные бледнеют, счётчик —
      в верхней плашке (gTeamBox, см. renderAdvTop в game.js). */
@@ -1970,11 +1982,11 @@ var TOOLS = [
   /* «Шпион» (идея 2019 года «Spy mode»): камера ловит взглядом — назад на чекпоинт; флаг шпиона —
      финиш засчитывается, только если несёшь его (см. spyTick и касания в step) */
   {t:"camera",     n:"Камера",      k:"toolCamera",     m:"race"},
-  {t:"spyFlag",    n:"Флаг шпиона", k:"toolSpyFlag",    m:"race"},
-  /* «Приключение» из Map Editor: враги по этажам (башня) или кристалл и враги на краях (оборона) —
-     сервер собирает из них приключение сам (см. fromObjects в adventure.js) */
-  {t:"enemy",      n:"Враг",        k:"toolEnemy",      m:"adventure"},
-  {t:"crystal",    n:"Кристалл",    k:"toolCrystal",    m:"adventure"}
+  {t:"spyFlag",    n:"Флаг шпиона", k:"toolSpyFlag",    m:"race"}
+  /* Враг и кристалл старого ПвЕ-приключения убраны из палитры: «Приключение»
+     теперь — Two Player Adventure оригинала (кооп: кнопки/ворота/рычаги/платформы,
+     яд, чекпоинты и общий выход). В старых картах эти типы остаются легальными,
+     но без своей кнопки — см. «устаревшие типы» в TOOL_MODES (maps.js). */
 ];
 var ENEMY_COL = { slime:"#2f8f3a", skeleton:"#595959", bat:"#3b2a5c", knight:"#595959", ogre:"#6aa84f", boss:"#7c3aed" };
 var MODE_OF = {};
@@ -2528,8 +2540,16 @@ function bMul(k){ var v = typeof BRIDGE !== "undefined" && BRIDGE ? +BRIDGE[k] :
 var pl = {x:0,y:0,w:20,h:60,vx:0,vy:0,ground:false,wall:0,dead:false,face:1,selfJump:false,hidden:false,
   rideOn:null, standPlat:null, teleCooldown:0, grab:null, kick:0, climb:null, jumpLock:false, water:WATER_MAX,
 };
-var keys = {l:false,r:false,u:false};
+var keys = {l:false,r:false,u:false,ctrl:false};
 var coy = 0, buf = 0, hold = 0, grabCd = 0, spawnPt = {x:0,y:0}, done = false, finishTimer = 0;
+/* ═══ ПРИЗРАК (Two Player Adventure оригинала: «Hold "Ctrl" key for 3 seconds
+   to become ghost») ═══ Держишь Ctrl 3 секунды — становишься призраком:
+   летаешь сквозь всё (блоки, ворота, яд), ничего не нажимаешь и не
+   подбираешь, у выхода-«ворот» тебя не ждут. Ещё 3 секунды Ctrl — снова
+   стать игроком. Только в «Приключении» (BRIDGE.ghostMode ставит game.js).
+   ghostHold — прогресс удержания (кадры), полоска рисуется над головой. */
+var ghostAllowed = false, ghostHold = 0;
+var GHOST_HOLD = 180;   // 3 секунды при 60 кадрах/с — как у оригинала
 /* Practice Mode (только Race, включается снаружи через GAME.practice —
    см. game.js): смерть возвращает не на спавн/чекпоинт, а на последнюю
    позицию, где игрок ТОЧНО не касался опасности — «где умер», но не
@@ -2609,6 +2629,7 @@ function restartRun(){
   var sp = findSpawn();
   if(sp){ spawnPt = {x:sp.x, y:sp.y}; lastSafePos = {x:sp.x, y:sp.y}; }
   pl.flag = false; pl.cpFlag = false; pl.cpLives = 0;
+  pl.ghost = false; ghostHold = 0;   // новый забег — снова игроком (как новая карта у оригинала)
   stat(); starHud(); respawn();
 }
 
@@ -2722,6 +2743,7 @@ function die(){
     if(typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.onHazard) BRIDGE.onHazard();
     return;
   }
+  if(pl.ghost) return;   // призрак сквозь всё летает — его ничто не убивает
   if(godMode) return;   // Practice: неуязвимость — та же единая точка входа
   if(pl.dead || done) return;
   pl.dead = true; deaths++; shake = 13; stat();
@@ -3479,13 +3501,26 @@ function step(){
 
   // рядом с игроком объектов мало — дальние даже не проверяем
   var near = nearby(pl.x - 260, pl.y - 260, pl.w + 520, pl.h + 520);
+  /* Переключение призрака: Ctrl держится GHOST_HOLD кадров подряд — тумблер.
+     Вне приключения, после смерти и финиша призрака снимает (ghostOK). */
+  var ghostOK = ghostAllowed && playing && !pl.dead && !done;
+  if(pl.ghost && !ghostOK) pl.ghost = false;
+  if(ghostOK && keys.ctrl){
+    if(ghostHold < GHOST_HOLD) ghostHold++;
+    if(ghostHold >= GHOST_HOLD){
+      ghostHold = 0; pl.ghost = !pl.ghost;
+      burst(pl.x + pl.w/2, pl.y + pl.h/2, 14, pl.ghost ? "#c7d2fe" : "#1e293b", 2.6, 30);
+      if(window.BFSound) BFSound.toggle();
+    }
+  } else if(ghostHold > 0) ghostHold = Math.max(0, ghostHold - 6);   // рано отпустил — полоска плавно гаснет
   var sol = [], i;
-  for(i=0;i<near.length;i++) if(solid(near[i]) && !(near[i].oneWay && !oneWayHolds(near[i]))) sol.push(near[i]);
+  /* Призрак летает сквозь всё: список твёрдых фигур для него пуст */
+  for(i=0;i<near.length;i++) if(!pl.ghost && solid(near[i]) && !(near[i].oneWay && !oneWayHolds(near[i]))) sol.push(near[i]);
   /* Столкновения игроков: опция карты гонки (#401) или настройка комнаты
      пряток (см. roomCollide выше). На других игроков можно встать, как на
      платформу «сквозь снизу» — сбоку и снизу сквозь них проходишь, чтобы
      не толкаться и не застревать. */
-  if((raceCollide || roomCollide) && typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
+  if(!pl.ghost && (raceCollide || roomCollide) && typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
     var ops = BRIDGE.others() || [];
     for(var oi = 0; oi < ops.length; oi++){
       var po = { id: -1 - oi, type: "rect", x: ops[oi].x, y: ops[oi].y, w: ops[oi].w || 22, h: ops[oi].h || 74, oneWay: true };
@@ -3496,7 +3531,7 @@ function step(){
      по кривой провиса, как платформы «сквозь снизу». Провис усиливается, пока кто-то стоит
      на мосту, и распрямляется, когда с него уходят. Восемь секций: площадка под ногами
      совпадает с нарисованной кривой (см. PAINT.bridge), физика остаётся платформенной. */
-  for(i=0;i<near.length;i++) if(near[i].type === "bridge"){
+  for(i=0;i<near.length;i++) if(!pl.ghost && near[i].type === "bridge"){
     var brg = near[i], brgT = 0;
     if(pl.standPlat && pl.standPlat._bridge === brg) brgT = 1;
     else if(typeof BRIDGE !== "undefined" && BRIDGE && BRIDGE.others){
@@ -3714,6 +3749,12 @@ function step(){
        коду не меняются: сесть на платформу или упереться в потолок
        всё ещё можно, просто без гравитации между ними. */
     pl.vy = keys.u ? -FLY_SPEED : FLY_SPEED * 0.35;
+    pl.selfJump = false; buf = 0; coy = 0; hold = 0;
+  } else if(pl.ghost){
+    /* Призрак: вертикаль напрямую от кнопок вверх/вниз, гравитации нет,
+       столкновения пропущены выше (sol пуст) — летает насквозь. */
+    pl.vy = (keys.u ? -FLY_SPEED : 0) + (keys.dn ? FLY_SPEED : 0);
+    pl.ground = false;
     pl.selfJump = false; buf = 0; coy = 0; hold = 0;
   } else {
     /* Кнопку прыжка можно держать: как только игрок коснулся земли,
@@ -4126,6 +4167,10 @@ function step(){
   pl.hidden = false;
   near.forEach(function(o){
     var over = overlaps(o, pl.x, pl.y, pl.w, pl.h);
+    /* Призрак ничего не касается: не подбирает монеты, не жмёт кнопки и
+       рычаги, не берёт чекпоинты и не зажигает финиш. Отпускание кнопок при
+       вылете из них работает как у живого (ветка !over ниже). */
+    if(pl.ghost) over = false;
     // зашёл в укрытие — искатель не видит ни фигуру, ни ник
     if(over && o.hideSpot === true) pl.hidden = true;
     // монета приключения: коснулся — подобрал (счёт и звук, см. adventure.js)
@@ -4334,6 +4379,8 @@ function step(){
   if(!pl.dead) lastSafePos = {x:pl.x, y:pl.y};
 
   if(pl.y > 5000 || pl.y < -6000){
+    if(pl.ghost){ pl.y = Math.min(5000, Math.max(-6000, pl.y)); pl.vy = 0; }   // призрак не умирает — просто дальше не улетит
+    else die();
     /* В прятках die() ничего не делает («умереть нельзя», см. комментарий
        в самой die()) — а respawn() эта ветка не звала вовсе. Игрок,
        провалившийся сквозь дыру в полу или соскользнувший за край карты,
@@ -4406,7 +4453,7 @@ function playersOn(o){
   var n = 1, others = (BRIDGE && BRIDGE.others) ? BRIDGE.others() : null;
   if(others) for(var i = 0; i < others.length; i++){
     var p = others[i];
-    if(p && !p.gone && overlaps(o, p.x, p.y, p.w || 22, p.h || 74)) n++;
+    if(p && !p.gone && !p.g && overlaps(o, p.x, p.y, p.w || 22, p.h || 74)) n++;   // призрак на кнопку не давит
   }
   return n;
 }
@@ -4433,7 +4480,7 @@ function laserFeeds(){
     if(o.type !== "laserFeed" && !o.laser) continue;
     var path = computeLaserPath(o);
     o._beamPts = path.pts;
-    var hit = path.hit;
+    var hit = path.hit && !pl.ghost;   // призрак луч не перекрывает и сам не горит
     if(hit && o.deadly) die();
     if(hit && !o._act){ o._act = true; drive(o); if(window.BFSound) BFSound.toggle(); }
     else if(!hit && o._act){ o._act = false; drive(o); }
@@ -5202,6 +5249,8 @@ function paintFrame(){
     if(pl.gflip){ ctx.translate(0, pl.h); ctx.scale(1, -1); }   // перевёрнутая гравитация — вверх ногами
     // себя в укрытии видно бледным — чужие не видят вообще
     if(pl.hidden) ctx.globalAlpha = 0.35;
+    // призрак — полупрозрачный (и чужие его видят бледным, см. alpha в game.js)
+    if(pl.ghost) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45);
     // невидимость из магазина и выбитый в войне — тоже бледным (см. myAlpha в game.js)
     if(BRIDGE && BRIDGE.myAlpha < 1) ctx.globalAlpha = Math.min(ctx.globalAlpha, Math.max(0.1, BRIDGE.myAlpha));
     // заразился в apoc-раунде — сам теперь выглядишь зомби (см. meIsZombie в game.js)
@@ -5232,6 +5281,14 @@ function paintFrame(){
       var aw = pl.w + 6, ax = pl.w/2 - aw/2, ay = -21, ak = Math.max(0, Math.min(1, pl.water / WATER_MAX));
       ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(ax - 1, ay - 1, aw + 2, 7);
       ctx.fillStyle = ak < 0.25 ? "#ef4444" : "#38bdf8"; ctx.fillRect(ax, ay, aw * ak, 5);
+    }
+    /* Призрак: прогресс удержания Ctrl над головой. Заполнилась — переключает
+       (см. ghostHold в step()); отпустил раньше — полоска плавно гаснет. */
+    if(ghostHold > 0 && !pl.ghost){
+      var gw = pl.w + 6, gx = pl.w/2 - gw/2, gy = pl.water < WATER_MAX ? -30 : -13;
+      var gk = Math.max(0, Math.min(1, ghostHold / GHOST_HOLD));
+      ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(gx - 1, gy - 1, gw + 2, 7);
+      ctx.fillStyle = "#818cf8"; ctx.fillRect(gx, gy, gw * gk, 5);
     }
     ctx.restore();
     /* Corner/Edge jump (CJ/EJ): подсказка над головой на 0.7 с, вспыхивает в момент
@@ -5875,6 +5932,8 @@ document.addEventListener("keydown", function(e){
     }
     if(e.code === "ArrowDown" || e.code === "KeyS"){ keys.dn = true; if(e.code === "ArrowDown") e.preventDefault(); }
     if(e.code === "ShiftLeft" || e.code === "ShiftRight") keys.sh = true;
+    // Ctrl — призрак «Приключения» (держать 3 секунды, см. ghostHold в step())
+    if(e.code === "ControlLeft" || e.code === "ControlRight") keys.ctrl = true;
     if(e.code === "KeyE" && !e.repeat && raceHook) throwHook();
     // F — собрать тыквы на ближайшей грядке (фото IMG_3154: «[f] harvest»)
     if(e.code === "KeyF" && !e.repeat && playing) tryHarvest();
@@ -5907,6 +5966,7 @@ document.addEventListener("keyup", function(e){
     if(e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") keys.u = false;
     if(e.code === "ArrowDown" || e.code === "KeyS") keys.dn = false;
     if(e.code === "ShiftLeft" || e.code === "ShiftRight") keys.sh = false;
+    if(e.code === "ControlLeft" || e.code === "ControlRight") keys.ctrl = false;
     var pk2 = prefKey(e.code); if(pk2) keys[pk2] = false;
   }
 });
@@ -6564,6 +6624,13 @@ window.GAME = BRIDGE = {
   // Practice Mode включается снаружи (game.js) до старта — см. respawn()
   get practice(){ return practiceMode; },
   set practice(v){ practiceMode = !!v; },
+  /* Призрак «Приключения» (см. ghostHold в step()): включается снаружи —
+     game.js ставит его только в комнате-приключении, не в гонке/прятках. */
+  get ghostMode(){ return ghostAllowed; },
+  set ghostMode(v){ ghostAllowed = !!v; if(!ghostAllowed){ ghostHold = 0; } },
+  /* Счётчик выхода «n/m» над воротами финиша (egCounter оригинала): текст
+     или null — решает game.js (только «Приключение», см. PAINT.finishline). */
+  egCounts: null,
   // Практика: неуязвимость и полёт — переключаются в любой момент кнопками в game.js
   get godMode(){ return godMode; },
   set godMode(v){ godMode = !!v; },
@@ -6731,8 +6798,8 @@ addEventListener("beforeunload", function(e){
 <script src="profanity.js?v=240"></script>
 <script src="noteblocks.js?v=1"></script>
 <script src="voice.js?v=1"></script>
-<script src="game.js?v=262"></script>
-        <script src="i18n.js?v=273"></script>
+<script src="game.js?v=263"></script>
+        <script src="i18n.js?v=274"></script>
 <script src="fontSwitch.js?v=241"></script>
         <script src="skinAvatar.js?v=241" defer></script>
 </body>

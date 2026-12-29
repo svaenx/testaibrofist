@@ -122,6 +122,7 @@
     if (pos.w) { o.w = pos.w; o.h = pos.h; }
     if (pos.color) o.color = pos.color;
     if (pos.fin !== undefined) o.fin = !!pos.fin;
+    if (pos.g !== undefined) o.g = !!pos.g;   // призрак «Приключения» (см. movePlayer)
     if (pos.hid !== undefined) o.hid = !!pos.hid;
     if (pos.sk) {
       o.skin = strToSkin(pos.sk);
@@ -1584,9 +1585,27 @@
       var out = [];
       for (var k in others) {
         var o = others[k];
-        if (o && !o.gone) out.push({ x: o.x, y: o.y, w: o.w, h: o.h, gone: o.gone });
+        if (o && !o.gone) out.push({ x: o.x, y: o.y, w: o.w, h: o.h, gone: o.gone, g: o.g });
       }
       return out;
+    };
+    /* Счётчик выхода «n/m» над воротами финиша (egCounter оригинала): сколько
+       не-призраков прямо сейчас в зоне выхода из общего числа не-призраков
+       в комнате. Рисует движок (PAINT.finishline), текст даёт игра. */
+    GAME.egCounts = function (o) {
+      if (MODE !== 'hideAndSeek' || hsVariant !== 'adventure' || !GAME.playing || VIEW || !o) return null;
+      var mp = GAME.pl, inside = 0, total = 0;
+      function inZone(x, y, w, h) { return x + w > o.x && x < o.x + o.w && y + h > o.y && y < o.y + o.h; }
+      if (mp && !mp.ghost) { total++; if (inZone(mp.x, mp.y, mp.w, mp.h)) inside++; }
+      for (var k in others) {
+        var ob = others[k];
+        if (!ob || ob.gone) continue;
+        if (!ob.g) {
+          total++;
+          if (inZone(ob.x, ob.y, ob.w || 22, ob.h || 74)) inside++;
+        }
+      }
+      return inside + '/' + total;
     };
   }
 
@@ -3593,6 +3612,7 @@
         if (e.c !== undefined) o.color = e.c || COLOR_NORMAL;
         if (e.s !== undefined) o.say = e.s || '';
         if (e.f !== undefined) o.fin = !!e.f;
+        if (e.g !== undefined) o.g = !!e.g;   // призрак «Приключения»
         if (e.d !== undefined) o.hid = !!e.d;
         if (e.p !== undefined) o.pose = e.p || '';
         if (e.k !== undefined) {
@@ -3687,6 +3707,7 @@
       patchSkinFromCache(o);
       o.say = d.position.say || '';
       o.fin = !!d.position.fin;
+      o.g = !!d.position.g;
       o.hid = !!d.position.hid;
     });
 
@@ -3837,6 +3858,7 @@
          на время самого вращения (см. setRole('hider')/clearCaught()). */
       hsApocRound = !!d.apoc;
       hsVariant = d.variant || (d.apoc ? 'zombie' : 'classic');
+      GAME.ghostMode = hsVariant === 'adventure';   // призрак (Ctrl 3с) — только в «Приключении»
       hsSecret = null; hsSecretAt = null;   // тайная роль придёт следом (hsSecret)
       hsFixed = d.fixed || null;
       broId = null;
@@ -4197,6 +4219,7 @@
         // у apoc нет искателя-человека, applySeeker ниже не позовут вовсе
         hsApocRound = !!d.apoc;
         if (d.variant) hsVariant = d.variant;
+        GAME.ghostMode = hsVariant === 'adventure';   // призрак (Ctrl 3с) — только в «Приключении»
         trapQuota = d.trap || 0;
         hsMedic = d.medic || null; hsMedicUsed = false;
         // Battle Royale (#84): состояние сжимающейся зоны приходит с фазой раунда
@@ -4270,6 +4293,7 @@
            опять получал бы ярлык обычного искателя вместо зомби. */
         hsApocRound = !!d.apoc;
         if (d.variant) hsVariant = d.variant;
+        GAME.ghostMode = hsVariant === 'adventure';   // призрак (Ctrl 3с) — только в «Приключении»
         GAME.brZone = null;                 // лобби — зона Battle Royale исчезает
         resetTeams();
         setRole('hider');
@@ -4307,6 +4331,7 @@
       // зашли посреди игры — сразу на ту же карту, что у остальных
       if (!STORY) loadServerMap(d.map);
       hsVariant = d.variant || (d.apoc ? 'zombie' : 'classic');
+      GAME.ghostMode = hsVariant === 'adventure';   // призрак (Ctrl 3с) — только в «Приключении»
       hsSecret = d.role || null;
       applyTeamState(d);
       // жетоны, магазин и бой (см. joinState в war.js)
@@ -4432,10 +4457,12 @@
       x: Math.round(p.x), y: Math.round(p.y), w: p.w, h: p.h,
       color: GAME.myColor || COLOR_NORMAL, say: typing || '', fin: !!GAME.done,
       hid: !!GAME.hidden,         // сижу в укрытии — меня не рисуют у других
-      pose: myPose                // эмоция: sit / sleep / ''
+      pose: myPose,               // эмоция: sit / sleep / ''
+      g: !!GAME.pl.ghost          // призрак «Приключения» (Ctrl 3с, см. ghostHold в game.html)
     };
     var moved = pos.x !== prev.x || pos.y !== prev.y || pos.w !== prev.w || pos.h !== prev.h
-      || pos.color !== prev.c || pos.say !== prev.s || pos.fin !== prev.f || pos.hid !== prev.d || pos.pose !== prev.p;
+      || pos.color !== prev.c || pos.say !== prev.s || pos.fin !== prev.f || pos.hid !== prev.d || pos.pose !== prev.p
+      || pos.g !== prev.g;
     var force = now - lastForce > 1000;
 
     /* Один в комнате — канал не тратим: контрольный пакет раз в секунду.
@@ -4455,7 +4482,7 @@
       lastSent = now;
       if (force) lastForce = now;
       prev.x = pos.x; prev.y = pos.y; prev.w = pos.w; prev.h = pos.h;
-      prev.c = pos.color; prev.s = pos.say; prev.f = pos.fin; prev.d = pos.hid; prev.p = pos.pose;
+      prev.c = pos.color; prev.s = pos.say; prev.f = pos.fin; prev.d = pos.hid; prev.p = pos.pose; prev.g = pos.g;
 
       // скин — строка до 120 символов, менять её незачем каждый пакет
       if (mySkinStr !== lastSk) { pos.sk = mySkinStr; lastSk = mySkinStr; }
@@ -4692,7 +4719,9 @@
     if (MODE === 'race' && raceSync && !STORY) return;   // и в общей гонке тоже (raceRooms)
     if (!GAME.done) return;
     var ids = Object.keys(others);
-    for (var i = 0; i < ids.length; i++) if (!others[ids[i]].fin) return;
+    /* Призрак «Приключения» у выхода не нужен: сервер ждёт только не-призраков
+       (см. finishReq в adventure.js), и клиент тут считает так же. */
+    for (var i = 0; i < ids.length; i++) if (!others[ids[i]].fin && !others[ids[i]].g) return;
 
     switching = true;
     if (STORY) {
@@ -6067,10 +6096,12 @@
     if (!box || !advOn()) return;
     box.style.display = '';
     if (adv.v === 'adventure') {
-      box.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" '
-        + 'stroke-width="2" style="vertical-align:-2px"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg> '
-        + esc(TR('advCoinsLbl', 'Монеты')) + ': <b>' + (GAME.coins | 0) + (adv.coinsMax ? '/' + adv.coinsMax : '') + '</b>'
-        + ' · ' + esc(TR('advFinishHint', 'Финиш засчитывается, когда до него доберутся все'));
+      /* Two Player Adventure оригинала: выход — «ворота» (все внутри — победа);
+         монеты есть не на каждой карте (у карт-оригиналов их нет вовсе). */
+      var coinsHtml = adv.coinsMax ? esc(TR('advCoinsLbl', 'Монеты')) + ': <b>' + (GAME.coins | 0) + '/' + adv.coinsMax + '</b> · ' : '';
+      box.innerHTML = coinsHtml
+        + esc(TR('advGateHint', 'Выход-ворота: победа, когда все внутри'))
+        + ' · ' + esc(TR('advGhostHint', 'Ctrl (3 с) — призрак'));
       return;
     }
     var alive = Object.keys(adv.en).length;
@@ -6359,6 +6390,7 @@
       ctx.translate(o.x, o.y);
       if (war && phase === 'round' && !warAlive(id)) ctx.globalAlpha = 0.25;   // выбит — бледный, пока не вернётся
       if (adv && phase === 'round' && adv.hp[id] !== undefined && !advAlive(id)) ctx.globalAlpha = 0.25;
+      if (o.g) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45);   // призрак «Приключения» — бледный и сквозь всё
       // заражён в apoc-раунде — выглядит зомби, а не обычной фигуркой
       // (см. hsApocRound/hsSeekerIds — тот же набор, что красит полосу под ником)
       var fit = outfitFor(id);
