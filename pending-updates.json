@@ -2,8 +2,8 @@
   "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
   "updates": [
     {
-      "title": "Every map now loads — no more missing maps",
-      "text": "Fixed the bug where the game said there was no map (no start point) almost everywhere: the Adventure room now picks real catalog maps by file (the old name table went stale after the mass catalog download) and bots in Adventure walk to the exit gate like allies. Two Player Adventure maps are now classified as race maps (only [race, adventure]): the general Race mode, the Race daily and the Maps Browser Race filter play the full 385-map original catalog from round one, the Two Player Adventure filter works again, and hide-and-seek rooms never get platformer maps by mistake. The sandbox also stops offering its old Local Test labs first in race rotation, and stale built-in catalog entries left in browser storage are cleaned up on load."
+      "title": "Fixed the \"No start point\" error on almost every map",
+      "text": "The game could show \"No start point\" or \"No maps yet\" on Maps Browser maps: the offline catalog answered with a not-yet-loaded marker, and the local fetch interceptor swallowed the static map file behind it, so the engine got a map without objects. Now every built-in map is present in the catalog right away (its data streams in from the static file the moment it is requested), static .json files are never intercepted again, and the editor resolves the same marker when opening a map for editing. On top of that: Two Player Adventure maps are classified as race maps (only [race, adventure]) - the general Race mode, its daily map and the Maps Browser Race filter now play the 385-map original catalog from round one; the Two Player Adventure filter works; hide-and-seek rooms no longer get platformer maps; the Adventure room picks real catalog maps by file and its bots walk to the exit gate as allies; race rotation no longer starts with the old Local Test labs."
     },
     {
       "title": "The first skins have arrived",

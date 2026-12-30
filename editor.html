@@ -380,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.mob #toolTip{display:none!important}
 body.mob #hint{display:none}
 </style>
-        <script src="offline.js?v=22"></script>
+        <script src="offline.js?v=23"></script>
 <script src="offlineServer.js?v=25"></script>
 <script src="device.js?v=241"></script>
         <script src="sound.js?v=240"></script>
@@ -8302,6 +8302,16 @@ requestAnimationFrame(loop);
   fetch("/getMapData?author=" + encodeURIComponent(ea) + "&mapName=" + encodeURIComponent(em),
         {credentials:"same-origin"})
     .then(function(r){ return r.json(); })
+    .then(function(data){
+      /* офлайн-сервер мог ещё не докатить карту каталога: /getMapData отвечает
+         маркером {"builtinFile":…} без объектов — берём файл со статики
+         (см. resolveBuiltinMapData в game.js), иначе редактор открывает пустоту */
+      var o = null;
+      try { o = typeof data === "string" ? JSON.parse(data) : data; } catch(e) {}
+      if(o && o.builtinFile && !o.objects)
+        return fetch("builtinMaps/" + o.builtinFile).then(function(r2){ return r2.ok ? r2.text() : data; }).catch(function(){ return data; });
+      return data;
+    })
     .then(function(data){
       if(!data){ dialog(TR("mapNotFoundTitle","Карта не найдена"), TR("mapNotFoundBody","Не удалось загрузить «{name}».").replace("{name}", em), null); return; }
       BRIDGE.loadMap(data);

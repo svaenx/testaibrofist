@@ -980,7 +980,13 @@
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var path = new URL(url, location.href).pathname;
-    return path.charAt(0) === '/' && !/^\/[^/]+\.(png|jpg|jpeg|gif|webp|svg|css|js|html|json|mp3|wav|woff2?)$/i.test(path)
+    /* статичные файлы (builtinMaps/<карта>.json, data/*.json …) перехватчиком не
+       берём: раньше регулярка пропускала только ОДИН сегмент пути, и fetch
+       'builtinMaps/adv_orig_N.json' из resolveBuiltinMapData (game.js) уходил в
+       localApi -> 404, маркер builtinFile доезжал до движка как карта без
+       объектов — «Нет точки старта» на каждой карте, ещё не докатившейся в
+       офлайн-каталог. Расширение в конце пути — достаточный признак статики. */
+    return path.charAt(0) === '/' && !/\.(png|jpg|jpeg|gif|webp|svg|css|js|html|json|mp3|wav|woff2?)$/i.test(path)
       ? localApi(input, init)
       : (originalFetch ? originalFetch(input, init) : Promise.reject(new Error('fetch unavailable')));
   };

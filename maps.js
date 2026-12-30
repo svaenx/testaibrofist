@@ -780,22 +780,27 @@ function seedBuiltin() {
     if (!b) { maps.splice(i, 1); changed = true; }
   }
   for (const b of BUILTIN) {
-    let data;
+    let data = null;
     try { data = fs.readFileSync(path.join(__dirname, 'builtinMaps', b.file), 'utf8'); JSON.parse(data); }
-    catch (e) { continue; }                              // файла нет (копия для тестов) — пропускаем
+    catch (e) { data = null; }       // файла ещё нет (офлайн-сервер докачивает каталог с фона) — запись всё равно создаём
     // low() объявлена ниже, а load() зовётся раньше — сравниваем здесь же
     const lc = v => String(v || '').toLowerCase();
     const m = maps.find(x => lc(x.author) === lc(b.author) && lc(x.mapName) === lc(b.mapName));
     const kind = b.play ? { showcase: false, only: b.only } : { showcase: true };
     if (!m) {
-      maps.push(Object.assign({ mapName: b.mapName, mapType: b.mapType, mapData: data, author: b.author,
+      /* запись есть сразу даже без содержимого: /getMapData тогда отдаст маркер
+         {"builtinFile":…}, и клиент возьмёт карту со статики (resolveBuiltinMapData
+         в game.js) — иначе в первые секунды весь каталог «за пределами» первичной
+         докачки отвечает «карты нет». Когда файл докатится (offlineServer.js
+         дергает seed() повторно), mapData наполнится здесь же. */
+      maps.push(Object.assign({ mapName: b.mapName, mapType: b.mapType, mapData: data || '', author: b.author,
                   date: Date.now(), created: Date.now(), rating: 0, votes: {}, boostLikes: 0, boostDislikes: 0,
                   inGameModes: [], builtinVer: b.ver, builtinFile: b.file }, kind));
       changed = true;
     } else if (m.builtinVer && m.builtinVer < b.ver) {
-      Object.assign(m, { mapData: data, mapType: b.mapType, builtinVer: b.ver }, kind);
+      Object.assign(m, { mapData: data || m.mapData || '', mapType: b.mapType, builtinVer: b.ver }, kind);
       changed = true;
-    } else if (m.builtinVer && !m.mapData) {
+    } else if (m.builtinVer && !m.mapData && data) {
       /* каталог мог быть сохранён без содержимого карт (в браузере builtin-файлы
          живут в памяти и докачиваются с фона — см. offlineServer.js): вернём mapData */
       m.mapData = data;
