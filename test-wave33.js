@@ -85,6 +85,13 @@ function scriptsParse(file) {
       ok(!reg.includes("file: '" + bad), 'мультяшная карта убрана из BUILTIN: ' + bad);
     }
     ok(!fs.existsSync(path.join(__dirname, 'builtinMaps', 'city.json')) && fs.existsSync(path.join(__dirname, 'builtinMaps', 'hs_orig_1.json')), 'в builtinMaps только файлы оригинала');
+    /* классификация каталога: приключения — карты гонки (only ['race','adventure']),
+       гонка берёт их как обычный пул race, прятки — нет; комната «Приключение» —
+       через alias KIND_OF.adventure -> race; ver=2 перезаливает каталог у игроков */
+    ok(/mapType: 'race', ver: 2, play: true, only: \['race', 'adventure'\] \}/.test(reg), 'приключения оригинала — карты race с only [race, adventure]');
+    ok(/const KIND_OF = \{ adventure: 'race' \};/.test(reg), 'rawPool: adventure — alias на race (комната «Приключение» берёт каталог)');
+    ok(/m\.mapType === 'race' && onlyOf\(m\)\.indexOf\('adventure'\) !== -1/.test(reg), 'фильтр «Two Player Adventure» в Maps Browser ищет каталог оригинала');
+    ok(/x\.file === m\.builtinFile &&/.test(reg), 'seedBuiltin убирает встроенные записи прошлых версий (устаревшие имена/типы)');
   }
 
   console.log('4. Servers: имена кликабельны:');

@@ -22,8 +22,10 @@
   /* только карты оригинала (см. maps.js): прятки — общие карты Hide and Seek
      brofist.io, «Приключение» — небольшие оригинальные карты Two Player Adventure */
   var HS_FILES = ['hs_orig_1.json', 'hs_orig_2.json', 'hs_orig_3.json', 'hs_orig_4.json', 'hs_orig_5.json', 'hs_orig_6.json', 'hs_orig_7.json', 'hs_orig_8.json', 'hs_orig_9.json', 'hs_orig_10.json', 'hs_orig_11.json', 'hs_orig_12.json', 'hs_orig_13.json', 'hs_orig_14.json', 'hs_orig_15.json', 'hs_orig_16.json'];
+  /* «Приключение»: небольшие оригинальные карты Two Player Adventure (adv_orig_1..30 —
+     их офлайн-сервер кладёт в каталог сразу при boot, см. CORE в offlineServer.js). */
   var BUILTIN = { classic: HS_FILES, murder: HS_FILES, team: HS_FILES, war: HS_FILES, party: HS_FILES,
-    adventure: ['adv_orig_330.json', 'adv_orig_42.json', 'adv_orig_44.json']};
+    adventure: ['adv_orig_1.json', 'adv_orig_14.json', 'adv_orig_16.json']};
   var LOBBY_MS = 9000, ROULETTE_MS = 3500;
 
   /* ---- физика ботов: та же, что у игрока в game.html (скорость бега MAX_VX, гравитация G() при
@@ -205,7 +207,7 @@
     });
 
     var st = { phase: 'lobby', roundNum: 0, variant: 'classic', fixedVariant: variant, endsAt: 0, map: null, mapData: null,
-      spots: [], cannons: [], advMap: null, apoc: false, hasPoison: false, caughtSet: new Set(), caughtSent: false,
+      spots: [], cannons: [], advMap: null, advFin: null, apoc: false, hasPoison: false, caughtSet: new Set(), caughtSent: false,
       seekerIds: new Set(), seekerId: null, seekerName: '', sheriffId: null, sheriffName: '', ctf: null, dom: null, teams: null, teamList: null, bases: null, domPoints: null, timer: null };
 
     /* ---- поддельный io: комнате и самому игроку — на экран, ботам — в их «мозги» ---- */
@@ -244,15 +246,24 @@
     var party = mods.party(deps), adventure = mods.adventure(deps), war = mods.war(deps);
     var map = function () { return st.map ? { author: st.map.author, mapName: st.map.mapName } : null; };
 
-    /* ---- карты: встроенные уровни режима (builtinMaps/) кладём в карты песочницы ---- */
+    /* ---- карты: встроенные уровни режима (builtinMaps/) кладём в карты песочницы ----
+       Автор и название — из каталога оригинала (maps.js BUILTIN): офлайн-сервер сеет
+       записи со builtinFile, ищем по нему. Старая таблица и имя файла — запасные
+       варианты (когда офлайн-сервера нет вовсе): иначе клиент потом не найдёт карту
+       через /getMapData — у комнаты одно имя, у каталога другое — «Карт пока нет». */
     function loadMaps() {
       return Promise.all(BUILTIN[variant].map(function (f) {
         return o.raw('builtinMaps/' + f, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
-          /* автор и название — ровно как у оригинала (см. BUILTIN в maps.js) */
-          var info = { 'adv_orig_1.json': ['CiNoP', 'Sakupen Wall'], 'adv_orig_2.json': ['kazinoru', 'Classic Map [Teleport]'], 'adv_orig_6.json': ['CoolRed', 'Zombie School'],
+          var seeded = null;
+          try {
+            var all = api.getMaps() || [];
+            for (var i = 0; i < all.length; i++) if (all[i] && all[i].builtinFile === f) { seeded = all[i]; break; }
+          } catch (e) {}
+          var info = seeded ? [seeded.author, seeded.mapName]
+            : ({ 'adv_orig_1.json': ['CiNoP', 'Sakupen Wall'], 'adv_orig_2.json': ['kazinoru', 'Classic Map [Teleport]'], 'adv_orig_6.json': ['CoolRed', 'Zombie School'],
             'hs_orig_1.json': ['san-fran', 'Society (дроп, авто)'], 'hs_orig_2.json': ['57TOxic_CaT84', 'Поиграеш со мной? (хых)'], 'hs_orig_3.json': ['57TOxic_CaT84', 'это кошмар...'],
             'hs_orig_4.json': ['57TOxic_CaT84', 'ТЕБЯ АТАКУЮТ НЕ ИГНОРЬ'], 'hs_orig_5.json': ['57TOxic_CaT84', 'Бро ред что с тобой? (edit)'], 'hs_orig_6.json': ['57TOxic_CaT84', 'Бро ред что с тобой?'],
-            'hs_orig_7.json': ['Gamer_9.9.9', 'Test'], 'hs_orig_8.json': ['PIDORAS1234', 'pissy'], 'hs_orig_9.json': ['57TOxic_CaT84', 'Тут ппц'] }[f] || ['Brofist.online', f];
+            'hs_orig_7.json': ['Gamer_9.9.9', 'Test'], 'hs_orig_8.json': ['PIDORAS1234', 'pissy'], 'hs_orig_9.json': ['57TOxic_CaT84', 'Тут ппц'] }[f] || ['Brofist.online', f]);
           var rec = api.findMap(info[0], info[1]);
           if (!rec) { rec = { mapName: info[1], author: info[0], mapType: 'hideAndSeek', date: Date.now(), rating: 5, likes: 0, dislikes: 0, commentCount: 0,
             comments: [], votes: {}, favorites: {}, inGameModes: [], mapData: data }; api.maps.push(rec); }
@@ -279,6 +290,9 @@
       st.apoc = false;
       var sp = list.filter(function (x) { return x && x.type === 'spawn'; })[0];
       st.spawn = sp ? { x: +sp.x, y: +sp.y } : { x: 100, y: 100 };
+      // выход-«ворота» карты: боты-союзники в «Приключении» идут к нему (см. goalOf)
+      var fn = list.filter(function (x) { return x && x.type === 'finishline'; })[0];
+      st.advFin = fn ? { x: +fn.x || 0, y: +fn.y || 0, w: +fn.w || 52, h: +fn.h || 126 } : null;
     }
     function place(b, at) {
       var base = at && isFinite(+at.x) ? at : st.spawn;
@@ -501,7 +515,6 @@
        стреляют только по тем, кого видят, — с упреждением и небольшой ошибкой, в живом темпе;
        пираты встают к своим пушкам. В Capture the Flag носят флаг и догоняют похитителя,
        в Domination и контрольных точках идут на чужие точки. */
-    var WEAPONS = ['sword', 'bow', 'fire'];
     // оружие войны — те же числа, что у игрока (WPN в game.js); range — на каком расстоянии бот держится
     var BW = {
       fist:   { cd: 360, range: 45 },
@@ -785,11 +798,11 @@
     function goalOf(b) {
       if (st.adv) {
         var a = st.adv;
-        if (st.phase !== 'round' || a.over || (a.down && a.down.has(b.id))) return null;
-        var e = null, ed = 1e9;
-        a.en.forEach(function (x) { if (x.hp > 0) { var d = Math.abs(x.x - b.position.x) + Math.abs(x.floorY - (b.position.y + 100)) * 3; if (d < ed) { ed = d; e = x; } } });
-        b.foe = e;
-        return e ? { x: e.x - 15 + (b.position.x + 15 < e.x ? -60 : 60), y: e.floorY - 100 } : null;
+        // совместный ран (Two Player Adventure): боты — союзники, идут к выходу-воротам
+        // карты (врагов и босса в этом режиме больше нет — см. adventure.js)
+        if (st.phase !== 'round' || a.over) return null;
+        var f = st.advFin;
+        return f ? { x: f.x + f.w / 2 - 15, y: f.y + f.h - 100 } : null;
       }
       if (st.caughtSet && st.caughtSet.has(b.id) && st.phase === 'round') return null;
       if (st.variant === 'murder' || classic) {
@@ -848,7 +861,6 @@
         }
         // охотник коснулся цели — поимка по правилам режима (doCatch)
         if (b.prey && hunting(b) && b.prey.position && Math.abs(b.prey.position.x - b.position.x) < 50 && Math.abs(b.prey.position.y - b.position.y) < 110) doCatch(b.id, b.prey.id);
-        if (st.adv && b.foe && st.phase === 'round') { b.sid = (b.sid || 0) + 1; WEAPONS.forEach(function (w) { adventure.hit(st, room, b.id, { w: w, e: b.foe.id, sid: b.sid }); }); }
       });
       stepBotShots(dt);
     }

@@ -290,7 +290,11 @@
     var favOnly = sp.get('favoritesOnly') === '1';
     var user = currentUser();
     var result = maps.filter(function (m) {
-      return (!type || m.mapType === type) && (!author || m.author.toLowerCase().indexOf(author) !== -1) && (!favOnly || (user.favoriteMaps || []).indexOf(mapKey(m.author, m.mapName)) !== -1);
+      /* «Two Player Adventure» — встроенные карты оригинала (mapType 'race', only
+         ['race','adventure'], см. BUILTIN в maps.js) — тот же отбор, что на сервере */
+      var typeOk = !type || m.mapType === type ||
+        (type === 'adventure' && m.mapType === 'race' && [].concat(m.only || []).indexOf('adventure') !== -1);
+      return typeOk && (!author || m.author.toLowerCase().indexOf(author) !== -1) && (!favOnly || (user.favoriteMaps || []).indexOf(mapKey(m.author, m.mapName)) !== -1);
     });
     var sort = sp.get('sortBy') || 'rating';
     result.sort(function (a, b) { return sort === 'date' ? b.date - a.date : (b.rating - a.rating || a.mapName.localeCompare(b.mapName)); });
@@ -846,6 +850,11 @@
     function raceRound() {
       clearTimeout(raceT);
       var list = (window.BFOffline && BFOffline.getMaps('race')) || [];
+      /* карты каталога оригинала (builtinFile, см. maps.js BUILTIN) — первыми:
+         лаборатории песочницы «Local Test» остаются в конце ротации, а не
+         первыми двумя раундами (их индексы в каталоге — 0 и 1) */
+      list = list.filter(function (m) { return m && m.builtinFile; })
+        .concat(list.filter(function (m) { return m && !m.builtinFile; }));
       var map = list.length ? list[raceK % list.length] : null;
       racePhaseMap = map;
       fire('racePhase', { phase: 'round', map: map, msLeft: 120000, goal: '', roundNum: ++raceK });
