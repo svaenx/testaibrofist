@@ -2,6 +2,18 @@
  "base": "9391dace7210a2f76b7193694cdbe375e6f4985d",
  "updates": [
   {
+   "title": "The first skins have arrived",
+   "text": "The built-in catalog is back with the first 7 looks - the same ones the original brofist.io shop sold: Rainbow, Outline, Minecraft, Sans, Creeper, Enderman and Shadow. All free (price 0), worn on Avatar or Skins Browser, and visible everywhere: in the game, in the header and in the profile."
+  },
+  {
+   "title": "Adventure maps rebuilt from the original data",
+   "text": "The 16 Two Player Adventure maps are re-converted from brofist.io with a rewritten converter. Moving platforms now travel at the original linear speed (they used to teleport across the whole map - that is why the maps could not be completed). Rotating bars spin at the original rate, invisible walls and solid star-blocks (the spiky balls) block the way again, and map labels, author signs and arrows ('Wait for platform', '->', spike strips) are drawn once more. Spawn and checkpoint markers are invisible like on the original - no more yellow boxes and red flags."
+  },
+  {
+   "title": "Strict flat style like the original",
+   "text": "Blocks, circles and triangles are now drawn flat with a thin black outline - the way brofist.io draws its figures. The soft shadows and the cartoon dark contour are gone, and map captions use a lighter font weight. Map pictures now match the clean strict look of the original."
+  },
+  {
    "title": "The project is renamed from AIBROFIST to Brofist.online",
    "text": "Everywhere on the site the old AIBROFIST name is replaced with Brofist.online: in the browser tab and page titles, in the top bar brand, in share cards and canonical links, in the manifest and package info, in sign texts and on the star tee, in the Discord bot (its nickname, about card, rules cards, server-rules posts and presence), in the backup file format and in the towerfall map caption. Site links now point to brofist.online. Old AIBROFIST backup files still restore fine, and nothing else about the game changed."
   },

@@ -821,6 +821,13 @@ var PAINT = {
     // скруглённые углы (идея «скруглённые линии»): только картинка, столкновения — по рамке
     if(+o.radius > 0){ rr(0, 0, o.w, o.h, Math.min(+o.radius, o.w/2, o.h/2)); ctx.fill(); }
     else ctx.fillRect(0,0,o.w,o.h);
+    /* Чёрная обводка — строгий стиль оригинала brofist.io: фигуры там плоские,
+       с чёрным контуром, без мягких теней. Обводка внутрь рамки (хитбокс
+       совпадает с картинкой), толщина растёт с размером, но не больше 3px. */
+    var lw = Math.max(1.2, Math.min(3, Math.min(o.w, o.h) * 0.06));
+    ctx.strokeStyle = "#000000"; ctx.lineWidth = lw;
+    if(+o.radius > 0){ rr(0, 0, o.w, o.h, Math.min(+o.radius, o.w/2, o.h/2)); ctx.stroke(); }
+    else ctx.strokeRect(lw/2, lw/2, o.w - lw, o.h - lw);
   },
   water: function(o){
     /* Вода: полупрозрачная заливка с бегущей волной на поверхности.
@@ -842,6 +849,10 @@ var PAINT = {
     if(o.balloon){ PAINT.balloon(o); return; }   // шар: конверт по хитбоксу круга
     ctx.fillStyle = shapeFill(o);
     ctx.beginPath(); ctx.ellipse(o.w/2,o.h/2,o.w/2,o.h/2,0,0,6.2832); ctx.fill();
+    // чёрная обводка — строгий стиль оригинала (см. PAINT.rect)
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = Math.max(1.2, Math.min(3, Math.min(o.w, o.h) * 0.06));
+    ctx.stroke();
   },
   /* Воздушный шар (фото IMG_3149): конверт ровно по хитбоксу круга — полосатый,
      плоские цвета, ни одного градиента; канаты и корзина рисуются ниже рамки
@@ -883,10 +894,16 @@ var PAINT = {
     ctx.beginPath(); ctx.moveTo(tp[0][0], tp[0][1]);
     for(var ti=1; ti<tp.length; ti++) ctx.lineTo(tp[ti][0], tp[ti][1]);
     ctx.closePath(); ctx.fill();
+    // чёрная обводка — строгий стиль оригинала (см. PAINT.rect)
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = Math.max(1.2, Math.min(3, Math.min(o.w, o.h) * 0.06));
+    ctx.stroke();
   },
   text: function(o){
     ctx.fillStyle = o.fill || C.ink;
-    ctx.font = "800 " + Math.max(9,o.h) + "px " + ((FONTS[o.font] || FONTS.sans).css);
+    /* Обычная насыщенность — как надписи в оригинале (жирный 800 делал
+       текст «мультяшным»; подсказки карт в оригинале тонкие). */
+    ctx.font = "500 " + Math.max(9,o.h) + "px " + ((FONTS[o.font] || FONTS.sans).css);
     ctx.textBaseline = "top";
     // {online}, {rooms}, {room1}… — живые данные о серверах, см. liveText.js
     // многострочный текст (#466): строки разделяются переводом строки — и в игре, и в редакторе
@@ -4931,34 +4948,11 @@ function paint(o, isSel){
   // прозрачность фигуры (0.1…1) и полупрозрачность невидимого в игре — в редакторе
   if(o.alpha !== undefined && +o.alpha < 1) ctx.globalAlpha *= Math.max(0.1, +o.alpha);
   if(o.inv) ctx.globalAlpha *= 0.45;
-  /* Единый визуальный финиш для игровых моделей: мягкая контактная тень
-     и тонкий контур по реальному игровому силуэту. Не меняет хитбоксы,
-     цвета объектов, физику или сохранённые параметры карт. */
-  var modelHasSolidShape = SOLID.indexOf(o.type) !== -1;
-  if(modelHasSolidShape){
-    ctx.shadowColor = "rgba(0,0,0,.24)";
-    ctx.shadowBlur = Math.max(2, Math.min(7, Math.min(o.w,o.h)*0.035));
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = Math.max(1, Math.min(3, Math.min(o.w,o.h)*0.012));
-  }
+  /* Строгий плоский стиль оригинала brofist.io: без мягких теней и без
+     «мультяшного» тёмного контура поверх фигур — только заливка и чёрная
+     обводка внутри самой отрисовки типа (см. PAINT.rect). Хитбоксы, цвета
+     и сохранённые параметры карт не тронуты. */
   (PAINT[o.type] || PAINT.rect)(o);
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  // Общий тонкий тёмный контур делает разные по форме модели частью одного
-  // мультяшного набора. Пользовательская толщина/цвет контура остаются главнее.
-  if(modelHasSolidShape && !(+o.strokeW > 0)){
-    var modelOutline = rawPoly(o);
-    ctx.beginPath();
-    ctx.moveTo(modelOutline[0][0], modelOutline[0][1]);
-    for(var moi=1; moi<modelOutline.length; moi++) ctx.lineTo(modelOutline[moi][0], modelOutline[moi][1]);
-    ctx.closePath();
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(0,0,0,.62)";
-    ctx.lineWidth = Math.max(1, Math.min(2.2, Math.min(o.w,o.h)*0.018));
-    ctx.stroke();
-  }
   // обводка с толщиной (идея «outline»): по силуэту фигуры
   if(+o.strokeW > 0 && SOLID.indexOf(o.type) !== -1){
     var sp = rawPoly(o);

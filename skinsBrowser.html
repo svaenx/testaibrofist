@@ -93,7 +93,9 @@
 
   <div class="sbTop">
     <div class="sbTopCols" data-i18n="sbTitle">Skins</div>
-    <div class="sbPager">
+    <!-- Номера страниц и стрелки появляются, только когда страниц
+         больше одной (см. load(): pages > 1) -->
+    <div class="sbPager" style="display:none">
       <button id="sbPrev" title="&lt;">&lt;</button>
       <span class="sbPageNo" id="sbPageNo">1</span>
       <button id="sbNext" title="&gt;">&gt;</button>
@@ -109,7 +111,7 @@
 <script src="fontSwitch.js?v=241"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
-<script src="skinPresets.js?v=241"></script>
+<script src="skinPresets.js?v=242"></script>
 <script src="skinAvatar.js?v=241" defer></script>
 <script src="shell.js?v=258"></script>
 <script src="abuseShow.js?v=240" defer></script>
@@ -192,6 +194,11 @@
         var lbl = String(d.page || '1/1').split('/');
         page = parseInt(lbl[0], 10) || 1;
         pages = parseInt(lbl[1], 10) || 1;
+        /* Нумерация и стрелки — ТОЛЬКО когда страниц больше одной:
+       пока каталог умещается в одну страницу (сейчас 7 скинов при
+       PER_PAGE 18), пейджер на странице не показывается вовсе. */
+        var pager = $('sbPrev').parentNode;
+        if (pager) pager.style.display = pages > 1 ? 'flex' : 'none';
         $('sbPageNo').textContent = page + '/' + pages;
         $('sbPrev').disabled = page <= 1;
         $('sbNext').disabled = page >= pages;
