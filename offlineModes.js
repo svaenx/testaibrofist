@@ -19,8 +19,12 @@
     var out = []; for (var i = 1; i <= n; i++) out.push('Bot ' + i);
     return out;
   }
-  // обычные прятки берут ещё и все карты пряток песочницы (см. loadMaps)
-  var BUILTIN = { classic: ['broarena.json'], murder: ['broarena.json'], team: ['broarena.json'], war: ['piratebay.json'], party: ['broarena.json'], adventure: ['brotower.json', 'crystaldefense.json'] };
+  /* только карты оригинала (см. maps.js): прятки — общие карты Hide and Seek
+     brofist.io, «Приключение» — небольшие оригинальные карты Two Player Adventure */
+  var HS_FILES = ['hs_orig_1.json', 'hs_orig_2.json', 'hs_orig_3.json', 'hs_orig_4.json', 'hs_orig_5.json',
+    'hs_orig_6.json', 'hs_orig_7.json', 'hs_orig_8.json', 'hs_orig_9.json'];
+  var BUILTIN = { classic: HS_FILES, murder: HS_FILES, team: HS_FILES, war: HS_FILES, party: HS_FILES,
+    adventure: ['adv_orig_1.json', 'adv_orig_2.json', 'adv_orig_6.json'] };
   var LOBBY_MS = 9000, ROULETTE_MS = 3500;
 
   /* ---- физика ботов: та же, что у игрока в game.html (скорость бега MAX_VX, гравитация G() при
@@ -245,9 +249,13 @@
     function loadMaps() {
       return Promise.all(BUILTIN[variant].map(function (f) {
         return o.raw('builtinMaps/' + f, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
-          var name = { 'piratebay.json': 'Pirate Bay', 'broarena.json': 'Bro Arena', 'brotower.json': 'Bro Tower', 'crystaldefense.json': 'Crystal Defense' }[f];
-          var rec = api.findMap('qwied', name);
-          if (!rec) { rec = { mapName: name, author: 'qwied', mapType: 'hideAndSeek', date: Date.now(), rating: 5, likes: 0, dislikes: 0, commentCount: 0,
+          /* автор и название — ровно как у оригинала (см. BUILTIN в maps.js) */
+          var info = { 'adv_orig_1.json': ['CiNoP', 'Sakupen Wall'], 'adv_orig_2.json': ['kazinoru', 'Classic Map [Teleport]'], 'adv_orig_6.json': ['CoolRed', 'Zombie School'],
+            'hs_orig_1.json': ['san-fran', 'Society (дроп, авто)'], 'hs_orig_2.json': ['57TOxic_CaT84', 'Поиграеш со мной? (хых)'], 'hs_orig_3.json': ['57TOxic_CaT84', 'это кошмар...'],
+            'hs_orig_4.json': ['57TOxic_CaT84', 'ТЕБЯ АТАКУЮТ НЕ ИГНОРЬ'], 'hs_orig_5.json': ['57TOxic_CaT84', 'Бро ред что с тобой? (edit)'], 'hs_orig_6.json': ['57TOxic_CaT84', 'Бро ред что с тобой?'],
+            'hs_orig_7.json': ['Gamer_9.9.9', 'Test'], 'hs_orig_8.json': ['PIDORAS1234', 'pissy'], 'hs_orig_9.json': ['57TOxic_CaT84', 'Тут ппц'] }[f] || ['Brofist.online', f];
+          var rec = api.findMap(info[0], info[1]);
+          if (!rec) { rec = { mapName: info[1], author: info[0], mapType: 'hideAndSeek', date: Date.now(), rating: 5, likes: 0, dislikes: 0, commentCount: 0,
             comments: [], votes: {}, favorites: {}, inGameModes: [], mapData: data }; api.maps.push(rec); }
           else rec.mapData = data;          // встроенная карта всегда свежая (её могли перерисовать)
           return rec;

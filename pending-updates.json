@@ -648,6 +648,10 @@
   {
    "title": "Skins cleared for the new set",
    "text": "The old built-in skin catalog (30 looks) is removed while the first proper skin set is being prepared. Everyone with an old look equipped now wears the classic figure; the Avatar and Skins Browser pages stay up and will be refilled as soon as the new skins arrive."
+  },
+  {
+   "title": "Only original maps, and skins now match the original figure",
+   "text": "Every cartoonish map of our own drawing is removed. The game now ships only real maps from brofist.io: all 9 Hide and Seek maps and 4 Sandbox builds downloaded from the live server, plus 20 fresh top Two Player Adventure maps (adv_orig_17-36) on top of the first 16 - authors and names exactly as in the original. The Training page with our own race maps is gone. The invisible 'Kontur' skin is deleted, and skin figures now match the original: circle head with a straight rectangular body (square corners by the hitbox), no more rounded capsule. The Avatar page shows page numbers and arrows only when the catalog grows past one page."
   }
  ]
 }

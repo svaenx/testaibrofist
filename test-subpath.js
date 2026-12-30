@@ -48,8 +48,8 @@ let pass = 0, fail = 0; const ok = (c, n, d) => { c ? pass++ : fail++; console.l
   await p.evaluate(() => BFOfflineServer.playAs('Local Tester'));
 
   console.log('Чистые адреса через настоящий 404.html:');
-  const tr = await open('training?from=clean#tier-2');
-  ok(tr.url() === B + 'training.html?from=clean#tier-2', '/testaibrofist/training сохраняет страницу, query и hash', tr.url());
+  const tr = await open('leaderboard?from=clean#top');
+  ok(tr.url() === B + 'leaderboard.html?from=clean#top', '/testaibrofist/leaderboard сохраняет страницу, query и hash', tr.url());
   const unknown = await ctx.newPage();
   await unknown.goto(B + 'missing/deep?from=unknown#top');
   await unknown.waitForURL(B + 'index.html?from=unknown#top', { timeout: 20000 });

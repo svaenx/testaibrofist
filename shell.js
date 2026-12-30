@@ -24,7 +24,6 @@
 
   var NAV = [
     { key: 'leaderboard', href: 'leaderboard', txt: 'Leaderboard' },
-    { key: 'training',    href: 'training',    txt: 'Training' },
     { key: 'mapEditor',   href: 'editor',      txt: 'Map Editor' },
     { key: 'skinEditor',  href: 'skinEditor',  txt: 'Skin Editor' },
     { key: 'mapsBrowser', href: 'mapsBrowser', txt: 'Maps Browser' },

@@ -184,16 +184,13 @@
                'userSkins', 'skins', 'skinPresets', 'dailyRewards', 'dailyChallenge', 'serversInfo', 'fsAtomic', 'abuse', 'progress', 'cosmShop', 'social',
                'supporters',
                'arcadeServer', 'achievements', 'reports', 'seasonEvent'];
-  var BUILTIN = ['serversinfo', 'piratebay', 'spybase', 'starhunt', 'broarena', 'towerfall', 'park',
-    'farmhouse', 'candy', 'maze', 'sea',
-    /* песочница-город и карты «Приключения» — оригинальные карты сообщества
-       brofist.io (см. maps.js, scripts/fetch_orig_maps.py); офлайн берём
-       небольшие: Sakupen Wall, Classic Map [Teleport], Undertale Parkur,
-       Zombie School, Find the level! (Easy) */
-    'city', 'adv_orig_1', 'adv_orig_2', 'adv_orig_6', 'adv_orig_8', 'adv_orig_9',
-    'training-c1', 'training-c2', 'training-c3', 'training-cp1', 'training-cp2', 'training-cp3',
-    'training-b1', 'training-b2', 'training-b3', 'training-bp1', 'training-bp2', 'training-bp3',
-    'training-t1', 'training-t2', 'training-t3'];
+  /* только карты оригинала (см. maps.js, scripts/fetch_hs_sb_maps.py и
+     scripts/convert_orig_batch.py): все карты пряток и песочницы оригинала
+     + небольшие карты «Приключения» для офлайна */
+  var BUILTIN = ['hs_orig_1', 'hs_orig_2', 'hs_orig_3', 'hs_orig_4', 'hs_orig_5',
+    'hs_orig_6', 'hs_orig_7', 'hs_orig_8', 'hs_orig_9',
+    'sb_orig_1', 'sb_orig_2', 'sb_orig_3', 'sb_orig_4',
+    'adv_orig_1', 'adv_orig_2', 'adv_orig_6', 'adv_orig_8', 'adv_orig_9'];
   var src = {}, cache = {};
   function env() {
     var sb = sandbox();

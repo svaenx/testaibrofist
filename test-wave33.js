@@ -8,13 +8,12 @@
         сброс близнеца на респауне, рисунок близнеца
      2. Редактор: кнопка «Два персонажа» (rrTwin) в правилах карты,
         twin сохраняется и читается из mapData
-     3. Три встроенные карты Twin (C+)/(B)/(B+): зеркальная симметрия,
-        финиш во всю ширину, twin:1 в mapData
-     4. Страница Training: раздел Twin
-     5. Servers: имена — ссылки на профиль с stopPropagation
-     6. Все inline-скрипты страниц парсятся (регрессия синтаксиса)
-     7. Переводы новых строк EN+RU
-     8. Живой сервер: /getMapData отдаёт twin:1 для Twin (C+)
+     3. Только оригинальные карты оригинала в BUILTIN (maps.js):
+        hs_orig/sb_orig/adv_orig, мультяшных карт больше нет
+     4. Servers: имена — ссылки на профиль с stopPropagation
+     5. Все inline-скрипты страниц парсятся (регрессия синтаксиса)
+     6. Переводы строк EN+RU
+     7. Живой сервер: /getMapData отдаёт карту пряток оригинала
    Сетевая часть — на живом сервере (PORT из env, по умолчанию 3210). */
 'use strict';
 const fs = require('fs');
@@ -76,56 +75,34 @@ function scriptsParse(file) {
     ok(/else if\(r\.dataset\.opt === "twin"\) twinMode = !twinMode/.test(ed), 'клик по кнопке переключает режим');
   }
 
-  console.log('3. Карты Twin (зеркальная симметрия):');
+  console.log('3. Только оригинальные карты в BUILTIN (maps.js):');
   {
     const reg = read('maps.js');
-    ok(/training-t1\.json/.test(reg) && /'Twin \(C\+\)'/.test(reg), 'maps.js регистрирует Twin (C+)');
-    ok(/training-t2\.json/.test(reg) && /'Twin \(B\)'/.test(reg), 'maps.js регистрирует Twin (B)');
-    ok(/training-t3\.json/.test(reg) && /'Twin \(B\+\)'/.test(reg), 'maps.js регистрирует Twin (B+)');
-    for (const [f, name] of [['training-t1.json', 'C+'], ['training-t2.json', 'B'], ['training-t3.json', 'B+']]) {
-      let d = null;
-      try { d = JSON.parse(read('builtinMaps/' + f)); } catch (e) { ok(false, f + ' — валидный JSON'); continue; }
-      ok(d && d.twin === 1 && d.mode === 'race', f + ': twin:1, режим гонки');
-      const fin = d.objects.find(o => o.type === 'finishline');
-      const sp = d.objects.find(o => o.type === 'spawn');
-      const W = Math.max(...d.objects.map(o => o.x + o.w));
-      ok(fin && fin.x === 0 && fin.w === W, f + ': финиш во всю ширину (оба персонажа его касаются)');
-      ok(sp && Math.abs((sp.x + sp.w / 2) - W / 2) < 1, f + ': спавн в центре зеркала');
-      let bad = 0;
-      for (const o of d.objects) {
-        if (o.type === 'finishline' || o.type === 'spawn') continue;
-        if (o.x === 0 && o.w === W) continue;
-        const mx = W - o.x - o.w;
-        const t = d.objects.some(q => q !== o && q.type === o.type && q.y === o.y && Math.abs(q.x - mx) < 0.5 && q.w === o.w && !!q.deadly === !!o.deadly);
-        if (!t) bad++;
-      }
-      ok(bad === 0, f + ': каждая платформа имеет зеркальную пару', bad);
+    ok(/hs_orig_1\.json/.test(reg) && /sb_orig_1\.json/.test(reg), 'карты пряток и песочницы оригинала зарегистрированы');
+    ok(/adv_orig_36\.json/.test(reg), 'свежий топ Two Player Adventure (adv_orig_17..36) зарегистрирован');
+    for (const bad of ['training-', 'broarena', 'piratebay', 'towerfall', 'park.json', 'farmhouse', 'candy', 'maze', 'sea.json', 'city.json', 'serversinfo', 'starhunt', 'spybase']) {
+      ok(!reg.includes("file: '" + bad), 'мультяшная карта убрана из BUILTIN: ' + bad);
     }
+    ok(!fs.existsSync(path.join(__dirname, 'builtinMaps', 'city.json')) && fs.existsSync(path.join(__dirname, 'builtinMaps', 'hs_orig_1.json')), 'в builtinMaps только файлы оригинала');
   }
 
-  console.log('4. Страница Training:');
-  {
-    const tr = read('training.html');
-    ok(/kind: 'twin'/.test(tr) && /Twin \(C\+\)/.test(tr) && /Twin \(B\+\)/.test(tr), 'карты Twin в списке Training');
-    ok(/twin: 'trKindTwin'/.test(tr), 'подпись типа «Мини-игра с близнецом»');
-  }
-
-  console.log('5. Servers: имена кликабельны:');
+  console.log('4. Servers: имена кликабельны:');
   {
     const sv = read('servers.html');
-    ok(/class="svWho" href="users\?name=/.test(sv), 'имя игрока — ссылка на профиль');
-    ok(/event\.stopPropagation\(\)/.test(sv), 'клик по имени не ведёт в комнату');
+    ok(/el\('a', 'svWho', n\)/.test(sv), 'имя игрока — ссылка на профиль');
+    ok(/'users\?name=' \+ encodeURIComponent\(n\)/.test(sv), 'ссылка ведёт в профиль');
+    ok(/stopPropagation\(\)/.test(sv), 'клик по имени не ведёт в комнату');
     ok(/function esc\(s\)/.test(sv), 'экранирование имён');
     ok(/\.rlWho \.svWho\{/.test(sv), 'строгий стиль ссылок имён');
   }
 
-  console.log('6. Синтаксис inline-скриптов:');
-  for (const f of ['index.html', 'game.html', 'editor.html', 'training.html', 'servers.html', 'users.html', 'mapsBrowser.html', 'arcade.html']) {
+  console.log('5. Синтаксис inline-скриптов:');
+  for (const f of ['index.html', 'game.html', 'editor.html', 'servers.html', 'users.html', 'mapsBrowser.html', 'arcade.html']) {
     const bad = scriptsParse(f);
     ok(bad.length === 0, f + ': все inline-скрипты компилируются', bad.join(' | ') || '');
   }
 
-  console.log('7. Переводы:');
+  console.log('6. Переводы:');
   {
     const i18n = read('i18n.js');
     for (const k of ['rrTwin', 'rrTwinTip', 'twinWait', 'twinWaitBody', 'trKindTwin']) {
@@ -134,13 +111,16 @@ function scriptsParse(file) {
     }
   }
 
-  console.log('8. Живой сервер:');
+  console.log('7. Живой сервер:');
   {
     const PORT = Number(process.env.PORT) || 3210;
-    const code = await new Promise(r => get(PORT, '/getMapData?author=qwied&mapName=' + encodeURIComponent('Twin (C+)'), c => r(c)));
-    ok(code === 200, '/getMapData Twin (C+) отвечает 200', code);
-    const body = await new Promise(r => get(PORT, '/getMapData?author=qwied&mapName=' + encodeURIComponent('Twin (C+)'), (c, b) => r(b)));
-    ok(/twin\\?":\s*1/.test(body), 'mapData содержит twin:1', body.slice(0, 60));
+    const name = encodeURIComponent('Society (дроп, авто)');
+    const code = await new Promise(r => get(PORT, '/getMapData?author=' + encodeURIComponent('san-fran') + '&mapName=' + name, c => r(c)));
+    ok(code === 200, '/getMapData карты пряток оригинала отвечает 200', code);
+    const body = await new Promise(r => get(PORT, '/getMapData?author=' + encodeURIComponent('san-fran') + '&mapName=' + name, (c, b) => r(b)));
+    /* /getMapData отдаёт mapData как экранированную строку внутри JSON —
+       проверяем содержимое с учётом экранирования (см. старую проверку twin) */
+    ok(/\\?"objects\\?"/.test(body), 'mapData содержит объекты', body.slice(0, 60));
   }
 
   console.log(fail === 0 ? '\nВСЁ ЧИСТО — волна 33 зелёная' : '\nПРОБЛЕМЫ: ' + fail);

@@ -370,8 +370,8 @@ body.mob #msg h1{font-size:38px}
 body{background:#f0f0f0;overflow:hidden}
 </style>
         <script src="offline.js?v=21"></script>
-        <script src="offlineServer.js?v=22"></script>
-        <script src="offlineModes.js?v=14"></script>
+        <script src="offlineServer.js?v=23"></script>
+        <script src="offlineModes.js?v=15"></script>
 <script src="device.js?v=241"></script>
         <script src="sound.js?v=240"></script>
         <script src="skinRender.js?v=240"></script>
@@ -1911,7 +1911,7 @@ function drawOutfit(kind, w, h, arg){
 /* ══════════════════════════════════════════════════
    TOOL TABLE
    ══════════════════════════════════════════════════ */
-var ALL = "hideAndSeek race sandbox";   // песочница-город: те же базовые объекты (см. city.json)
+var ALL = "hideAndSeek race sandbox";   // песочница: те же базовые объекты, что у пряток и гонки
 /* У каждого режима свои объекты. Общие есть везде, остальные привязаны
    к одному режиму и в другом просто не существуют — ни в палитре,
    ни при загрузке карты, ни при публикации (это проверяет сервер). */
@@ -6655,7 +6655,7 @@ window.GAME = BRIDGE = {
     objects = flattenStamps(objects);
     if(d.mode) mode = d.mode;
     // twoPlayer убран — старые карты открываем как прятки; sandbox вернулся
-    // как отдельный режим (ролевой город, см. city.json / roomCap в server.js)
+    // как отдельный режим (карты оригинала sb_orig_*, см. BUILTIN в maps.js)
     if(mode === "twoPlayer") mode = "hideAndSeek";
     // в старых картах модификации не было — классика; в гонке её не бывает
     // в принципе (см. TOOL_MODES.zombie), даже если в JSON что-то лежит
@@ -6792,7 +6792,7 @@ addEventListener("beforeunload", function(e){
 <script src="profanity.js?v=240"></script>
 <script src="noteblocks.js?v=1"></script>
 <script src="voice.js?v=1"></script>
-<script src="game.js?v=263"></script>
+<script src="game.js?v=264"></script>
         <script src="i18n.js?v=274"></script>
 <script src="fontSwitch.js?v=241"></script>
         <script src="skinAvatar.js?v=241" defer></script>

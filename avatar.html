@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="ui.css?v=254">
 <script src="offline.js?v=21"></script>
-<script src="offlineServer.js?v=22"></script>
+<script src="offlineServer.js?v=23"></script>
 <script src="theme.js?v=245"></script>
 <script src="device.js?v=241"></script>
 <script src="sound.js?v=240"></script>
@@ -129,7 +129,10 @@
             <button id="avTabBuy" class="on" data-i18n="avTabBuy">Buy</button>
             <button id="avTabOwned" data-i18n="avTabOwned">Owned</button>
           </div>
-          <div class="avPager">
+          <!-- Нумерация и стрелки — ТОЛЬКО когда страниц больше одной:
+               пока каталог умещается в одну страницу (см. renderGrid),
+               пейджер на странице не показывается вовсе. -->
+          <div class="avPager" style="display:none">
             <button id="avPrev" title="&lt;">&lt;</button>
             <span class="avPageNo" id="avPageNo">1</span>
             <button id="avNext" title="&gt;">&gt;</button>
@@ -151,7 +154,7 @@
 <script src="fontSwitch.js?v=241"></script>
 <script src="coin.js?v=240"></script>
 <script src="skinRender.js?v=240"></script>
-<script src="skinPresets.js?v=242"></script>
+<script src="skinPresets.js?v=243"></script>
 <script src="skinAvatar.js?v=241" defer></script>
 <script src="shell.js?v=258"></script>
 <script src="abuseShow.js?v=240" defer></script>
@@ -265,6 +268,10 @@
         + '</div>';
     }).join('');
     }
+    /* Нумерация и стрелки — только когда страниц больше одной: пока каталог
+       умещается в одну страницу, пейджер скрыт (см. заметку в разметке). */
+    var pager = document.querySelector('.avPager');
+    if (pager) pager.style.display = pages > 1 ? 'flex' : 'none';
     document.getElementById('avPageNo').textContent = page + '/' + pages;
     document.getElementById('avPrev').disabled = page <= 1;
     document.getElementById('avNext').disabled = page >= pages;

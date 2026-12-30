@@ -243,78 +243,66 @@ function load() {
    типа, даже если автор не владелец сайта, а с only — только в комнаты этого
    режима (см. poolFor и hsMapOk в server.js). ver поднимаем, когда меняем саму
    карту, — тогда она обновится; свою карту с тем же именем автор не потеряет. */
+/* Все встроенные карты — ТОЛЬКО оригинал: настоящие карты сообщества
+   brofist.io, скачанные с brofist.io/getMapData (см. scripts/fetch_hs_sb_maps.py
+   и scripts/convert_orig_batch.py). Автор и название — ровно как у оригинала.
+   Приключение (Two Player Adventure): старт/выход/чекпоинты/яд/ворота/платформы
+   совпадают с оригиналом точь-в-точь. Мультяшные карты нашего рисунка убраны. */
 const BUILTIN = [
-  { file: 'serversinfo.json', mapName: 'ServersInfo', author: 'qwied', mapType: 'race', ver: 2 },
-  // «Пиратская война» (см. war.js): два корабля с пушками над ядовитым морем
-  { file: 'piratebay.json', mapName: 'Pirate Bay', author: 'qwied', mapType: 'hideAndSeek', ver: 3, play: true, only: 'war' },
-  // гонка-«шпион»: камеры, лазеры, флаг в хранилище — финиш только с флагом (см. spyTick в game.html)
-  { file: 'spybase.json', mapName: 'Spy Base', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  // «Find all the stars» (идея игроков с картинкой): звёзды по всей карте, финиш открывается только со всеми
-  { file: 'starhunt.json', mapName: 'Find all the stars', author: 'qwied', mapType: 'race', ver: 1, play: true },
   // «Приключение» (см. adventure.js) — Two Player Adventure оригинала: кооп-паззл-платформер
   // (кнопки держат ворота, рычаги включают платформы, яд, чекпоинты, общий выход-«ворота»).
-  // Карты — настоящие карты сообщества brofist.io, скачанные с brofist.io/getMapData и
-  // конвертированные в наш формат (см. scripts/fetch_orig_maps.py): автор и название —
-  // как у оригинала, выход/старт/чекпоинты/яд/ворота/платформы совпадают точь-в-точь.
-  { file: 'adv_orig_1.json', mapName: 'Sakupen Wall', author: 'CiNoP', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_2.json', mapName: 'Classic Map [Teleport]', author: 'kazinoru', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_3.json', mapName: 'Жуткие истории', author: '9I_TBOU_HapKOTUK', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_4.json', mapName: 'Toxic Lab', author: 'AHTPACblT-Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_5.json', mapName: 'Orange and Blue (Auto)', author: 'MaTBeN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_6.json', mapName: 'Zombie School', author: 'CoolRed', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_7.json', mapName: 'Night Skyscrapers', author: 'Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_8.json', mapName: 'Undertale Parkur', author: 'Master_Games', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_9.json', mapName: 'Find the level! (Easy)', author: 'Bro_Helper', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_10.json', mapName: 'Level Editor', author: 'SUPER-MEN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_11.json', mapName: 'Pikachu [Collab]', author: 'xXX_XcArToN_XXx', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_12.json', mapName: 'Teleport Map', author: 'XPEHOBUHA', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_13.json', mapName: 'Обучение: как сделать тортик?', author: 'Ant_LICTOPEZ', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_14.json', mapName: 'The Great Ship Robbe', author: 'Ghost_Ghost', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_15.json', mapName: 'Fast train', author: 'A1234', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  { file: 'adv_orig_16.json', mapName: 'Neon', author: 'Architect', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
-  // общая арена отдельных режимов: без неё в пустой копии сайта Murder Mystery, Team Battle и «Вечеринка» стоят «No maps yet»
-  { file: 'broarena.json', mapName: 'Bro Arena', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true, only: ['murder', 'team', 'party'] },
-  // «Towerfall» (идея из сообщений: коллаб-карта пряток по мотивах карты Towerfall из Minecraft Murder Mystery, в 2d):
-  // пять башен с мостами и ящиками-укрытиями, в центре — бассейн с водой (в ней можно плыть, см. воду в step())
-  // ver 2 — подпись карты теперь «brofist towerfall» (бренд, фото-период)
-  { file: 'towerfall.json', mapName: 'Towerfall', author: 'qwied', mapType: 'hideAndSeek', ver: 2, play: true },
-  // «Park» (фото IMG_3211): социальная карта-парк — фонтан, скамейки, деревья
-  // и дорога с разметкой. Место, где игроки встречаются и гуляют между раундами.
-  { file: 'park.json', mapName: 'Park', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
-  // «Farm House» (фото IMG_3155/IMG_3154): дом с крышей, лестница наверх и две
-  // грядки с тыквами — собирай по F. Пруд с правого края (в нём можно плавать).
-  { file: 'farmhouse.json', mapName: 'Farm House', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
-  // «Candy Land» (фото IMG_3158): розовое небо, чёрные полосы сверху и снизу,
-  // слоёные оранжевые платформы — короткая гонка-конфета.
-  { file: 'candy.json', mapName: 'Candy Land', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  // «Maze» (фото IMG_3157): зелёный лабиринт с ямой-ловушкой; из ямы ведёт
-  // лестница — спор с фото «нужно построить лестницу» уже решён.
-  { file: 'maze.json', mapName: 'Maze', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
-  // «Sea» (фото IMG_3159): бирюзовое небо, море по пояс экрана, две деревянные
-  // лодки и причал с лестницей. В воде плавают, с лодки прыгают на соседнюю.
-  { file: 'sea.json', mapName: 'Sea', author: 'qwied', mapType: 'hideAndSeek', ver: 1, play: true },
-  // «City» — песочница в духе оригинального brofist.io (ролевой город): улицы,
-  // дома с мебелью, школа, ресторан с террасой, больница, пресс-криоска, церковь.
-  // На скамейках/стульях можно сесть (поза «Сесть» из меню эмоций или клавиша E).
-  { file: 'city.json', mapName: 'City', author: 'qwied', mapType: 'sandbox', ver: 1, play: true },
-  // Training (страница /training с фото): 12 прогрессивных карт гонки — C → C+ → B → B+, по три в уровне
-  { file: 'training-c1.json', mapName: 'Training (C)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-c2.json', mapName: 'Training (C) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-c3.json', mapName: 'Training (C) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-cp1.json', mapName: 'Training (C+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-cp2.json', mapName: 'Training (C+) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-cp3.json', mapName: 'Training (C+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-b1.json', mapName: 'Training (B)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-b2.json', mapName: 'Training (B) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-b3.json', mapName: 'Training (B) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-bp1.json', mapName: 'Training (B+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-bp2.json', mapName: 'Training (B+) 2', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-bp3.json', mapName: 'Training (B+) 3', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  // Мини-игры с двумя персонажами (идея Gamer999 «Mini games»): близнец зеркалит движения,
-  // финиш только когда оба персонажа в зоне (см. TWIN в game.html)
-  { file: 'training-t1.json', mapName: 'Twin (C+)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-t2.json', mapName: 'Twin (B)', author: 'qwied', mapType: 'race', ver: 1, play: true },
-  { file: 'training-t3.json', mapName: 'Twin (B+)', author: 'qwied', mapType: 'race', ver: 1, play: true }
+  { file: 'adv_orig_1.json', mapName: "Sakupen Wall", author: 'CiNoP', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_2.json', mapName: "Classic Map [Teleport]", author: 'kazinoru', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_3.json', mapName: "Жуткие истории", author: '9I_TBOU_HapKOTUK', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_4.json', mapName: "Toxic Lab", author: 'AHTPACblT-Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_5.json', mapName: "Orange and Blue (Auto)", author: 'MaTBeN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_6.json', mapName: "Zombie School", author: 'CoolRed', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_7.json', mapName: "Night Skyscrapers", author: 'Toxic_Guy', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_8.json', mapName: "Undertale Parkur", author: 'Master_Games', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_9.json', mapName: "Find the level! (Easy)", author: 'Bro_Helper', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_10.json', mapName: "Level Editor", author: 'SUPER-MEN', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_11.json', mapName: "Pikachu [Collab]", author: 'xXX_XcArToN_XXx', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_12.json', mapName: "Teleport Map", author: 'XPEHOBUHA', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_13.json', mapName: "Обучение: как сделать тортик?", author: 'Ant_LICTOPEZ', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_14.json', mapName: "The Great Ship Robbe", author: 'Ghost_Ghost', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_15.json', mapName: "Fast train", author: 'A1234', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_16.json', mapName: "Neon", author: 'Architect', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_17.json', mapName: "Society", author: 'san-fran', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_18.json', mapName: "𝘎𝘳𝘢𝘺 𝘗𝘢𝘳𝘬𝘰𝘶𝘳", author: 'FanerMage', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_19.json', mapName: "★ Super Mario Bros. ★", author: 'propellion', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_20.json', mapName: "письмо спустя 6 лет", author: 'Odis_11', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_21.json', mapName: "ВКЛЮЧИ ПЕРЕД КАТКОЙ В ДОТЕ💀", author: 'san-fran', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_22.json', mapName: "map1", author: 'moruSYA', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_23.json', mapName: "Art card(2)", author: 'WolfStar', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_24.json', mapName: "Что с брофой?", author: '09vovan09', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_25.json', mapName: "Get up", author: 'FanerMage', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_26.json', mapName: "Squid Game - Jump Rope", author: 'Gamer_9.9.9', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_27.json', mapName: "Two Player Minimap by Sosnek", author: 'Sosnek', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_28.json', mapName: "Journey part 1 (city)", author: 'FanerMage', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_29.json', mapName: "пж зайдите", author: 'Miroslav99', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_30.json', mapName: "20 seconds", author: 'Skorpion123', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_31.json', mapName: "Ultra Blast", author: 'FanerMage', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_32.json', mapName: "Sewer Dropper", author: 'amnesiaa', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_33.json', mapName: "Parkour 3 как вам?", author: 'dianasivacenko', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_34.json', mapName: "Blue Crystal Adventure", author: 'adafeiro', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_35.json', mapName: "The Show Is Over", author: 'BonusFiveBonuses', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  { file: 'adv_orig_36.json', mapName: "DELETED MAP BY ARIST", author: 'guest.001', mapType: 'hideAndSeek', ver: 1, play: true, only: 'adventure' },
+  // Hide and Seek оригинала: общие карты классики и её вариантов
+  // (Murder Mystery, Team Battle, «Война», «Вечеринка»).
+  { file: 'hs_orig_1.json', mapName: "Society (дроп, авто)", author: 'san-fran', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_2.json', mapName: "Поиграеш со мной? (хых)", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_3.json', mapName: "это кошмар...", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_4.json', mapName: "ТЕБЯ АТАКУЮТ НЕ ИГНОРЬ", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_5.json', mapName: "Бро ред что с тобой? (edit)", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_6.json', mapName: "Бро ред что с тобой?", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_7.json', mapName: "Test", author: 'Gamer_9.9.9', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_8.json', mapName: "pissy", author: 'PIDORAS1234', mapType: 'hideAndSeek', ver: 1, play: true },
+  { file: 'hs_orig_9.json', mapName: "Тут ппц", author: '57TOxic_CaT84', mapType: 'hideAndSeek', ver: 1, play: true },
+  // Песочница оригинала: настоящие ролевые постройки игроков.
+  { file: 'sb_orig_1.json', mapName: "Boat Harbor, 36", author: 'xXFriskXx', mapType: 'sandbox', ver: 1, play: true },
+  { file: 'sb_orig_2.json', mapName: "Пожайлуста прочитай!", author: 'Sarvar', mapType: 'sandbox', ver: 1, play: true },
+  { file: 'sb_orig_3.json', mapName: "склад (DEMO)", author: 'Miroslav99', mapType: 'sandbox', ver: 1, play: true },
+  { file: 'sb_orig_4.json', mapName: "СЕКРЕТ БРОФЕСТ РАСКРЫТ!", author: 'TATAP', mapType: 'sandbox', ver: 1, play: true },
 ];
 function seedBuiltin() {
   let changed = false;

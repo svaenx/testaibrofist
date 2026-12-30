@@ -35,11 +35,6 @@ ok(/ghostPbStart/.test(gj), 'personal best captured at run start, before the new
 ok(/bfGhost:' \+ key/.test(gj) || /'bfGhost:' \+ key/.test(gj), 'PB source is the saved best run (ghost)');
 ok(/srOptHint/.test(i18) && /srAltHint/.test(i18), 'hint texts translated');
 
-console.log('5. Training page mentions the mechanics:');
-const tr = fs.readFileSync(path.join(__dirname, 'training.html'), 'utf8');
-ok(/corner jump/i.test(tr) && /edge jump/i.test(tr), 'Training tips explain CJ and EJ');
-
-
 console.log('6. Panel logic runs with a stub DOM:');
 {
   // extract speedrunPanel source and run it against a stub DOM
@@ -52,7 +47,7 @@ console.log('6. Panel logic runs with a stub DOM:');
     const documentStub = { createElement: () => ({ style: {}, innerHTML: '' }), body: { appendChild: c => made.push(c) } };
     const f = new Function('currentMap', 'GAME', 'ghostPbStart', 'MODE', 'TR', 'esc', 'document', 'clearTimeout', 'setTimeout',
       src + '\nspeedrunPanel();');
-    f({ author: 'qwied', mapName: 'Training (C)' }, { timeMs: timeMs }, pb, 'race',
+    f({ author: 'CiNoP', mapName: 'Sakupen Wall' }, { timeMs: timeMs }, pb, 'race',
       (k, d) => d, s => String(s), documentStub, () => {}, () => 1);
     return made;
   };

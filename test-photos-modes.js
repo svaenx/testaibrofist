@@ -38,7 +38,6 @@ console.log('4. Two Player Adventure page (photo IMG_3264/IMG_3267):');
 ok(variant.includes('advQuote'), 'classic quote "Can you please help me, I stuck here?" on the adventure page');
 ok(/quote: true/.test(variant), 'quote shows only on the adventure page');
 ok(/class="mdAltBtn" href="avatar"/.test(variant), 'Avatar button next to Play');
-ok(/class="mdAltBtn" href="training"/.test(variant), 'Training button next to Play');
 ok(/advQuote: "Can you please help me/.test(i18), 'EN quote text');
 ok(i18.slice(i18.indexOf('var RU')).includes('Помоги мне, пожалуйста'), 'RU quote translated');
 
