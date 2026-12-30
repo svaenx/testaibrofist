@@ -42,7 +42,26 @@
     byteLength: function (s) { return Buffer.from(s).length; }
   };
 
-  /* ---------- fs: файлы — ключи localStorage «vfs:<путь>» ---------- */
+  /* ---------- fs: файлы — ключи localStorage «vfs:<путь>» ----------
+     builtin-карты каталога (490 шт., ~13 МБ) в localStorage НЕ помещаются
+     (квота ~5 МБ): они лежат в памяти вкладки (memFs) и докачиваются с
+     статики при каждом boot — браузер их кэширует. Хранимые данные
+     (data/*.json) как раньше — в localStorage, но builtin-содержимое
+     карт из data/maps.json при сохранении вырезается (его seed возвращает
+     из memFs — см. maps.js seedBuiltin, ветка «refill» для пустых mapData). */
+  var memFs = {};
+  function isBuiltinPath(p) { return /\/builtinMaps\//.test(String(p)); }
+  function stripBuiltinData(s) {
+    try {
+      var arr = JSON.parse(s);
+      if (Array.isArray(arr)) {
+        var ch = false;
+        arr.forEach(function (m) { if (m && m.builtinVer && m.mapData) { m.mapData = ''; ch = true; } });
+        if (ch) return JSON.stringify(arr);
+      }
+    } catch (e) {}
+    return s;
+  }
   function enoent(p) { var e = new Error('ENOENT: no such file ' + p); e.code = 'ENOENT'; return e; }
   function vfsKeys(prefix) {
     var out = [];
@@ -50,25 +69,34 @@
     return out;
   }
   var fs = {
-    existsSync: function (p) { return lsGet('vfs:' + p) !== null || vfsKeys(p + '/').length > 0 || /\/(data|builtinMaps|logimg|abuse)$/.test(p); },
+    existsSync: function (p) { return Object.prototype.hasOwnProperty.call(memFs, String(p)) || lsGet('vfs:' + p) !== null || vfsKeys(p + '/').length > 0 || /\/(data|builtinMaps|logimg|abuse)$/.test(p); },
     mkdirSync: function () {},
     readFileSync: function (p, enc) {
-      var v = lsGet('vfs:' + p);
-      if (v === null) throw enoent(p);
+      var v = Object.prototype.hasOwnProperty.call(memFs, String(p)) ? memFs[String(p)] : lsGet('vfs:' + p);
+      if (v === null || v === undefined) throw enoent(p);
       if (v.indexOf('b64:') === 0) { var b = Buffer.from(v.slice(4), 'base64'); return enc ? b.toString(enc) : b; }
       return enc ? v : Buffer.from(v);
     },
     writeFileSync: function (p, data) {
-      lsSet('vfs:' + p, data instanceof Uint8Array ? 'b64:' + bufToString.call(data, 'base64') : String(data));
+      p = String(p);
+      var val = data instanceof Uint8Array ? 'b64:' + bufToString.call(data, 'base64') : String(data);
+      if (isBuiltinPath(p)) { memFs[p] = val; return; }        // builtin-карты: только память
+      if (/(^|\/)\.?maps\.json(\.|$)/.test(p)) val = stripBuiltinData(val); // builtin mapData в хранилище не пишем
+      lsSet('vfs:' + p, val);
     },
-    renameSync: function (a, b) { var v = lsGet('vfs:' + a); if (v === null) throw enoent(a); lsSet('vfs:' + b, v); lsDel('vfs:' + a); },
-    unlinkSync: function (p) { lsDel('vfs:' + p); },
+    renameSync: function (a, b) {
+      a = String(a); b = String(b);
+      if (isBuiltinPath(a) || isBuiltinPath(b)) { if (isBuiltinPath(a)) { memFs[b] = memFs[a]; delete memFs[a]; } return; }
+      var v = lsGet('vfs:' + a); if (v === null) throw enoent(a); lsSet('vfs:' + b, v); lsDel('vfs:' + a);
+    },
+    unlinkSync: function (p) { p = String(p); if (isBuiltinPath(p)) { delete memFs[p]; return; } lsDel('vfs:' + p); },
     readdirSync: function (d) {
       var seen = {};
       vfsKeys(d + '/').forEach(function (k) { seen[k.slice(d.length + 1).split('/')[0]] = 1; });
+      Object.keys(memFs).forEach(function (k) { if (k.indexOf(d + '/') === 0) seen[k.slice(d.length + 1).split('/')[0]] = 1; });
       return Object.keys(seen);
     },
-    statSync: function (p) { return { mtimeMs: Date.now(), size: (lsGet('vfs:' + p) || '').length, isDirectory: function () { return false; }, isFile: function () { return true; } }; }
+    statSync: function (p) { return { mtimeMs: Date.now(), size: ((Object.prototype.hasOwnProperty.call(memFs, String(p)) ? memFs[String(p)] : lsGet('vfs:' + p)) || '').length, isDirectory: function () { return false; }, isFile: function () { return true; } }; }
   };
   var pathMod = {
     sep: '/',
@@ -187,10 +215,97 @@
   /* только карты оригинала (см. maps.js, scripts/fetch_hs_sb_maps.py и
      scripts/convert_orig_batch.py): все карты пряток и песочницы оригинала
      + небольшие карты «Приключения» для офлайна */
-  var BUILTIN = ['hs_orig_1', 'hs_orig_2', 'hs_orig_3', 'hs_orig_4', 'hs_orig_5',
-    'hs_orig_6', 'hs_orig_7', 'hs_orig_8', 'hs_orig_9',
-    'sb_orig_1', 'sb_orig_2', 'sb_orig_3', 'sb_orig_4',
-    'adv_orig_1', 'adv_orig_2', 'adv_orig_6', 'adv_orig_8', 'adv_orig_9'];
+          var BUILTIN = ['adv_orig_1', 'sb_orig_1', 'sb_orig_2', 'sb_orig_3', 'sb_orig_4', 'sb_orig_5',
+    'sb_orig_6', 'adv_orig_2', 'hs_orig_1', 'sb_orig_7', 'sb_orig_8', 'hs_orig_2',
+    'adv_orig_3', 'adv_orig_4', 'sb_orig_9', 'adv_orig_5', 'sb_orig_10', 'sb_orig_11',
+    'sb_orig_12', 'adv_orig_6', 'adv_orig_7', 'adv_orig_8', 'adv_orig_9', 'adv_orig_10',
+    'adv_orig_11', 'sb_orig_13', 'sb_orig_14', 'adv_orig_12', 'adv_orig_13', 'adv_orig_14',
+    'adv_orig_15', 'adv_orig_16', 'adv_orig_17', 'adv_orig_18', 'adv_orig_19', 'hs_orig_3',
+    'adv_orig_20', 'adv_orig_21', 'adv_orig_22', 'adv_orig_23', 'sb_orig_15', 'sb_orig_16',
+    'sb_orig_17', 'sb_orig_18', 'sb_orig_19', 'sb_orig_20', 'sb_orig_21', 'adv_orig_24',
+    'adv_orig_25', 'adv_orig_26', 'sb_orig_22', 'sb_orig_23', 'sb_orig_24', 'sb_orig_25',
+    'adv_orig_27', 'adv_orig_28', 'adv_orig_29', 'sb_orig_26', 'adv_orig_30', 'adv_orig_31',
+    'sb_orig_27', 'adv_orig_32', 'adv_orig_33', 'adv_orig_34', 'adv_orig_35', 'adv_orig_36',
+    'adv_orig_37', 'adv_orig_38', 'adv_orig_39', 'sb_orig_28', 'sb_orig_29', 'sb_orig_30',
+    'adv_orig_40', 'sb_orig_31', 'sb_orig_32', 'sb_orig_33', 'sb_orig_34', 'adv_orig_41',
+    'adv_orig_42', 'adv_orig_43', 'hs_orig_4', 'adv_orig_44', 'sb_orig_35', 'adv_orig_45',
+    'sb_orig_36', 'adv_orig_46', 'adv_orig_47', 'sb_orig_37', 'sb_orig_38', 'sb_orig_39',
+    'sb_orig_40', 'sb_orig_41', 'adv_orig_48', 'adv_orig_49', 'sb_orig_42', 'adv_orig_50',
+    'adv_orig_51', 'adv_orig_52', 'adv_orig_53', 'adv_orig_54', 'adv_orig_55', 'sb_orig_43',
+    'adv_orig_56', 'adv_orig_57', 'adv_orig_58', 'adv_orig_59', 'adv_orig_60', 'sb_orig_44',
+    'sb_orig_45', 'hs_orig_5', 'adv_orig_61', 'adv_orig_62', 'sb_orig_46', 'adv_orig_63',
+    'adv_orig_64', 'adv_orig_65', 'adv_orig_66', 'adv_orig_67', 'adv_orig_68', 'sb_orig_47',
+    'adv_orig_69', 'adv_orig_70', 'adv_orig_71', 'adv_orig_72', 'adv_orig_73', 'adv_orig_74',
+    'sb_orig_48', 'adv_orig_75', 'adv_orig_76', 'adv_orig_77', 'adv_orig_78', 'adv_orig_79',
+    'sb_orig_49', 'adv_orig_80', 'sb_orig_50', 'sb_orig_51', 'adv_orig_81', 'sb_orig_52',
+    'adv_orig_82', 'adv_orig_83', 'sb_orig_53', 'sb_orig_54', 'hs_orig_6', 'sb_orig_55',
+    'adv_orig_84', 'hs_orig_7', 'adv_orig_85', 'hs_orig_8', 'hs_orig_9', 'hs_orig_10',
+    'sb_orig_56', 'adv_orig_86', 'sb_orig_57', 'adv_orig_87', 'hs_orig_11', 'sb_orig_58',
+    'sb_orig_59', 'adv_orig_88', 'sb_orig_60', 'sb_orig_61', 'sb_orig_62', 'sb_orig_63',
+    'hs_orig_12', 'adv_orig_89', 'sb_orig_64', 'adv_orig_90', 'adv_orig_91', 'adv_orig_92',
+    'adv_orig_93', 'adv_orig_94', 'adv_orig_95', 'adv_orig_96', 'adv_orig_97', 'adv_orig_98',
+    'adv_orig_99', 'adv_orig_100', 'adv_orig_101', 'adv_orig_102', 'adv_orig_103',
+    'sb_orig_65', 'adv_orig_104', 'adv_orig_105', 'sb_orig_66', 'adv_orig_106', 'adv_orig_107',
+    'adv_orig_108', 'adv_orig_109', 'adv_orig_110', 'adv_orig_111', 'adv_orig_112',
+    'adv_orig_113', 'adv_orig_114', 'adv_orig_115', 'adv_orig_116', 'adv_orig_117',
+    'adv_orig_118', 'adv_orig_119', 'adv_orig_120', 'adv_orig_121', 'adv_orig_122',
+    'adv_orig_123', 'adv_orig_124', 'adv_orig_125', 'adv_orig_126', 'adv_orig_127',
+    'adv_orig_128', 'adv_orig_129', 'adv_orig_130', 'adv_orig_131', 'adv_orig_132',
+    'adv_orig_133', 'adv_orig_134', 'adv_orig_135', 'adv_orig_136', 'adv_orig_137',
+    'adv_orig_138', 'adv_orig_139', 'adv_orig_140', 'adv_orig_141', 'adv_orig_142',
+    'adv_orig_143', 'adv_orig_144', 'adv_orig_145', 'adv_orig_146', 'adv_orig_147',
+    'adv_orig_148', 'adv_orig_149', 'adv_orig_150', 'adv_orig_151', 'adv_orig_152',
+    'adv_orig_153', 'adv_orig_154', 'adv_orig_155', 'adv_orig_156', 'adv_orig_157',
+    'adv_orig_158', 'adv_orig_159', 'adv_orig_160', 'adv_orig_161', 'adv_orig_162',
+    'adv_orig_163', 'adv_orig_164', 'adv_orig_165', 'adv_orig_166', 'adv_orig_167',
+    'adv_orig_168', 'adv_orig_169', 'adv_orig_170', 'adv_orig_171', 'adv_orig_172',
+    'adv_orig_173', 'adv_orig_174', 'adv_orig_175', 'adv_orig_176', 'adv_orig_177',
+    'adv_orig_178', 'adv_orig_179', 'adv_orig_180', 'adv_orig_181', 'adv_orig_182',
+    'adv_orig_183', 'adv_orig_184', 'adv_orig_185', 'adv_orig_186', 'adv_orig_187',
+    'adv_orig_188', 'adv_orig_189', 'adv_orig_190', 'adv_orig_191', 'adv_orig_192',
+    'adv_orig_193', 'adv_orig_194', 'adv_orig_195', 'adv_orig_196', 'adv_orig_197',
+    'adv_orig_198', 'adv_orig_199', 'adv_orig_200', 'adv_orig_201', 'adv_orig_202',
+    'adv_orig_203', 'adv_orig_204', 'adv_orig_205', 'adv_orig_206', 'adv_orig_207',
+    'adv_orig_208', 'adv_orig_209', 'adv_orig_210', 'adv_orig_211', 'adv_orig_212',
+    'adv_orig_213', 'adv_orig_214', 'adv_orig_215', 'adv_orig_216', 'adv_orig_217',
+    'adv_orig_218', 'adv_orig_219', 'adv_orig_220', 'adv_orig_221', 'adv_orig_222',
+    'adv_orig_223', 'adv_orig_224', 'adv_orig_225', 'adv_orig_226', 'adv_orig_227',
+    'adv_orig_228', 'hs_orig_13', 'sb_orig_67', 'adv_orig_229', 'sb_orig_68', 'adv_orig_230',
+    'adv_orig_231', 'adv_orig_232', 'adv_orig_233', 'adv_orig_234', 'adv_orig_235',
+    'adv_orig_236', 'adv_orig_237', 'adv_orig_238', 'adv_orig_239', 'adv_orig_240',
+    'adv_orig_241', 'adv_orig_242', 'adv_orig_243', 'adv_orig_244', 'adv_orig_245',
+    'adv_orig_246', 'adv_orig_247', 'adv_orig_248', 'adv_orig_249', 'sb_orig_69',
+    'adv_orig_250', 'hs_orig_14', 'adv_orig_251', 'adv_orig_252', 'adv_orig_253',
+    'adv_orig_254', 'adv_orig_255', 'adv_orig_256', 'adv_orig_257', 'adv_orig_258',
+    'sb_orig_70', 'adv_orig_259', 'adv_orig_260', 'adv_orig_261', 'adv_orig_262',
+    'adv_orig_263', 'adv_orig_264', 'adv_orig_265', 'adv_orig_266', 'adv_orig_267',
+    'adv_orig_268', 'adv_orig_269', 'adv_orig_270', 'adv_orig_271', 'adv_orig_272',
+    'adv_orig_273', 'adv_orig_274', 'adv_orig_275', 'adv_orig_276', 'adv_orig_277',
+    'adv_orig_278', 'adv_orig_279', 'adv_orig_280', 'adv_orig_281', 'adv_orig_282',
+    'adv_orig_283', 'adv_orig_284', 'sb_orig_71', 'sb_orig_72', 'sb_orig_73', 'adv_orig_285',
+    'adv_orig_286', 'adv_orig_287', 'adv_orig_288', 'adv_orig_289', 'adv_orig_290',
+    'sb_orig_74', 'adv_orig_291', 'adv_orig_292', 'adv_orig_293', 'adv_orig_294', 'sb_orig_75',
+    'adv_orig_295', 'adv_orig_296', 'sb_orig_76', 'adv_orig_297', 'sb_orig_77', 'adv_orig_298',
+    'adv_orig_299', 'adv_orig_300', 'sb_orig_78', 'adv_orig_301', 'adv_orig_302',
+    'adv_orig_303', 'adv_orig_304', 'adv_orig_305', 'adv_orig_306', 'adv_orig_307',
+    'adv_orig_308', 'adv_orig_309', 'adv_orig_310', 'adv_orig_311', 'adv_orig_312',
+    'adv_orig_313', 'hs_orig_15', 'adv_orig_314', 'hs_orig_16', 'adv_orig_315', 'adv_orig_316',
+    'adv_orig_317', 'adv_orig_318', 'adv_orig_319', 'adv_orig_320', 'adv_orig_321',
+    'adv_orig_322', 'adv_orig_323', 'adv_orig_324', 'adv_orig_325', 'sb_orig_79',
+    'adv_orig_326', 'adv_orig_327', 'adv_orig_328', 'adv_orig_329', 'sb_orig_80',
+    'adv_orig_330', 'sb_orig_81', 'adv_orig_331', 'adv_orig_332', 'adv_orig_333',
+    'adv_orig_334', 'adv_orig_335', 'adv_orig_336', 'sb_orig_82', 'adv_orig_337',
+    'adv_orig_338', 'sb_orig_83', 'adv_orig_339', 'adv_orig_340', 'adv_orig_341',
+    'adv_orig_342', 'adv_orig_343', 'sb_orig_84', 'adv_orig_344', 'sb_orig_85', 'adv_orig_345',
+    'adv_orig_346', 'adv_orig_347', 'adv_orig_348', 'adv_orig_349', 'adv_orig_350',
+    'adv_orig_351', 'adv_orig_352', 'adv_orig_353', 'adv_orig_354', 'adv_orig_355',
+    'sb_orig_86', 'adv_orig_356', 'adv_orig_357', 'adv_orig_358', 'adv_orig_359',
+    'adv_orig_360', 'adv_orig_361', 'adv_orig_362', 'adv_orig_363', 'adv_orig_364',
+    'adv_orig_365', 'adv_orig_366', 'adv_orig_367', 'adv_orig_368', 'adv_orig_369',
+    'adv_orig_370', 'adv_orig_371', 'adv_orig_372', 'adv_orig_373', 'adv_orig_374',
+    'adv_orig_375', 'adv_orig_376', 'adv_orig_377', 'adv_orig_378', 'sb_orig_87',
+    'adv_orig_379', 'adv_orig_380', 'adv_orig_381', 'adv_orig_382', 'adv_orig_383',
+    'adv_orig_384', 'sb_orig_88', 'adv_orig_385', 'adv_orig_386'];
   var src = {}, cache = {};
   function env() {
     var sb = sandbox();
@@ -310,10 +425,42 @@
     return { rooms: r ? [r] : [], sockets: r ? r.players : 0 };
   }
 
+  /* ядро каталога — качаем ДО boot: все прятки + первые песочницы + первые
+     «Приключения» (комнатные режимы выбирают карту из уже скачанных).
+     Остальной каталог (~10 МБ, adv_orig_31..386 и sb_orig_21..88) докачивается
+     в фоне партиями по 8 карт с пересидом maps.js — builtin-файлы идут
+     с обычным HTTP-кэшем браузера, в localStorage не пишутся (квота). */
+  function numOf(b, pre) { var m = new RegExp(pre + '_orig_(\\d+)$').exec(b); return m ? +m[1] : 0; }
+  var CORE = BUILTIN.filter(function (b) { return b.indexOf('hs_orig_') === 0; })
+    .concat(BUILTIN.filter(function (b) { return b.indexOf('sb_orig_') === 0 && numOf(b, 'sb') <= 20; }))
+    .concat(BUILTIN.filter(function (b) { return b.indexOf('adv_orig_') === 0 && numOf(b, 'adv') <= 30; }));
+  var REST = BUILTIN.filter(function (b) { return CORE.indexOf(b) === -1; });
+  function fetchMap(b) {
+    return raw('builtinMaps/' + b + '.json').then(function (r) {
+      if (!r.ok) throw new Error('builtinMaps/' + b + ' ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      fs.writeFileSync(ROOT + '/builtinMaps/' + b + '.json', t);
+      return true;
+    }, function () { return false; });
+  }
   var ready = Promise.all(FILES.map(function (f) { return fetchText(f + '.js').then(function (t) { src[f] = t; }); })
-    .concat(BUILTIN.map(function (b) { return fetchText('builtinMaps/' + b + '.json').then(function (t) { fs.writeFileSync(ROOT + '/builtinMaps/' + b + '.json', t); }, function () {}); })))
+    .concat(CORE.map(fetchMap)))
     .then(boot)
-    .then(function () { return true; }, function (e) { console.warn('[offline server] not started, using the simple local API:', e && e.message); routes = []; return false; });
+    .then(function () {
+      var mapsApi = null;
+      try { mapsApi = req('maps'); } catch (e) {}
+      var i = 0;
+      (function chunk() {
+        var batch = REST.slice(i, i + 8); i += 8;
+        if (!batch.length) return;
+        Promise.all(batch.map(fetchMap)).then(function (got) {
+          if (mapsApi && got.some(Boolean)) { try { mapsApi.seed(); } catch (e) {} }
+          setTimeout(chunk, 60);
+        });
+      })();
+      return true;
+    }, function (e) { console.warn('[offline server] not started, using the simple local API:', e && e.message); routes = []; return false; });
 
   var lastName = null;
   function me() {

@@ -79,7 +79,8 @@ function scriptsParse(file) {
   {
     const reg = read('maps.js');
     ok(/hs_orig_1\.json/.test(reg) && /sb_orig_1\.json/.test(reg), 'карты пряток и песочницы оригинала зарегистрированы');
-    ok(/adv_orig_36\.json/.test(reg), 'свежий топ Two Player Adventure (adv_orig_17..36) зарегистрирован');
+    ok(/adv_orig_386\.json/.test(reg), 'весь каталог Two Player Adventure оригинала (adv_orig_1..386) зарегистрирован');
+    ok(/adv_orig_1\.json/.test(reg) && /sb_orig_88\.json/.test(reg) && /hs_orig_16\.json/.test(reg), 'каталог Maps Browser целиком: 386 приключений + 16 пряток + 88 песочницы');
     for (const bad of ['training-', 'broarena', 'piratebay', 'towerfall', 'park.json', 'farmhouse', 'candy', 'maze', 'sea.json', 'city.json', 'serversinfo', 'starhunt', 'spybase']) {
       ok(!reg.includes("file: '" + bad), 'мультяшная карта убрана из BUILTIN: ' + bad);
     }

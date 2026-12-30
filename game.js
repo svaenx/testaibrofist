@@ -3023,6 +3023,7 @@
       $('gRate').style.display = 'flex';
       fetch('/getMapData?author=' + encodeURIComponent(VAUTH || '') + '&mapName=' + encodeURIComponent(VIEW))
         .then(function (r) { return r.json(); })
+        .then(resolveBuiltinMapData)
         .then(function (d) {
           showMap(d ? { mapName: VIEW, author: VAUTH, mapData: d } : null);
         })
@@ -3090,6 +3091,20 @@
      стрелял ДО того, как первая карта комнаты вообще успевала прийти по
      сети: GAME.respawn() отрабатывал по ещё пустому/старому spawnPt, и
      сикер оставался на месте как ни в чём не бывало. */
+  /* Встроенная карта могла ещё не успеть докатиться в офлайн-сервер: /getMapData
+     вернёт маркер {"builtinFile":...} — берём файл напрямую со статики
+     (builtinMaps/<файл> — это просто файл сайта, он есть всегда). */
+  function resolveBuiltinMapData(md) {
+    try {
+      var o = typeof md === 'string' ? JSON.parse(md) : md;
+      if (o && o.builtinFile && !o.objects) {
+        return fetch('builtinMaps/' + o.builtinFile)
+          .then(function (r) { return r.ok ? r.text() : md; })
+          .catch(function () { return md; });
+      }
+    } catch (e) {}
+    return Promise.resolve(md);
+  }
   function loadServerMap(m, cb) {
     /* Карты режима на сервере может не быть вовсе (владелец ни одной не
        добавил в игру). Показываем то же «нет карты», что показывал
@@ -3100,6 +3115,7 @@
     fetch('/getMapData?author=' + encodeURIComponent(m.author || '')
         + '&mapName=' + encodeURIComponent(m.mapName))
       .then(function (r) { return r.json(); })
+      .then(resolveBuiltinMapData)
       .then(function (md) {
         showMap(md ? { mapName: m.mapName, author: m.author, mapData: md } : null);
         if (md) log(TR('mapLog', 'Карта: ') + '<b>' + esc(m.mapName) + '</b>'
@@ -3124,6 +3140,7 @@
         if (MODE !== 'hideAndSeek') phaseEnds = Date.now() + d.limitMs;
         fetch('/getMapData?author=' + encodeURIComponent(d.author) + '&mapName=' + encodeURIComponent(d.mapName))
           .then(function (r2) { return r2.json(); })
+          .then(resolveBuiltinMapData)
           .then(function (md) {
             showMap(md ? { mapName: d.mapName, author: d.author, mapData: md } : null);
           })

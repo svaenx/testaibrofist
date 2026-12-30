@@ -21,10 +21,9 @@
   }
   /* только карты оригинала (см. maps.js): прятки — общие карты Hide and Seek
      brofist.io, «Приключение» — небольшие оригинальные карты Two Player Adventure */
-  var HS_FILES = ['hs_orig_1.json', 'hs_orig_2.json', 'hs_orig_3.json', 'hs_orig_4.json', 'hs_orig_5.json',
-    'hs_orig_6.json', 'hs_orig_7.json', 'hs_orig_8.json', 'hs_orig_9.json'];
+  var HS_FILES = ['hs_orig_1.json', 'hs_orig_2.json', 'hs_orig_3.json', 'hs_orig_4.json', 'hs_orig_5.json', 'hs_orig_6.json', 'hs_orig_7.json', 'hs_orig_8.json', 'hs_orig_9.json', 'hs_orig_10.json', 'hs_orig_11.json', 'hs_orig_12.json', 'hs_orig_13.json', 'hs_orig_14.json', 'hs_orig_15.json', 'hs_orig_16.json'];
   var BUILTIN = { classic: HS_FILES, murder: HS_FILES, team: HS_FILES, war: HS_FILES, party: HS_FILES,
-    adventure: ['adv_orig_1.json', 'adv_orig_2.json', 'adv_orig_6.json'] };
+    adventure: ['adv_orig_330.json', 'adv_orig_42.json', 'adv_orig_44.json']};
   var LOBBY_MS = 9000, ROULETTE_MS = 3500;
 
   /* ---- физика ботов: та же, что у игрока в game.html (скорость бега MAX_VX, гравитация G() при
